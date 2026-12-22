@@ -98,7 +98,6 @@ Aprovadas na fase 0, a 2026-12-22.
 ### D-18. Requisitos fora do repositório
 
 - Decisão: o documento de requisitos não entra no repositório (contém nomes de pessoas reais). O `docs/PLANO.md` traz um resumo de cada RF; em caso de dúvida, vale o documento original. `docs/requisitos/` fica no `.gitignore`.
-- Nota: o AGENTS.md ainda diz que os requisitos estão em `docs/requisitos/`; o CLAUDE.md esclarece isto.
 
 ### D-19. Base de dados local
 
