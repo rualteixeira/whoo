@@ -93,6 +93,21 @@ Aprovadas na fase 0, a 2026-12-22.
 
 - RF04 (nada se sobrescreve), RF15 (motivo ao fechar sem satisfação) e RF24 (auditoria) são Should no documento, mas as regras do projeto exigem-nos. Ficam como Must.
 
+### D-27. Idiomas sem filtro e sem N/A (provisória)
+
+- Contradição: a regra 5 diz que "Não" vale 0 em todos os itens da área, mas a escala CEFR não tem 0. O protótipo também não põe filtro nos idiomas, mas aceita N/A.
+- Decisão: a área de idiomas não tem pergunta de filtro, e os idiomas só aceitam A1 a C2. Quem não fala um idioma deixa-o sem resposta. O filtro é um campo da área (`tem_filtro`); "Não" grava 0 só nos itens de escala 0 a 4.
+- Para mudar: ligar o filtro na área e decidir o que "Não" grava nos idiomas.
+
+### D-28. Rever uma área confirma o que não mudou
+
+- Decisão: ao abrir uma área sem rascunho, o questionário vem preenchido com os valores atuais. Guardar acrescenta uma confirmação para cada valor igual e uma declaração para cada valor diferente. Os itens deixados em branco não geram nada. Confirmar uma só competência continua a ser um clique.
+
+### D-29. Valor atual calculado no serviço
+
+- Decisão: o valor atual de cada competência calcula-se no serviço de avaliações, e não numa vista SQL. As avaliações de uma competência fundida contam para a canónica, que o serviço do catálogo indica. Assim, o módulo de avaliações não lê as tabelas do catálogo.
+- Nota: `revisao_area` substitui a `resposta_filtro` do plano. Guarda a resposta ao filtro (null nas áreas sem filtro) e a data de cada gravação de uma área.
+
 ## Projeto e ambiente
 
 ### D-18. Requisitos fora do repositório
@@ -128,6 +143,10 @@ Aprovadas na fase 0, a 2026-12-22.
 ### D-26. Minificação de CSS com esbuild
 
 - Decisão: `cssMinify: 'esbuild'` no Vite, porque o lightningcss recusa o seletor `::picker(select)` do CSS do protótipo. A regra mantém-se no CSS final.
+
+### D-30. Testes da API com no máximo 6 workers
+
+- Decisão: `maxWorkers: 6` no Vitest da API. Com um worker por núcleo e os outros pacotes em paralelo, houve workers a morrer no arranque (0xC0000409) e bases temporárias órfãs.
 
 ## Protótipo
 
