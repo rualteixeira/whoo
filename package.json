@@ -1,0 +1,35 @@
+{
+  "name": "whoo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @whoo/api --filter @whoo/web dev",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @whoo/web test:e2e",
+    "build": "pnpm -r build",
+    "db:subir": "node scripts/compose.mjs up -d --wait",
+    "db:parar": "node scripts/compose.mjs down",
+    "db:preparar": "pnpm --filter @whoo/api db:preparar",
+    "db:migrar": "pnpm --filter @whoo/api db:migrar",
+    "db:seed": "pnpm --filter @whoo/api db:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^24.19.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

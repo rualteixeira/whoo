@@ -1,0 +1,31 @@
+import { ListaPessoasComPapeis, Papel, ResultadoSincronizacao, Uuid } from '@whoo/contracts';
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { analisar, exigirUtilizador, type Dependencias } from '../../http.ts';
+import { atribuirPapel, listarPessoasComPapeis, retirarPapel, sincronizarAPedido } from './servico.ts';
+
+const ParamsPapel = z.object({ pessoaId: Uuid, papel: Papel });
+
+export async function rotasPessoas(api: FastifyInstance, d: Dependencias) {
+  api.get('/pessoas/papeis', async (req) =>
+    ListaPessoasComPapeis.parse(await listarPessoasComPapeis(d.pool, exigirUtilizador(req))),
+  );
+
+  api.put('/pessoas/:pessoaId/papeis/:papel', async (req, reply) => {
+    const u = exigirUtilizador(req);
+    const { pessoaId, papel } = analisar(ParamsPapel, req.params);
+    await atribuirPapel(d.pool, u, pessoaId, papel);
+    return reply.status(204).send();
+  });
+
+  api.delete('/pessoas/:pessoaId/papeis/:papel', async (req, reply) => {
+    const u = exigirUtilizador(req);
+    const { pessoaId, papel } = analisar(ParamsPapel, req.params);
+    await retirarPapel(d.pool, u, pessoaId, papel);
+    return reply.status(204).send();
+  });
+
+  api.post('/pessoas/sincronizacao', async (req) =>
+    ResultadoSincronizacao.parse(await sincronizarAPedido(d.pool, d.diretorio, exigirUtilizador(req))),
+  );
+}
