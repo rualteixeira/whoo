@@ -80,23 +80,23 @@ Cada fase tem ramo próprio e commits pequenos. Antes de pedir aprovação, corr
 - [x] Ativar o pnpm (12.30.1, pelo corepack, na pasta do npm do utilizador).
 - [x] Instalar o Docker Engine no WSL 2 (Docker 29.1.3, Compose 2.40.3, systemd ligado). PostgreSQL 17.12 num contentor responde ao Windows em `localhost`.
 
-### Fase 1. Base
+### Fase 1. Base (à espera de aprovação)
 
 Tarefas:
 
-- [ ] `git init`, ramo `main`, `.gitignore` (inclui `docs/requisitos/`, `.env*`, dados de carga), ramo `fase-1-base`.
-- [ ] Workspace pnpm: `apps/api`, `apps/web`, `packages/contracts`, `infra`; TypeScript strict, ESLint, Prettier, Vitest.
-- [ ] `docker compose` com PostgreSQL 17 para desenvolvimento e testes; `TEST_DATABASE_URL` cria uma base temporária por execução.
-- [ ] Papéis da base de dados: `whoo_owner` (migrações) e `whoo_app` (sem `BYPASSRLS`, sem ser dono).
-- [ ] Drizzle com migrações SQL: `area`, `configuracao_area`, `pessoa`, `papel_atribuido`, `sessao`, `auditoria`, com RLS forçado.
-- [ ] Fastify em `/api/v1`, com transação por pedido que faz `SET LOCAL app.area_id` e o utilizador atual.
-- [ ] Autenticação: OIDC Entra ID (cookie `HttpOnly`) e Bearer do Entra para a futura app móvel, com as mesmas regras; adaptador de login simulado só com `NODE_ENV=development` e flag explícita, a falhar no arranque em produção.
-- [ ] Papéis e permissões verificados na API (D-09); team lead deduzido da hierarquia.
-- [ ] Adaptador Graph simulado e tarefa noturna de sincronização (pg-boss): pessoas, chefia, pertença à área abaixo do responsável (D-15).
-- [ ] Serviço de auditoria chamado na mesma transação.
-- [ ] Dados fictícios (seed) com cerca de 30 pessoas, 3 níveis de hierarquia e todos os papéis.
-- [ ] Web: Vite + React, CSS e temas do protótipo, layout com navegação, ecrã de entrada e seletor de tema.
-- [ ] `azure-pipelines.yml`: lint, typecheck, testes com PostgreSQL de serviço, build.
+- [x] `git init`, ramo `main`, `.gitignore` (inclui `docs/requisitos/`, `.env*`, dados de carga), ramo `fase-1-base`.
+- [x] Workspace pnpm: `apps/api`, `apps/web`, `packages/contracts`, `infra`; TypeScript strict, ESLint, Prettier, Vitest.
+- [x] `docker compose` com PostgreSQL 17 para desenvolvimento e testes; `TEST_DATABASE_URL` cria uma base temporária por execução.
+- [x] Papéis da base de dados: `whoo_owner` (migrações) e `whoo_app` (sem `BYPASSRLS`, sem ser dono).
+- [x] Drizzle com migrações SQL: `area`, `configuracao_area`, `pessoa`, `papel_atribuido`, `sessao`, `auditoria`, com RLS forçado.
+- [x] Fastify em `/api/v1`, com transação por pedido que faz `set_config('whoo.area_id', …, true)` e o utilizador atual.
+- [x] Autenticação: OIDC Entra ID (cookie `HttpOnly`) e Bearer do Entra para a futura app móvel, com as mesmas regras; adaptador de login simulado só com `NODE_ENV=development` e flag explícita, a falhar no arranque em produção.
+- [x] Papéis e permissões verificados na API (D-09); team lead deduzido da hierarquia.
+- [x] Adaptador Graph simulado e tarefa noturna de sincronização (pg-boss): pessoas, chefia, pertença à área abaixo do responsável (D-15).
+- [x] Serviço de auditoria chamado na mesma transação.
+- [x] Dados fictícios (seed) com cerca de 30 pessoas, 3 níveis de hierarquia e todos os papéis.
+- [x] Web: Vite + React, CSS e temas do protótipo, layout com navegação, ecrã de entrada e seletor de tema.
+- [x] `azure-pipelines.yml`: lint, typecheck, testes com PostgreSQL de serviço, build.
 
 Critérios de aceitação:
 
@@ -168,6 +168,14 @@ Critérios de aceitação: mapa de competências e lacunas por área e função,
 
 Critérios de aceitação: o importador lê de uma pasta fora do repositório, liga as pessoas por email ao ID Entra no momento da carga, distingue N/A, 0 e em branco, e produz um relatório de rejeições sem dados pessoais (RF03); ensaio com dados fictícios no formato da exportação; Bicep para App Service, PostgreSQL, Key Vault e Application Insights validado com `what-if` (sem deploy sem pedido); checklist do piloto e do RGPD.
 
+Resultado (22/12/2026, ramo `fase-1-base`):
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`: sem erros.
+- `pnpm test`: contracts 19, API 84 (9 ficheiros, inclui 27 de isolamento), web 6. Todos passam.
+- `pnpm test:e2e`: 21 passam e 1 é saltado (o menu de telemóvel não existe no projeto desktop). Axe WCAG 2.1 AA nos dois temas, a 1280 px e 375 px.
+- Comparação com o protótipo nos dois temas e em telemóvel: cores, fontes, navegação e cartões iguais. O protótipo não se adapta ao telemóvel (encolhe a página); a app usa a barra de topo com menu que já está no CSS do protótipo.
+- A pipeline `azure-pipelines.yml` ainda não correu no Azure DevOps.
+
 ## Riscos
 
 | Risco                                                                   | Mitigação                                                                                           |
@@ -183,3 +191,8 @@ Critérios de aceitação: o importador lê de uma pasta fora do repositório, l
 ## Simulado até haver acesso
 
 Entra ID (login), Microsoft Graph (pessoas e chefias), Teams e email.
+
+- Login: formulário simulado só em `development`/`test` com `WHOO_LOGIN_SIMULADO=1`; noutro ambiente a API não arranca.
+- Pessoas: diretório simulado com a organização fictícia de `apps/api/src/modulos/pessoas/dados-ficticios.ts`.
+- OIDC do Entra e cliente do Graph estão escritos e testados com servidores falsos, nunca com o serviço real.
+- Tokens Bearer: verificados nos testes com um JWKS local.
