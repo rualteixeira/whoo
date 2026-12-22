@@ -55,17 +55,17 @@ O documento de requisitos (rascunho v0.1) não está no repositório; a decisão
 
 Os nomes do domínio ficam em português e as tabelas em snake_case (D-16).
 
-| Bloco       | Tabelas                                                                                                                                                                                                 | Fase |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| Base        | `area` (organização), `configuracao_area`, `pessoa` (ID Entra, chefia só de leitura, estado), `papel_atribuido`, `sessao`, `auditoria`                                                                  | 1    |
-| Catálogo    | `escala`, `escala_valor`, `catalogo_area` (01 a 30, formulário), `grupo`, `competencia` (canónica: tipo, estado, `fundida_em`), `competencia_contexto` (competência × grupo), `funcao`, `especialidade` | 2    |
-| Perfil      | `perfil`, `perfil_especialidade`, `perfil_funcao_anterior`, `resposta_filtro` (só se acrescenta), `avaliacao` (só se acrescenta), `rascunho` (por área), vista `avaliacao_atual`                        | 2    |
-| Pesquisa    | `disponibilidade`, índices e vistas de leitura                                                                                                                                                          | 3    |
-| Pedidos     | `pedido`, `pedido_requisito`, `pedido_transicao`, `atribuicao`, `atribuicao_transicao`                                                                                                                  | 4    |
-| Atualização | `lembrete`, `notificacao`, esquema do pg-boss                                                                                                                                                           | 5    |
-| Extras      | `certificacao`, `interesse`, `partilha_conhecimento`, `proposta_competencia`, `sugestao_cv`                                                                                                             | 6    |
+| Bloco       | Tabelas                                                                                                                                                                                                                                        | Fase |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| Base        | `area` (organização), `configuracao_area`, `pessoa` (ID Entra, chefia só de leitura, estado), `papel_atribuido`, `sessao`, `auditoria`                                                                                                         | 1    |
+| Catálogo    | `escala`, `escala_valor`, `tipo_competencia`, `area_competencia` (01 a 30, formulário, filtro), `grupo`, `competencia` (canónica: tipo, escala, estado, `fundida_em`), `competencia_contexto` (competência × grupo), `funcao`, `especialidade` | 2    |
+| Perfil      | `perfil`, `perfil_especialidade`, `perfil_funcao_anterior`, `revisao_area` (filtro e data de cada gravação, só se acrescenta), `avaliacao` (só se acrescenta), `rascunho` (por área)                                                           | 2    |
+| Pesquisa    | `disponibilidade`, índices e vistas de leitura                                                                                                                                                                                                 | 3    |
+| Pedidos     | `pedido`, `pedido_requisito`, `pedido_transicao`, `atribuicao`, `atribuicao_transicao`                                                                                                                                                         | 4    |
+| Atualização | `lembrete`, `notificacao`, esquema do pg-boss                                                                                                                                                                                                  | 5    |
+| Extras      | `certificacao`, `interesse`, `partilha_conhecimento`, `proposta_competencia`, `sugestao_cv`                                                                                                                                                    | 6    |
 
-`avaliacao` guarda o tipo (declaração, confirmação, validação), o nível 0 a 4, **ou** o CEFR, **ou** N/A, com uma CHECK que obriga a exatamente um. Guarda também a fonte (autoavaliação, filtro de área, carga inicial, validação), o autor, a data e um comentário. Um trigger e a falta de permissões impedem UPDATE e DELETE.
+`avaliacao` guarda o tipo (declaração, confirmação, validação), o nível 0 a 4, **ou** o CEFR, **ou** N/A, com uma CHECK que obriga a exatamente um, e um trigger que confere o campo com a escala da competência. Guarda também a fonte (autoavaliação, filtro de área, carga inicial, validação), o autor, a data e um comentário. Um trigger e a falta de permissões impedem UPDATE e DELETE.
 
 ## Fases
 
@@ -80,7 +80,7 @@ Cada fase tem ramo próprio e commits pequenos. Antes de pedir aprovação, corr
 - [x] Ativar o pnpm (12.30.1, pelo corepack, na pasta do npm do utilizador).
 - [x] Instalar o Docker Engine no WSL 2 (Docker 29.1.3, Compose 2.40.3, systemd ligado). PostgreSQL 17.12 num contentor responde ao Windows em `localhost`.
 
-### Fase 1. Base (à espera de aprovação)
+### Fase 1. Base ✅
 
 Tarefas:
 
@@ -110,9 +110,18 @@ Critérios de aceitação:
 - `packages/contracts` passa uma verificação que proíbe imports de `apps/`, do Node e do DOM.
 - O ecrã de entrada passa o axe nos dois temas e a 375 px de largura.
 
-### Fase 2. Catálogo, questionário e perfil
+### Fase 2. Catálogo, questionário e perfil (à espera de aprovação)
 
-Tarefas: tabelas do catálogo e do perfil; seed com um catálogo fictício pequeno (3 formulários, 6 áreas, idiomas); administração do catálogo (criar, renomear, fundir, descontinuar); questionário gerado por área com filtro, rascunho e progresso; avaliações só por acrescento; confirmação num clique; caracterização F01.
+Tarefas:
+
+- [x] Migrações `0003_catalogo`, `0004_perfil` e `0005_avaliacoes`, com RLS forçado e chaves compostas `(area_id, id)`.
+- [x] Seed com um catálogo fictício pequeno: 7 áreas de 5 formulários, 21 competências, 3 delas em várias áreas, e idiomas em CEFR.
+- [x] Administração do catálogo (RF06): criar, renomear, fundir e descontinuar áreas e competências; criar e renomear grupos; pôr uma competência noutro grupo (RF26). Tudo auditado.
+- [x] Questionário gerado do catálogo (RF02, RF27): filtro Sim/Não, 0 a 4 ou N/A, CEFR nos idiomas, rascunho automático, retoma e progresso por área (RF28).
+- [x] Avaliações só por acrescento (RF04): igual ao atual é confirmação, diferente é declaração; histórico por competência, incluindo as fundidas.
+- [x] Confirmação num clique e frescura por competência (RF17).
+- [x] Caracterização F01 (RF01): função atual, anos em TI, anos por especialidade, funções anteriores.
+- [x] Web: "O meu perfil" e "Catálogo" (gestor de competências), com axe nos dois temas e a 375 px.
 
 Critérios de aceitação:
 
@@ -127,6 +136,16 @@ Critérios de aceitação:
 - RF26: uma competência em duas áreas aparece nas duas e é contada uma vez.
 - RF28: sair a meio e voltar retoma o rascunho na mesma área; o progresso por área bate certo.
 - E2E e axe do questionário nos dois temas e em telemóvel.
+
+Resultado (22/12/2026, ramo `fase-2-catalogo`):
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`: sem erros.
+- `pnpm test`: contracts 25, API 195 (12 ficheiros; 100 de isolamento em 20 tabelas), web 6. Todos passam.
+- `pnpm test:e2e`: 41 passam e 1 é saltado. Numa das execuções, o Chromium caiu ao abrir uma página (`Target crashed`); a execução seguinte passou.
+- Cada critério tem testes em `apps/api/test/catalogo.test.ts`, `avaliacoes.test.ts`, `perfil.test.ts` e `isolamento.test.ts`, e em `apps/web/e2e/perfil.spec.ts`.
+- Comparação com o protótipo: fichas de área, barra de progresso, opções e filtro iguais. Diferenças de propósito: guarda-se por área e não o perfil inteiro, há rascunho, os idiomas não têm N/A e há a caracterização F01, que o protótipo não tem.
+
+Falta para fases seguintes: validação de níveis (RF05, fase 3); língua materna e "uso profissional" dos idiomas do F05 (fase 6, com o resto do F05); propostas de competências a partir do texto livre (RF25, fase 6).
 
 ### Fase 3. Pesquisa e ficha do colaborador
 
