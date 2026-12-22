@@ -31,3 +31,4 @@ Thumbs.db
 
 # Graphify
 graphify-out/
+.estado-e2e.json

@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const pastaSrc = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
-const ficheiros = readdirSync(pastaSrc, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts'));
+const ficheiros = readdirSync(pastaSrc, { recursive: true, encoding: 'utf8' }).filter((f) =>
+  f.endsWith('.ts'),
+);
 const PERMITIDOS = new Set(['zod']);
 const GLOBAIS_PROIBIDOS = [
   'window',

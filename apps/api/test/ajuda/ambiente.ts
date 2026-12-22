@@ -26,8 +26,22 @@ export const AREA_B = {
   nome: 'Área B de exemplo',
 };
 export const ORGANIZACAO_B: PessoaDiretorio[] = [
-  { entraOid: oidFicticio(201), nome: 'Bia Exemplo', email: 'bia@exemplo.invalid', cargo: 'Manager', chefiaEntraOid: oidFicticio(90), ativo: true },
-  { entraOid: oidFicticio(202), nome: 'Beto Exemplo', email: 'beto@exemplo.invalid', cargo: 'Quality Engineer', chefiaEntraOid: oidFicticio(201), ativo: true },
+  {
+    entraOid: oidFicticio(201),
+    nome: 'Bia Exemplo',
+    email: 'bia@exemplo.invalid',
+    cargo: 'Manager',
+    chefiaEntraOid: oidFicticio(90),
+    ativo: true,
+  },
+  {
+    entraOid: oidFicticio(202),
+    nome: 'Beto Exemplo',
+    email: 'beto@exemplo.invalid',
+    cargo: 'Quality Engineer',
+    chefiaEntraOid: oidFicticio(201),
+    ativo: true,
+  },
 ];
 
 export const OID = {

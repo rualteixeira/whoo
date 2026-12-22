@@ -31,7 +31,11 @@ const p = (
   return {
     entraOid: oidFicticio(n),
     nome,
-    email: `${nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '.')}@exemplo.invalid`,
+    email: `${nome
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, '.')}@exemplo.invalid`,
     cargo,
     chefiaEntraOid: chefia === null ? null : oidFicticio(chefia),
     ativo,

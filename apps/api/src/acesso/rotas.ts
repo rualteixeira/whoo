@@ -29,7 +29,10 @@ export async function rotasAcesso(api: FastifyInstance, d: Dependencias) {
     });
 
   api.get('/auth/configuracao', async () =>
-    ConfiguracaoLogin.parse({ entraDisponivel: Boolean(d.provedorEntra), simuladoDisponivel: config.loginSimulado }),
+    ConfiguracaoLogin.parse({
+      entraDisponivel: Boolean(d.provedorEntra),
+      simuladoDisponivel: config.loginSimulado,
+    }),
   );
 
   api.get('/eu', async (req) => {
@@ -64,7 +67,8 @@ export async function rotasAcesso(api: FastifyInstance, d: Dependencias) {
     const bruto = req.cookies[COOKIE_OIDC];
     reply.clearCookie(COOKIE_OIDC, { path: '/api/v1/auth' });
     const assinado = bruto ? req.unsignCookie(bruto) : null;
-    const estado = assinado?.valid && assinado.value ? EstadoLoginEsquema.safeParse(JSON.parse(assinado.value)) : null;
+    const estado =
+      assinado?.valid && assinado.value ? EstadoLoginEsquema.safeParse(JSON.parse(assinado.value)) : null;
     if (!estado?.success) return reply.redirect(`${config.urlWeb}/?erro=login`);
     try {
       const urlCallback = new URL(req.url, config.entra.redirectUri);

@@ -7,92 +7,115 @@ Aprovadas na fase 0, a 2026-12-22.
 ## Regras de acesso e domínio
 
 ### D-01. Validação de níveis (provisória)
+
 - Contradição: o RF05 diz "líder ou requisitante", o RF32 diz "o team lead valida a sua equipa", as decisões tomadas dizem "a validação fica para definir depois" e as questões em aberto voltam a perguntar quem valida e se é obrigatório.
 - Decisão: a validação é opcional e só a chefia direta pode validar, como no RF32. A regra fica numa só função de permissões na API.
 - Para mudar: alterar essa função e os testes dela.
 
 ### D-02. Quem vê os níveis de um colaborador (provisória)
+
 - Em aberto no documento.
 - Decisão: veem os níveis o próprio, a chefia (cadeia acima), o requisitante, o gestor de recursos e o admin. Um colaborador sem outro papel não pesquisa outras pessoas. O histórico de autoavaliações antigas e os comentários só os vê o próprio.
 - Para mudar: matriz de permissões num só sítio da API.
 
 ### D-03. Origem da disponibilidade (provisória)
+
 - Em aberto no documento.
 - Decisão: o colaborador declara-a na app e o gestor de recursos também a pode mudar, com auditoria. Fica atrás de um adaptador, para mais tarde vir de uma ferramenta de planeamento. Atribuir alguém a um pedido não muda a disponibilidade (o protótipo muda).
 
 ### D-04. Frescura
+
 - Contradição: o RF09 e a proposta 3 falam de "há quanto tempo o perfil foi atualizado", e o RF17 fala de data por competência.
 - Decisão: a data de confirmação guarda-se por competência. Na pesquisa mostra-se a confirmação mais antiga entre as competências procuradas, ou a última revisão do perfil quando não se procura nenhuma. Fica assinalado com mais de 3 meses (o protótipo usa "3 ou mais"). O limiar está em `configuracao_area`.
 
 ### D-05. Resposta "Não" no filtro de uma área
+
 - Regra: "Não" equivale a nível 0 em toda a área. Também não se pode inventar um nível.
 - Decisão: grava uma avaliação 0, com fonte `filtro_area`, para cada item da área **naquele momento**, e guarda a resposta ao filtro. Um item acrescentado depois fica "sem resposta" e entra na próxima revisão.
 
 ### D-06. Tipos de competência
+
 - Contradição: o modelo de dados lista conhecimento, ferramenta, norma, setor e idioma; a secção do catálogo lista atividade ou prática, ferramenta ou tecnologia, setor, idioma e ferramentas internas.
 - Decisão: juntar as duas listas (prática, conhecimento, ferramenta, norma, setor, idioma, interna), guardadas como dados.
 
 ### D-07. Transições do pedido
+
 - Decisão: aberto → em avaliação com a primeira proposta ou à mão; → satisfeito sozinho quando o número de atribuídos chega à quantidade; → fechado sem satisfação à mão, com motivo obrigatório. Os estados finais não reabrem na v1: cria-se um pedido novo.
 
 ### D-08. Quem aceita ou rejeita uma atribuição (provisória)
+
 - O documento lista os estados (proposto, aceite, rejeitado, atribuído) sem dizer quem decide.
 - Decisão: o gestor de recursos regista a decisão, com autor e data. O colaborador não tem fluxo próprio na v1.
 
 ### D-09. Atribuição de papéis
+
 - Decisão: o admin gere os papéis (requisitante, gestor de recursos, gestor de competências/admin) na app. O primeiro admin vem de uma variável de ambiente com o ID Entra. Todos são colaboradores. O team lead não é um papel guardado: deduz-se de ter pessoas a reportar no Entra.
 
 ### D-10. Clientes, oportunidades e projetos (provisória)
+
 - O formato da lista oficial ainda não é conhecido.
 - Decisão: texto livre no pedido até chegar a lista; depois, um adaptador e uma migração que liga os textos à lista.
 
 ### D-11. Certificações na v1
+
 - Contradição: "fora de âmbito como fluxo próprio, só se regista o resultado" e uma questão em aberto, mas o RF29 pede um alerta de expiração.
 - Decisão: registo simples com os campos do RF29 e um alerta de expiração (fase 6). Sem fluxo de aprovação.
 
 ### D-12. Lista de interesses (provisória)
+
 - A lista da pergunta 18 do F05 não coincide com as áreas do catálogo.
 - Decisão: uma só lista, a das áreas do catálogo, como o documento sugere.
 
 ### D-13. Quem é "o gestor" do RF19
+
 - Decisão: a chefia vê a sua cadeia e o admin vê toda a área. O ecrã mostra o aviso de que não serve para avaliação de desempenho.
 
 ### D-14. Pessoas que saem (provisória)
+
 - A retenção está por decidir com o responsável de proteção de dados.
 - Decisão: quem deixa de estar na hierarquia passa a inativo, não aparece na pesquisa e mantém os dados até haver um prazo de retenção.
 
 ### D-15. Pertença à área
+
 - Decisão já tomada no documento: pertence à área quem está abaixo do responsável na hierarquia do Entra.
 - Implementação: o ID Entra do responsável fica em `configuracao_area`, nunca no código. Cada pessoa pertence a uma só área.
 
 ### D-16. Língua dos identificadores
+
 - Decisão: nomes do domínio em português, como os módulos do AGENTS.md (`pedido`, `avaliacao`, `competencia`), em snake_case nas tabelas e camelCase no TypeScript. Termos técnicos ficam em inglês.
 
 ### D-17. Definição dos níveis 0 a 4 (provisória)
+
 - Ainda por definir.
 - Decisão: a descrição de cada nível é um campo de `escala_valor`; até haver texto, a interface mostra "definição por confirmar".
 
 ### D-21. Prioridades elevadas a Must
+
 - RF04 (nada se sobrescreve), RF15 (motivo ao fechar sem satisfação) e RF24 (auditoria) são Should no documento, mas as regras do projeto exigem-nos. Ficam como Must.
 
 ## Projeto e ambiente
 
 ### D-18. Requisitos fora do repositório
+
 - Decisão: o documento de requisitos não entra no repositório (contém nomes de pessoas reais). O `docs/PLANO.md` traz um resumo de cada RF; em caso de dúvida, vale o documento original. `docs/requisitos/` fica no `.gitignore`.
 - Nota: o AGENTS.md ainda diz que os requisitos estão em `docs/requisitos/`; o CLAUDE.md esclarece isto.
 
 ### D-19. Base de dados local
+
 - Decisão: Docker Engine dentro do WSL 2 (Ubuntu 24.04), não o Docker Desktop, por causa da licença. O PostgreSQL 17 corre num contentor, com `docker compose`.
 
 ### D-20. Integração contínua
+
 - Decisão: Azure DevOps Pipelines (`azure-pipelines.yml`). Sem push nem execução de pipelines sem pedido.
 
 ### D-22. pnpm
+
 - Decisão: pnpm 12 ativado com o corepack na pasta do npm do utilizador (sem permissões de administrador). A versão fica fixada em `packageManager` no `package.json`.
 
 ## Protótipo
 
 O protótipo extraído em `docs/prototipo/` vale só para o aspeto e os fluxos. Erros a não copiar:
+
 1. Atribuir uma pessoa fecha o pedido mesmo com mais vagas.
 2. Só tem três estados de pedido.
 3. O novo pedido não pede níveis, data de início nem duração.

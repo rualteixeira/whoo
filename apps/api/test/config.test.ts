@@ -31,9 +31,9 @@ describe('login simulado só em desenvolvimento (RF23)', () => {
   });
 
   it('recusa o diretório simulado em produção', () => {
-    expect(() => lerConfig({ ...BASE, ...ENTRA, NODE_ENV: 'production', WHOO_DIRETORIO: 'simulado' })).toThrow(
-      /diretório simulado/i,
-    );
+    expect(() =>
+      lerConfig({ ...BASE, ...ENTRA, NODE_ENV: 'production', WHOO_DIRETORIO: 'simulado' }),
+    ).toThrow(/diretório simulado/i);
   });
 
   it('em produção exige o Entra ID configurado', () => {
@@ -55,7 +55,9 @@ describe('login simulado só em desenvolvimento (RF23)', () => {
   });
 
   it('recusa um segredo de cookies curto', () => {
-    expect(() => lerConfig({ ...BASE, NODE_ENV: 'development', WHOO_SEGREDO_COOKIES: 'curto' })).toThrow(/32/);
+    expect(() => lerConfig({ ...BASE, NODE_ENV: 'development', WHOO_SEGREDO_COOKIES: 'curto' })).toThrow(
+      /32/,
+    );
   });
 
   it('um servidor de produção não tem as rotas do login simulado', async () => {

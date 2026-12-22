@@ -32,7 +32,10 @@ export interface UtilizadorCompleto {
 }
 
 /** Carrega o utilizador já com a área definida na transação. Devolve null se estiver inativo. */
-export async function carregarUtilizador(tx: Transacao, pessoaId: string): Promise<UtilizadorCompleto | null> {
+export async function carregarUtilizador(
+  tx: Transacao,
+  pessoaId: string,
+): Promise<UtilizadorCompleto | null> {
   const [eu] = await tx.bd
     .select({ p: pessoa, area })
     .from(pessoa)
@@ -41,7 +44,10 @@ export async function carregarUtilizador(tx: Transacao, pessoaId: string): Promi
   if (!eu || eu.p.estado !== 'ativo') return null;
 
   const papeis = (
-    await tx.bd.select({ papel: papelAtribuido.papel }).from(papelAtribuido).where(eq(papelAtribuido.pessoaId, pessoaId))
+    await tx.bd
+      .select({ papel: papelAtribuido.papel })
+      .from(papelAtribuido)
+      .where(eq(papelAtribuido.pessoaId, pessoaId))
   )
     .map((l) => l.papel)
     .sort();
@@ -125,7 +131,12 @@ export async function listarPessoasComPapeis(pool: pg.Pool, u: Utilizador): Prom
   });
 }
 
-export async function atribuirPapel(pool: pg.Pool, u: Utilizador, pessoaId: string, papel: Papel): Promise<void> {
+export async function atribuirPapel(
+  pool: pg.Pool,
+  u: Utilizador,
+  pessoaId: string,
+  papel: Papel,
+): Promise<void> {
   exigir(pode.gerirPapeis(u));
   await emTransacao(pool, { areaId: u.areaId, entraOid: u.entraOid }, async (tx) => {
     const [alvo] = await tx.bd.select({ estado: pessoa.estado }).from(pessoa).where(eq(pessoa.id, pessoaId));
@@ -135,7 +146,12 @@ export async function atribuirPapel(pool: pg.Pool, u: Utilizador, pessoaId: stri
   });
 }
 
-export async function retirarPapel(pool: pg.Pool, u: Utilizador, pessoaId: string, papel: Papel): Promise<void> {
+export async function retirarPapel(
+  pool: pg.Pool,
+  u: Utilizador,
+  pessoaId: string,
+  papel: Papel,
+): Promise<void> {
   exigir(pode.gerirPapeis(u));
   if (pessoaId === u.pessoaId && papel === 'gestor_competencias') {
     throw erros.conflito('Não podes retirar a ti próprio o papel de admin.');
@@ -181,7 +197,8 @@ export function validarListaDiretorio(lista: readonly PessoaDiretorio[]): void {
   for (const p of lista) {
     if (vistos.has(p.entraOid)) throw new Error('O diretório devolveu a mesma pessoa duas vezes.');
     vistos.add(p.entraOid);
-    if (p.chefiaEntraOid === p.entraOid) throw new Error('O diretório devolveu uma pessoa como chefia de si própria.');
+    if (p.chefiaEntraOid === p.entraOid)
+      throw new Error('O diretório devolveu uma pessoa como chefia de si própria.');
   }
 }
 
@@ -239,7 +256,10 @@ export async function aplicarSincronizacao(
         continue;
       }
       const mudados = CAMPOS_SINCRONIZADOS.filter((c) => atual[c] !== novo[c]);
-      await tx.bd.update(pessoa).set({ ...novo, sincronizadoEm: agora }).where(eq(pessoa.id, atual.id));
+      await tx.bd
+        .update(pessoa)
+        .set({ ...novo, sincronizadoEm: agora })
+        .where(eq(pessoa.id, atual.id));
       if (mudados.length) {
         await registarAuditoria(tx, {
           areaId,

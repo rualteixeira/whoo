@@ -29,7 +29,8 @@ async function comRepeticao(fn: () => Promise<void>): Promise<void> {
       return await fn();
     } catch (e) {
       const codigo = (e as { code?: string }).code;
-      const concorrencia = codigo === '23505' || codigo === '42710' || codigo === 'XX000' || codigo === '40001';
+      const concorrencia =
+        codigo === '23505' || codigo === '42710' || codigo === 'XX000' || codigo === '40001';
       if (!concorrencia || tentativa >= 5) throw e;
       await new Promise((r) => setTimeout(r, 50 + Math.random() * 200));
     }

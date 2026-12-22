@@ -11,8 +11,11 @@ import { rotasPessoas } from './modulos/pessoas/rotas.ts';
 
 const METODOS_SEGUROS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-
-function corpoErro(codigo: RespostaErro['erro']['codigo'], mensagem: string, detalhes?: { campo: string; mensagem: string }[]) {
+function corpoErro(
+  codigo: RespostaErro['erro']['codigo'],
+  mensagem: string,
+  detalhes?: { campo: string; mensagem: string }[],
+) {
   const erro: RespostaErro = { erro: { codigo, mensagem } };
   if (detalhes) erro.erro.detalhes = detalhes;
   return erro;
@@ -20,14 +23,21 @@ function corpoErro(codigo: RespostaErro['erro']['codigo'], mensagem: string, det
 
 export async function construirServidor(d: Dependencias): Promise<FastifyInstance> {
   const app = Fastify({
-    logger: d.logs === false ? false : {
-      level: d.config.ambiente === 'production' ? 'info' : 'debug',
-      // Nunca registar cookies, tokens, nomes, emails nem níveis (AGENTS.md).
-      redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
-      serializers: {
-        req: (r: FastifyRequest) => ({ method: r.method, url: r.routeOptions?.url ?? 'desconhecida', id: r.id }),
-      },
-    },
+    logger:
+      d.logs === false
+        ? false
+        : {
+            level: d.config.ambiente === 'production' ? 'info' : 'debug',
+            // Nunca registar cookies, tokens, nomes, emails nem níveis (AGENTS.md).
+            redact: ['req.headers.cookie', 'req.headers.authorization', 'res.headers["set-cookie"]'],
+            serializers: {
+              req: (r: FastifyRequest) => ({
+                method: r.method,
+                url: r.routeOptions?.url ?? 'desconhecida',
+                id: r.id,
+              }),
+            },
+          },
     trustProxy: d.config.ambiente === 'production',
     bodyLimit: 1_000_000,
   });
@@ -51,7 +61,8 @@ export async function construirServidor(d: Dependencias): Promise<FastifyInstanc
         throw erros.naoAutenticado();
       }
       req.sessao = await utilizadorDoEntraOid(d.pool, entraOid);
-      if (!req.sessao) throw erros.semPermissao('A tua conta não pertence a nenhuma área do Whoo, ou está inativa.');
+      if (!req.sessao)
+        throw erros.semPermissao('A tua conta não pertence a nenhuma área do Whoo, ou está inativa.');
       req.viaToken = true;
       return;
     }
@@ -66,7 +77,8 @@ export async function construirServidor(d: Dependencias): Promise<FastifyInstanc
   // cabeçalho que um formulário de outro site não consegue enviar sem CORS.
   app.addHook('preHandler', async (req) => {
     if (METODOS_SEGUROS.has(req.method) || req.viaToken) return;
-    if (req.headers['x-whoo-pedido'] !== '1') throw erros.semPermissao('Pedido recusado (falta o cabeçalho X-Whoo-Pedido).');
+    if (req.headers['x-whoo-pedido'] !== '1')
+      throw erros.semPermissao('Pedido recusado (falta o cabeçalho X-Whoo-Pedido).');
   });
 
   app.setErrorHandler((erro, req, reply) => {
@@ -89,7 +101,9 @@ export async function construirServidor(d: Dependencias): Promise<FastifyInstanc
     return reply.status(500).send(corpoErro('erro_interno', 'Ocorreu um erro inesperado. Tenta outra vez.'));
   });
 
-  app.setNotFoundHandler((_req, reply) => reply.status(404).send(corpoErro('nao_encontrado', 'Não encontrado.')));
+  app.setNotFoundHandler((_req, reply) =>
+    reply.status(404).send(corpoErro('nao_encontrado', 'Não encontrado.')),
+  );
 
   await app.register(
     async (api) => {

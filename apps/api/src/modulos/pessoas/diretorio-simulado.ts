@@ -2,7 +2,9 @@ import { ORGANIZACAO_FICTICIA } from './dados-ficticios.ts';
 import type { DiretorioPessoas, PessoaDiretorio } from './diretorio.ts';
 
 /** Diretório simulado: percorre uma organização em memória como o adaptador do Graph percorre o Entra. */
-export function criarDiretorioSimulado(organizacao: readonly PessoaDiretorio[] = ORGANIZACAO_FICTICIA): DiretorioPessoas {
+export function criarDiretorioSimulado(
+  organizacao: readonly PessoaDiretorio[] = ORGANIZACAO_FICTICIA,
+): DiretorioPessoas {
   return {
     async listarAbaixoDe(responsavel) {
       const porOid = new Map(organizacao.map((p) => [p.entraOid, p]));

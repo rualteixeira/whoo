@@ -34,7 +34,11 @@ describe('cliente da API', () => {
 
   it('envia o token Bearer quando a app o fornece (app móvel)', async () => {
     const { fn, chamadas } = fetchFalso(200, eu);
-    const cliente = criarClienteApi({ urlBase: 'https://whoo.exemplo/', fetch: fn, obterToken: async () => 'abc' });
+    const cliente = criarClienteApi({
+      urlBase: 'https://whoo.exemplo/',
+      fetch: fn,
+      obterToken: async () => 'abc',
+    });
     await cliente.eu();
     expect(chamadas[0]!.url).toBe('https://whoo.exemplo/api/v1/eu');
     expect(chamadas[0]!.opcoes?.headers?.['authorization']).toBe('Bearer abc');

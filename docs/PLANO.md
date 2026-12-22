@@ -7,40 +7,40 @@ O documento de requisitos (rascunho v0.1) não está no repositório; a decisão
 
 ## Resumo dos requisitos
 
-| RF | Resumo | Prioridade | Fase |
-|---|---|---|---|
-| RF01 | O colaborador vê e edita a caracterização: função atual, anos em TI, anos por especialidade QMDA, outras funções | Must | 2 |
-| RF02 | Autoavaliação por área: filtro Sim/Não, depois 0 a 4 ou N/A por item; idiomas em A1 a C2; questionário gerado do catálogo | Must | 2 |
-| RF03 | Carga inicial das respostas dos formulários F01 a F05 | Must | 8 |
-| RF04 | Cada avaliação guarda data, fonte e histórico; nada é sobrescrito | Should, tratado como Must | 2 |
-| RF05 | Validação de nível por outra pessoa; distinguir autoavaliação de validado | Should | 3 |
-| RF06 | O gestor de competências cria, renomeia, funde e descontinua competências e áreas sem perder histórico | Must | 2 |
-| RF07 | Pesquisa por uma ou mais competências com nível mínimo, com E e OU | Must | 3 |
-| RF08 | Filtros: função, idioma e CEFR, anos de experiência, disponibilidade, só validados | Must | 3 |
-| RF09 | Ordenar por adequação e mostrar há quanto tempo o perfil foi atualizado | Should | 3 |
-| RF10 | Ficha do colaborador: competências por área, níveis, validados, certificações | Must | 3 |
-| RF11 | Criar pedido: cliente ou oportunidade, perfil pretendido (competências e níveis), quantidade, início, duração | Must | 4 |
-| RF12 | Sugerir candidatos a partir do perfil pretendido | Should | 4 |
-| RF13 | Propor e atribuir colaboradores, com quem decidiu e quando | Must | 4 |
-| RF14 | Estados: aberto, em avaliação, satisfeito, fechado sem satisfação, com histórico | Must | 4 |
-| RF15 | Motivo obrigatório ao fechar sem satisfação | Should, tratado como Must | 4 |
-| RF16 | Lista de pedidos com filtros por estado, requisitante, período e colaborador atribuído | Must | 4 |
-| RF17 | Data da última confirmação por nível; assinalar mais de 3 meses | Must | 2 (dados), 3 e 5 (uso) |
-| RF18 | Convite de revisão após fim de projeto ou proposta, e lembrete periódico | Should | 5 |
-| RF19 | Relatório de perfis em atraso para a chefia, sem uso em avaliação de desempenho | Should | 5 |
-| RF20 | Mapa agregado de competências e lacunas por área e função | Should | 7 |
-| RF21 | Indicadores de pedidos: tempo até satisfazer e taxa de satisfação | Could | 7 |
-| RF22 | Exportar pesquisas e relatórios para Excel ou CSV | Could | 7 |
-| RF23 | SSO com contas da organização e permissões por papel | Must | 1 |
-| RF24 | Auditoria das alterações a perfis, avaliações e pedidos | Should, tratado como Must | 1 |
-| RF25 | Campos de texto livre geram propostas de competência: aprovar, fundir ou rejeitar | Must | 6 |
-| RF26 | Competência canónica em várias áreas, contada uma vez | Must | 2 |
-| RF27 | Questionário gerado do catálogo; mudar o catálogo não obriga a mudar a app | Must | 2 |
-| RF28 | Preenchimento por etapas, uma área de cada vez, com rascunho, retoma e progresso | Must | 2 |
-| RF29 | Certificações estruturadas, em preparação e de interesse, com alerta de expiração | Should | 6 |
-| RF30 | Interesses de desenvolvimento e disponibilidade para partilhar conhecimento | Could | 6 |
-| RF31 | Sugerir competências a partir de um CV; o nível é sempre do colaborador | Could | 6 |
-| RF32 | Hierarquia do Entra ID, uma só chefia; visível e filtrável; o team lead vê a equipa, valida e recebe cópia dos lembretes | Must | 1 (sincronização), 3 (ficha e filtro), 5 (cópia) |
+| RF   | Resumo                                                                                                                    | Prioridade                | Fase                                             |
+| ---- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
+| RF01 | O colaborador vê e edita a caracterização: função atual, anos em TI, anos por especialidade QMDA, outras funções          | Must                      | 2                                                |
+| RF02 | Autoavaliação por área: filtro Sim/Não, depois 0 a 4 ou N/A por item; idiomas em A1 a C2; questionário gerado do catálogo | Must                      | 2                                                |
+| RF03 | Carga inicial das respostas dos formulários F01 a F05                                                                     | Must                      | 8                                                |
+| RF04 | Cada avaliação guarda data, fonte e histórico; nada é sobrescrito                                                         | Should, tratado como Must | 2                                                |
+| RF05 | Validação de nível por outra pessoa; distinguir autoavaliação de validado                                                 | Should                    | 3                                                |
+| RF06 | O gestor de competências cria, renomeia, funde e descontinua competências e áreas sem perder histórico                    | Must                      | 2                                                |
+| RF07 | Pesquisa por uma ou mais competências com nível mínimo, com E e OU                                                        | Must                      | 3                                                |
+| RF08 | Filtros: função, idioma e CEFR, anos de experiência, disponibilidade, só validados                                        | Must                      | 3                                                |
+| RF09 | Ordenar por adequação e mostrar há quanto tempo o perfil foi atualizado                                                   | Should                    | 3                                                |
+| RF10 | Ficha do colaborador: competências por área, níveis, validados, certificações                                             | Must                      | 3                                                |
+| RF11 | Criar pedido: cliente ou oportunidade, perfil pretendido (competências e níveis), quantidade, início, duração             | Must                      | 4                                                |
+| RF12 | Sugerir candidatos a partir do perfil pretendido                                                                          | Should                    | 4                                                |
+| RF13 | Propor e atribuir colaboradores, com quem decidiu e quando                                                                | Must                      | 4                                                |
+| RF14 | Estados: aberto, em avaliação, satisfeito, fechado sem satisfação, com histórico                                          | Must                      | 4                                                |
+| RF15 | Motivo obrigatório ao fechar sem satisfação                                                                               | Should, tratado como Must | 4                                                |
+| RF16 | Lista de pedidos com filtros por estado, requisitante, período e colaborador atribuído                                    | Must                      | 4                                                |
+| RF17 | Data da última confirmação por nível; assinalar mais de 3 meses                                                           | Must                      | 2 (dados), 3 e 5 (uso)                           |
+| RF18 | Convite de revisão após fim de projeto ou proposta, e lembrete periódico                                                  | Should                    | 5                                                |
+| RF19 | Relatório de perfis em atraso para a chefia, sem uso em avaliação de desempenho                                           | Should                    | 5                                                |
+| RF20 | Mapa agregado de competências e lacunas por área e função                                                                 | Should                    | 7                                                |
+| RF21 | Indicadores de pedidos: tempo até satisfazer e taxa de satisfação                                                         | Could                     | 7                                                |
+| RF22 | Exportar pesquisas e relatórios para Excel ou CSV                                                                         | Could                     | 7                                                |
+| RF23 | SSO com contas da organização e permissões por papel                                                                      | Must                      | 1                                                |
+| RF24 | Auditoria das alterações a perfis, avaliações e pedidos                                                                   | Should, tratado como Must | 1                                                |
+| RF25 | Campos de texto livre geram propostas de competência: aprovar, fundir ou rejeitar                                         | Must                      | 6                                                |
+| RF26 | Competência canónica em várias áreas, contada uma vez                                                                     | Must                      | 2                                                |
+| RF27 | Questionário gerado do catálogo; mudar o catálogo não obriga a mudar a app                                                | Must                      | 2                                                |
+| RF28 | Preenchimento por etapas, uma área de cada vez, com rascunho, retoma e progresso                                          | Must                      | 2                                                |
+| RF29 | Certificações estruturadas, em preparação e de interesse, com alerta de expiração                                         | Should                    | 6                                                |
+| RF30 | Interesses de desenvolvimento e disponibilidade para partilhar conhecimento                                               | Could                     | 6                                                |
+| RF31 | Sugerir competências a partir de um CV; o nível é sempre do colaborador                                                   | Could                     | 6                                                |
+| RF32 | Hierarquia do Entra ID, uma só chefia; visível e filtrável; o team lead vê a equipa, valida e recebe cópia dos lembretes  | Must                      | 1 (sincronização), 3 (ficha e filtro), 5 (cópia) |
 
 ## Requisitos não funcionais que atravessam todas as fases
 
@@ -55,15 +55,15 @@ O documento de requisitos (rascunho v0.1) não está no repositório; a decisão
 
 Os nomes do domínio ficam em português e as tabelas em snake_case (D-16).
 
-| Bloco | Tabelas | Fase |
-|---|---|---|
-| Base | `area` (organização), `configuracao_area`, `pessoa` (ID Entra, chefia só de leitura, estado), `papel_atribuido`, `sessao`, `auditoria` | 1 |
-| Catálogo | `escala`, `escala_valor`, `catalogo_area` (01 a 30, formulário), `grupo`, `competencia` (canónica: tipo, estado, `fundida_em`), `competencia_contexto` (competência × grupo), `funcao`, `especialidade` | 2 |
-| Perfil | `perfil`, `perfil_especialidade`, `perfil_funcao_anterior`, `resposta_filtro` (só se acrescenta), `avaliacao` (só se acrescenta), `rascunho` (por área), vista `avaliacao_atual` | 2 |
-| Pesquisa | `disponibilidade`, índices e vistas de leitura | 3 |
-| Pedidos | `pedido`, `pedido_requisito`, `pedido_transicao`, `atribuicao`, `atribuicao_transicao` | 4 |
-| Atualização | `lembrete`, `notificacao`, esquema do pg-boss | 5 |
-| Extras | `certificacao`, `interesse`, `partilha_conhecimento`, `proposta_competencia`, `sugestao_cv` | 6 |
+| Bloco       | Tabelas                                                                                                                                                                                                 | Fase |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| Base        | `area` (organização), `configuracao_area`, `pessoa` (ID Entra, chefia só de leitura, estado), `papel_atribuido`, `sessao`, `auditoria`                                                                  | 1    |
+| Catálogo    | `escala`, `escala_valor`, `catalogo_area` (01 a 30, formulário), `grupo`, `competencia` (canónica: tipo, estado, `fundida_em`), `competencia_contexto` (competência × grupo), `funcao`, `especialidade` | 2    |
+| Perfil      | `perfil`, `perfil_especialidade`, `perfil_funcao_anterior`, `resposta_filtro` (só se acrescenta), `avaliacao` (só se acrescenta), `rascunho` (por área), vista `avaliacao_atual`                        | 2    |
+| Pesquisa    | `disponibilidade`, índices e vistas de leitura                                                                                                                                                          | 3    |
+| Pedidos     | `pedido`, `pedido_requisito`, `pedido_transicao`, `atribuicao`, `atribuicao_transicao`                                                                                                                  | 4    |
+| Atualização | `lembrete`, `notificacao`, esquema do pg-boss                                                                                                                                                           | 5    |
+| Extras      | `certificacao`, `interesse`, `partilha_conhecimento`, `proposta_competencia`, `sugestao_cv`                                                                                                             | 6    |
 
 `avaliacao` guarda o tipo (declaração, confirmação, validação), o nível 0 a 4, **ou** o CEFR, **ou** N/A, com uma CHECK que obriga a exatamente um. Guarda também a fonte (autoavaliação, filtro de área, carga inicial, validação), o autor, a data e um comentário. Um trigger e a falta de permissões impedem UPDATE e DELETE.
 
@@ -83,6 +83,7 @@ Cada fase tem ramo próprio e commits pequenos. Antes de pedir aprovação, corr
 ### Fase 1. Base
 
 Tarefas:
+
 - [ ] `git init`, ramo `main`, `.gitignore` (inclui `docs/requisitos/`, `.env*`, dados de carga), ramo `fase-1-base`.
 - [ ] Workspace pnpm: `apps/api`, `apps/web`, `packages/contracts`, `infra`; TypeScript strict, ESLint, Prettier, Vitest.
 - [ ] `docker compose` com PostgreSQL 17 para desenvolvimento e testes; `TEST_DATABASE_URL` cria uma base temporária por execução.
@@ -98,6 +99,7 @@ Tarefas:
 - [ ] `azure-pipelines.yml`: lint, typecheck, testes com PostgreSQL de serviço, build.
 
 Critérios de aceitação:
+
 - `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` passam sem erros.
 - Teste de isolamento: com a área A definida, a API não lê nem escreve dados da área B em nenhuma tabela da fase.
 - Teste: o utilizador `whoo_app` não tem `BYPASSRLS` nem é dono das tabelas.
@@ -113,6 +115,7 @@ Critérios de aceitação:
 Tarefas: tabelas do catálogo e do perfil; seed com um catálogo fictício pequeno (3 formulários, 6 áreas, idiomas); administração do catálogo (criar, renomear, fundir, descontinuar); questionário gerado por área com filtro, rascunho e progresso; avaliações só por acrescento; confirmação num clique; caracterização F01.
 
 Critérios de aceitação:
+
 - RF02, RF27: acrescentar uma área ou um item na base de dados aparece no questionário sem mudar código.
 - RF02: idiomas só aceitam A1 a C2; as outras competências só aceitam 0 a 4 ou N/A.
 - Regra 3: gravar N/A guarda N/A; ler devolve N/A, não 0 nem vazio.
@@ -128,6 +131,7 @@ Critérios de aceitação:
 ### Fase 3. Pesquisa e ficha do colaborador
 
 Critérios de aceitação:
+
 - RF07: E e OU entre competências, cada uma com o seu nível mínimo; N/A e sem resposta nunca contam como 0.
 - RF08: filtros por função, idioma e CEFR mínimo, anos de experiência, disponibilidade, só validados e chefia (RF32).
 - RF09: ordenação por adequação; frescura e aviso de desatualizado como em D-04.
@@ -139,6 +143,7 @@ Critérios de aceitação:
 ### Fase 4. Pedidos, candidatos e atribuições
 
 Critérios de aceitação:
+
 - RF11: o pedido exige cliente ou oportunidade, pelo menos uma competência com nível, quantidade, início e duração.
 - RF12: os candidatos sugeridos usam a mesma lógica da pesquisa.
 - RF13: proposta e atribuição guardam quem decidiu e quando.
@@ -165,15 +170,15 @@ Critérios de aceitação: o importador lê de uma pasta fora do repositório, l
 
 ## Riscos
 
-| Risco | Mitigação |
-|---|---|
-| Prazo: adoção no início de 2027 numa só entrega | Fases curtas; Must primeiro; a prioridade diz o que se corta |
-| O catálogo real (≈770 itens) não está no documento de requisitos | Catálogo fictício até haver a exportação dos Forms; o catálogo é dados, por isso entra sem código |
-| Formato da exportação dos Forms desconhecido; respostas incompletas | Importador por adaptador; ensaio com ficheiro fictício no mesmo formato assim que houver um exemplo |
-| Registo da app no Entra, permissões Graph e Teams dependem de terceiros | Adaptadores simulados; lista de permissões pedida cedo |
-| RGPD e retenção por decidir | D-14; validação com o responsável de proteção de dados antes da produção |
-| Relatório de atraso usado como avaliação de desempenho | Acesso limitado e aviso de finalidade no ecrã |
-| Licença da fonte ALTIA Eddi para web por confirmar | Pilha de fontes de recurso no CSS; confirmar antes do piloto |
+| Risco                                                                   | Mitigação                                                                                           |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Prazo: adoção no início de 2027 numa só entrega                         | Fases curtas; Must primeiro; a prioridade diz o que se corta                                        |
+| O catálogo real (≈770 itens) não está no documento de requisitos        | Catálogo fictício até haver a exportação dos Forms; o catálogo é dados, por isso entra sem código   |
+| Formato da exportação dos Forms desconhecido; respostas incompletas     | Importador por adaptador; ensaio com ficheiro fictício no mesmo formato assim que houver um exemplo |
+| Registo da app no Entra, permissões Graph e Teams dependem de terceiros | Adaptadores simulados; lista de permissões pedida cedo                                              |
+| RGPD e retenção por decidir                                             | D-14; validação com o responsável de proteção de dados antes da produção                            |
+| Relatório de atraso usado como avaliação de desempenho                  | Acesso limitado e aviso de finalidade no ecrã                                                       |
+| Licença da fonte ALTIA Eddi para web por confirmar                      | Pilha de fontes de recurso no CSS; confirmar antes do piloto                                        |
 
 ## Simulado até haver acesso
 

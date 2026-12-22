@@ -16,11 +16,14 @@ afterAll(async () => amb?.fechar());
 const PEDIDO = { 'x-whoo-pedido': '1' };
 
 describe('sem sessão', () => {
-  it.each(['/api/v1/eu', '/api/v1/auditoria', '/api/v1/pessoas/papeis'])('GET %s responde 401', async (url) => {
-    const r = await app.inject({ method: 'GET', url });
-    expect(r.statusCode).toBe(401);
-    expect(r.json()).toMatchObject({ erro: { codigo: 'nao_autenticado' } });
-  });
+  it.each(['/api/v1/eu', '/api/v1/auditoria', '/api/v1/pessoas/papeis'])(
+    'GET %s responde 401',
+    async (url) => {
+      const r = await app.inject({ method: 'GET', url });
+      expect(r.statusCode).toBe(401);
+      expect(r.json()).toMatchObject({ erro: { codigo: 'nao_autenticado' } });
+    },
+  );
 
   it('a saúde e a configuração do login são públicas', async () => {
     expect((await app.inject({ method: 'GET', url: '/api/v1/saude' })).statusCode).toBe(200);
@@ -31,7 +34,11 @@ describe('sem sessão', () => {
   });
 
   it('um cookie inventado não dá acesso', async () => {
-    const r = await app.inject({ method: 'GET', url: '/api/v1/eu', headers: { cookie: 'whoo_sessao=inventado' } });
+    const r = await app.inject({
+      method: 'GET',
+      url: '/api/v1/eu',
+      headers: { cookie: 'whoo_sessao=inventado' },
+    });
     expect(r.statusCode).toBe(401);
   });
 });
@@ -90,9 +97,15 @@ describe('entrada', () => {
 
   it('terminar a sessão invalida o cookie', async () => {
     const cookie = await amb.entrar(app, OID.colaborador);
-    const sair = await app.inject({ method: 'POST', url: '/api/v1/auth/sair', headers: { cookie, ...PEDIDO } });
+    const sair = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/sair',
+      headers: { cookie, ...PEDIDO },
+    });
     expect(sair.statusCode).toBe(204);
-    expect((await app.inject({ method: 'GET', url: '/api/v1/eu', headers: { cookie } })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'GET', url: '/api/v1/eu', headers: { cookie } })).statusCode).toBe(
+      401,
+    );
   });
 });
 
@@ -104,7 +117,11 @@ describe('permissões por papel', () => {
       expect(r.statusCode, url).toBe(403);
       expect(r.json()).toMatchObject({ erro: { codigo: 'sem_permissao' } });
     }
-    const sinc = await app.inject({ method: 'POST', url: '/api/v1/pessoas/sincronizacao', headers: { cookie, ...PEDIDO } });
+    const sinc = await app.inject({
+      method: 'POST',
+      url: '/api/v1/pessoas/sincronizacao',
+      headers: { cookie, ...PEDIDO },
+    });
     expect(sinc.statusCode).toBe(403);
   });
 
@@ -126,7 +143,9 @@ describe('permissões por papel', () => {
   it('o admin da área B não consegue mexer numa pessoa da área A', async () => {
     const cookieA = await amb.entrar(app, OID.admin);
     const ana = (
-      (await app.inject({ method: 'GET', url: '/api/v1/pessoas/papeis', headers: { cookie: cookieA } })).json() as {
+      (
+        await app.inject({ method: 'GET', url: '/api/v1/pessoas/papeis', headers: { cookie: cookieA } })
+      ).json() as {
         pessoas: { id: string; entraOid: string }[];
       }
     ).pessoas.find((p) => p.entraOid === OID.colaborador)!;
@@ -141,7 +160,9 @@ describe('permissões por papel', () => {
 
   it('o admin não retira a si próprio o papel de admin', async () => {
     const cookie = await amb.entrar(app, OID.admin);
-    const eu = (await app.inject({ method: 'GET', url: '/api/v1/eu', headers: { cookie } })).json() as { pessoaId: string };
+    const eu = (await app.inject({ method: 'GET', url: '/api/v1/eu', headers: { cookie } })).json() as {
+      pessoaId: string;
+    };
     const r = await app.inject({
       method: 'DELETE',
       url: `/api/v1/pessoas/${eu.pessoaId}/papeis/gestor_competencias`,
@@ -167,7 +188,11 @@ describe('proteção CSRF', () => {
     const cookie = await amb.entrar(app, OID.admin);
     const r = await app.inject({ method: 'POST', url: '/api/v1/pessoas/sincronizacao', headers: { cookie } });
     expect(r.statusCode).toBe(403);
-    const login = await app.inject({ method: 'POST', url: '/api/v1/auth/simulado', payload: { entraOid: OID.admin } });
+    const login = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/simulado',
+      payload: { entraOid: OID.admin },
+    });
     expect(login.statusCode).toBe(403);
   });
 });
@@ -177,7 +202,11 @@ describe('token Bearer do Entra ID (futura app móvel)', () => {
     const cookie = await amb.entrar(app, OID.colaborador);
     const porCookie = (await app.inject({ method: 'GET', url: '/api/v1/eu', headers: { cookie } })).json();
     const token = await amb.token(OID.colaborador);
-    const porToken = await app.inject({ method: 'GET', url: '/api/v1/eu', headers: { authorization: `Bearer ${token}` } });
+    const porToken = await app.inject({
+      method: 'GET',
+      url: '/api/v1/eu',
+      headers: { authorization: `Bearer ${token}` },
+    });
     expect(porToken.statusCode).toBe(200);
     expect(porToken.json()).toEqual(porCookie);
   });
@@ -185,9 +214,17 @@ describe('token Bearer do Entra ID (futura app móvel)', () => {
   it('as regras de acesso são as mesmas que com cookie', async () => {
     const colaborador = await amb.token(OID.colaborador);
     const admin = await amb.token(OID.admin);
-    const negado = await app.inject({ method: 'GET', url: '/api/v1/auditoria', headers: { authorization: `Bearer ${colaborador}` } });
+    const negado = await app.inject({
+      method: 'GET',
+      url: '/api/v1/auditoria',
+      headers: { authorization: `Bearer ${colaborador}` },
+    });
     expect(negado.statusCode).toBe(403);
-    const permitido = await app.inject({ method: 'GET', url: '/api/v1/auditoria', headers: { authorization: `Bearer ${admin}` } });
+    const permitido = await app.inject({
+      method: 'GET',
+      url: '/api/v1/auditoria',
+      headers: { authorization: `Bearer ${admin}` },
+    });
     expect(permitido.statusCode).toBe(200);
   });
 
@@ -205,7 +242,11 @@ describe('token Bearer do Entra ID (futura app móvel)', () => {
     const outroTenant = await amb.token(OID.admin, { tenant: '99999999-2222-4333-8444-555555555555' });
     const outraApp = await amb.token(OID.admin, { audiencia: 'outra-app' });
     for (const t of [outroTenant, outraApp, 'nao.e.um.jwt']) {
-      const r = await app.inject({ method: 'GET', url: '/api/v1/eu', headers: { authorization: `Bearer ${t}` } });
+      const r = await app.inject({
+        method: 'GET',
+        url: '/api/v1/eu',
+        headers: { authorization: `Bearer ${t}` },
+      });
       expect(r.statusCode).toBe(401);
     }
     expect(TENANT).not.toBe('99999999-2222-4333-8444-555555555555');
@@ -213,7 +254,11 @@ describe('token Bearer do Entra ID (futura app móvel)', () => {
 
   it('um token válido de quem não está em nenhuma área dá 403', async () => {
     const t = await amb.token(OID.foraDaArea);
-    const r = await app.inject({ method: 'GET', url: '/api/v1/eu', headers: { authorization: `Bearer ${t}` } });
+    const r = await app.inject({
+      method: 'GET',
+      url: '/api/v1/eu',
+      headers: { authorization: `Bearer ${t}` },
+    });
     expect(r.statusCode).toBe(403);
   });
 });

@@ -25,7 +25,11 @@ describe('tarefas em segundo plano (pg-boss)', () => {
       expect(await boss.getQueue(FILAS.sincronizarPessoas)).toMatchObject({ name: FILAS.sincronizarPessoas });
       const agendas = await boss.getSchedules();
       expect(agendas).toContainEqual(
-        expect.objectContaining({ name: FILAS.sincronizarPessoas, cron: CRON_SINCRONIZACAO, timezone: FUSO_HORARIO }),
+        expect.objectContaining({
+          name: FILAS.sincronizarPessoas,
+          cron: CRON_SINCRONIZACAO,
+          timezone: FUSO_HORARIO,
+        }),
       );
       // Corre uma vez já, para provar que o trabalho é aceite e processado com este utilizador.
       const id = await boss.send(FILAS.sincronizarPessoas, {});
