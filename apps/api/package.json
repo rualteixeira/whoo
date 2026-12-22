@@ -1,0 +1,33 @@
+{
+  "name": "@whoo/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.10",
+    "jose": "^6.3.1",
+    "openid-client": "^6.9.1",
+    "pg": "^8.23.1",
+    "pg-boss": "^12.43.0",
+    "zod": "^4.6.7",
+    "@whoo/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16"
+  },
+  "scripts": {
+    "dev": "tsx watch --conditions=development --env-file-if-exists=../../.env src/principal.ts",
+    "start": "node --env-file-if-exists=../../.env dist/principal.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "db:preparar": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/preparar-bd.ts",
+    "db:migrar": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/migrar.ts",
+    "db:seed": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/seed.ts",
+    "db:gerar-pgboss": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/gerar-migracao-pgboss.ts",
+    "servidor:e2e": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/servidor-e2e.ts"
+  }
+}

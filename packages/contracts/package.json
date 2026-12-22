@@ -1,0 +1,22 @@
+{
+  "name": "@whoo/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Esquemas Zod, tipos e cliente da API do Whoo. Partilhado pela web e pela futura app móvel: sem APIs do Node nem do browser.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+docs/prototipo/
+**/dist/
+**/coverage/
+apps/api/migracoes/0002_pgboss.sql
+test-results/
+playwright-report/
