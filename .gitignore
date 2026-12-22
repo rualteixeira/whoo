@@ -1,0 +1,33 @@
+# Dependências e builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Testes
+test-results/
+playwright-report/
+blob-report/
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+
+# Requisitos e dados reais: nunca entram no repositório (D-18)
+docs/requisitos/
+dados/
+carga/
+*.xlsx
+*.csv
+
+# Editor e sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Graphify
+graphify-out/

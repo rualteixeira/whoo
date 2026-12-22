@@ -1,0 +1,180 @@
+# Whoo: plano de desenvolvimento
+
+Estado: fase 0 concluída, à espera de aprovação para a fase 1.
+Última atualização: 2026-12-22.
+
+O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
+
+## Resumo dos requisitos
+
+| RF | Resumo | Prioridade | Fase |
+|---|---|---|---|
+| RF01 | O colaborador vê e edita a caracterização: função atual, anos em TI, anos por especialidade QMDA, outras funções | Must | 2 |
+| RF02 | Autoavaliação por área: filtro Sim/Não, depois 0 a 4 ou N/A por item; idiomas em A1 a C2; questionário gerado do catálogo | Must | 2 |
+| RF03 | Carga inicial das respostas dos formulários F01 a F05 | Must | 8 |
+| RF04 | Cada avaliação guarda data, fonte e histórico; nada é sobrescrito | Should, tratado como Must | 2 |
+| RF05 | Validação de nível por outra pessoa; distinguir autoavaliação de validado | Should | 3 |
+| RF06 | O gestor de competências cria, renomeia, funde e descontinua competências e áreas sem perder histórico | Must | 2 |
+| RF07 | Pesquisa por uma ou mais competências com nível mínimo, com E e OU | Must | 3 |
+| RF08 | Filtros: função, idioma e CEFR, anos de experiência, disponibilidade, só validados | Must | 3 |
+| RF09 | Ordenar por adequação e mostrar há quanto tempo o perfil foi atualizado | Should | 3 |
+| RF10 | Ficha do colaborador: competências por área, níveis, validados, certificações | Must | 3 |
+| RF11 | Criar pedido: cliente ou oportunidade, perfil pretendido (competências e níveis), quantidade, início, duração | Must | 4 |
+| RF12 | Sugerir candidatos a partir do perfil pretendido | Should | 4 |
+| RF13 | Propor e atribuir colaboradores, com quem decidiu e quando | Must | 4 |
+| RF14 | Estados: aberto, em avaliação, satisfeito, fechado sem satisfação, com histórico | Must | 4 |
+| RF15 | Motivo obrigatório ao fechar sem satisfação | Should, tratado como Must | 4 |
+| RF16 | Lista de pedidos com filtros por estado, requisitante, período e colaborador atribuído | Must | 4 |
+| RF17 | Data da última confirmação por nível; assinalar mais de 3 meses | Must | 2 (dados), 3 e 5 (uso) |
+| RF18 | Convite de revisão após fim de projeto ou proposta, e lembrete periódico | Should | 5 |
+| RF19 | Relatório de perfis em atraso para a chefia, sem uso em avaliação de desempenho | Should | 5 |
+| RF20 | Mapa agregado de competências e lacunas por área e função | Should | 7 |
+| RF21 | Indicadores de pedidos: tempo até satisfazer e taxa de satisfação | Could | 7 |
+| RF22 | Exportar pesquisas e relatórios para Excel ou CSV | Could | 7 |
+| RF23 | SSO com contas da organização e permissões por papel | Must | 1 |
+| RF24 | Auditoria das alterações a perfis, avaliações e pedidos | Should, tratado como Must | 1 |
+| RF25 | Campos de texto livre geram propostas de competência: aprovar, fundir ou rejeitar | Must | 6 |
+| RF26 | Competência canónica em várias áreas, contada uma vez | Must | 2 |
+| RF27 | Questionário gerado do catálogo; mudar o catálogo não obriga a mudar a app | Must | 2 |
+| RF28 | Preenchimento por etapas, uma área de cada vez, com rascunho, retoma e progresso | Must | 2 |
+| RF29 | Certificações estruturadas, em preparação e de interesse, com alerta de expiração | Should | 6 |
+| RF30 | Interesses de desenvolvimento e disponibilidade para partilhar conhecimento | Could | 6 |
+| RF31 | Sugerir competências a partir de um CV; o nível é sempre do colaborador | Could | 6 |
+| RF32 | Hierarquia do Entra ID, uma só chefia; visível e filtrável; o team lead vê a equipa, valida e recebe cópia dos lembretes | Must | 1 (sincronização), 3 (ficha e filtro), 5 (cópia) |
+
+## Requisitos não funcionais que atravessam todas as fases
+
+- Área (multi-tenant): `area_id` em todas as tabelas de negócio, RLS forçado, utilizador da API sem `BYPASSRLS`, teste de isolamento por tabela.
+- Finalidade: nada serve para avaliação de desempenho.
+- Pesquisa abaixo de 2 segundos com cerca de 500 colaboradores.
+- WCAG 2.1 AA, teclado, telemóvel, dois temas, português de Portugal.
+- Auditoria com autor e data na mesma transação.
+- Só dados fictícios no repositório.
+
+## Modelo de dados (rascunho)
+
+Os nomes do domínio ficam em português e as tabelas em snake_case (D-16).
+
+| Bloco | Tabelas | Fase |
+|---|---|---|
+| Base | `area` (organização), `configuracao_area`, `pessoa` (ID Entra, chefia só de leitura, estado), `papel_atribuido`, `sessao`, `auditoria` | 1 |
+| Catálogo | `escala`, `escala_valor`, `catalogo_area` (01 a 30, formulário), `grupo`, `competencia` (canónica: tipo, estado, `fundida_em`), `competencia_contexto` (competência × grupo), `funcao`, `especialidade` | 2 |
+| Perfil | `perfil`, `perfil_especialidade`, `perfil_funcao_anterior`, `resposta_filtro` (só se acrescenta), `avaliacao` (só se acrescenta), `rascunho` (por área), vista `avaliacao_atual` | 2 |
+| Pesquisa | `disponibilidade`, índices e vistas de leitura | 3 |
+| Pedidos | `pedido`, `pedido_requisito`, `pedido_transicao`, `atribuicao`, `atribuicao_transicao` | 4 |
+| Atualização | `lembrete`, `notificacao`, esquema do pg-boss | 5 |
+| Extras | `certificacao`, `interesse`, `partilha_conhecimento`, `proposta_competencia`, `sugestao_cv` | 6 |
+
+`avaliacao` guarda o tipo (declaração, confirmação, validação), o nível 0 a 4, **ou** o CEFR, **ou** N/A, com uma CHECK que obriga a exatamente um. Guarda também a fonte (autoavaliação, filtro de área, carga inicial, validação), o autor, a data e um comentário. Um trigger e a falta de permissões impedem UPDATE e DELETE.
+
+## Fases
+
+Cada fase tem ramo próprio e commits pequenos. Antes de pedir aprovação, correm lint, typecheck, testes, build e, se houver ecrãs, e2e com axe nos dois temas e em tamanho de telemóvel. O resultado real fica no resumo da fase.
+
+### Fase 0. Análise e plano ✅
+
+- [x] Verificar o ambiente.
+- [x] Ler os requisitos (13 páginas) e extrair o protótipo para `docs/prototipo/`.
+- [x] Mapear os RF para as fases, rascunhar o modelo de dados e os riscos.
+- [x] Registar as contradições e as decisões em `docs/DECISOES.md`.
+- [x] Ativar o pnpm (12.30.1, pelo corepack, na pasta do npm do utilizador).
+- [x] Instalar o Docker Engine no WSL 2 (Docker 29.1.3, Compose 2.40.3, systemd ligado). PostgreSQL 17.12 num contentor responde ao Windows em `localhost`.
+
+### Fase 1. Base
+
+Tarefas:
+- [ ] `git init`, ramo `main`, `.gitignore` (inclui `docs/requisitos/`, `.env*`, dados de carga), ramo `fase-1-base`.
+- [ ] Workspace pnpm: `apps/api`, `apps/web`, `packages/contracts`, `infra`; TypeScript strict, ESLint, Prettier, Vitest.
+- [ ] `docker compose` com PostgreSQL 17 para desenvolvimento e testes; `TEST_DATABASE_URL` cria uma base temporária por execução.
+- [ ] Papéis da base de dados: `whoo_owner` (migrações) e `whoo_app` (sem `BYPASSRLS`, sem ser dono).
+- [ ] Drizzle com migrações SQL: `area`, `configuracao_area`, `pessoa`, `papel_atribuido`, `sessao`, `auditoria`, com RLS forçado.
+- [ ] Fastify em `/api/v1`, com transação por pedido que faz `SET LOCAL app.area_id` e o utilizador atual.
+- [ ] Autenticação: OIDC Entra ID (cookie `HttpOnly`) e Bearer do Entra para a futura app móvel, com as mesmas regras; adaptador de login simulado só com `NODE_ENV=development` e flag explícita, a falhar no arranque em produção.
+- [ ] Papéis e permissões verificados na API (D-09); team lead deduzido da hierarquia.
+- [ ] Adaptador Graph simulado e tarefa noturna de sincronização (pg-boss): pessoas, chefia, pertença à área abaixo do responsável (D-15).
+- [ ] Serviço de auditoria chamado na mesma transação.
+- [ ] Dados fictícios (seed) com cerca de 30 pessoas, 3 níveis de hierarquia e todos os papéis.
+- [ ] Web: Vite + React, CSS e temas do protótipo, layout com navegação, ecrã de entrada e seletor de tema.
+- [ ] `azure-pipelines.yml`: lint, typecheck, testes com PostgreSQL de serviço, build.
+
+Critérios de aceitação:
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` e `pnpm build` passam sem erros.
+- Teste de isolamento: com a área A definida, a API não lê nem escreve dados da área B em nenhuma tabela da fase.
+- Teste: o utilizador `whoo_app` não tem `BYPASSRLS` nem é dono das tabelas.
+- Teste: o login simulado recusa arrancar com `NODE_ENV=production`.
+- Teste: um pedido sem sessão recebe 401; um papel sem permissão recebe 403 (RF23).
+- Teste: uma alteração auditada e o registo de auditoria fazem commit ou rollback juntos (RF24).
+- Teste: a sincronização guarda uma só chefia por pessoa, usa o ID Entra como chave e trata a mudança de email (RF32).
+- `packages/contracts` passa uma verificação que proíbe imports de `apps/`, do Node e do DOM.
+- O ecrã de entrada passa o axe nos dois temas e a 375 px de largura.
+
+### Fase 2. Catálogo, questionário e perfil
+
+Tarefas: tabelas do catálogo e do perfil; seed com um catálogo fictício pequeno (3 formulários, 6 áreas, idiomas); administração do catálogo (criar, renomear, fundir, descontinuar); questionário gerado por área com filtro, rascunho e progresso; avaliações só por acrescento; confirmação num clique; caracterização F01.
+
+Critérios de aceitação:
+- RF02, RF27: acrescentar uma área ou um item na base de dados aparece no questionário sem mudar código.
+- RF02: idiomas só aceitam A1 a C2; as outras competências só aceitam 0 a 4 ou N/A.
+- Regra 3: gravar N/A guarda N/A; ler devolve N/A, não 0 nem vazio.
+- Regra 4: um item sem resposta não gera avaliação.
+- D-05: "Não" numa área grava 0 só para os itens dessa área naquele momento.
+- RF04: UPDATE e DELETE em `avaliacao` falham com o utilizador da API; o histórico mostra todas as versões.
+- RF06: fundir duas competências mantém o histórico das duas; descontinuar tira do questionário e mantém o histórico.
+- RF17: cada competência mostra a sua data de confirmação; confirmar sem editar é um clique e cria uma avaliação do tipo confirmação.
+- RF26: uma competência em duas áreas aparece nas duas e é contada uma vez.
+- RF28: sair a meio e voltar retoma o rascunho na mesma área; o progresso por área bate certo.
+- E2E e axe do questionário nos dois temas e em telemóvel.
+
+### Fase 3. Pesquisa e ficha do colaborador
+
+Critérios de aceitação:
+- RF07: E e OU entre competências, cada uma com o seu nível mínimo; N/A e sem resposta nunca contam como 0.
+- RF08: filtros por função, idioma e CEFR mínimo, anos de experiência, disponibilidade, só validados e chefia (RF32).
+- RF09: ordenação por adequação; frescura e aviso de desatualizado como em D-04.
+- RF10: ficha agrupada por área, com níveis, estado validado ou declarado, datas e certificações (vazias até à fase 6).
+- RF05: só quem a D-01 autoriza consegue validar, e a API recusa os outros.
+- D-02: um colaborador sem outro papel recebe 403 na pesquisa.
+- Pesquisa com 500 pessoas fictícias e o catálogo completo de teste abaixo de 2 s.
+
+### Fase 4. Pedidos, candidatos e atribuições
+
+Critérios de aceitação:
+- RF11: o pedido exige cliente ou oportunidade, pelo menos uma competência com nível, quantidade, início e duração.
+- RF12: os candidatos sugeridos usam a mesma lógica da pesquisa.
+- RF13: proposta e atribuição guardam quem decidiu e quando.
+- RF14: com 2 vagas e 1 pessoa atribuída, o pedido não fica satisfeito; com 2, fica. Todas as transições ficam em histórico.
+- RF15: fechar sem satisfação sem motivo é recusado pela API.
+- RF16: filtros por estado, requisitante, período e colaborador atribuído.
+- Atribuir não muda a disponibilidade (D-03).
+
+### Fase 5. Atualização, lembretes e notificações
+
+Critérios de aceitação: lembrete trimestral só com as competências com mais de 3 meses; convite após proposta ou fim de projeto (RF18); cópia ao team lead (RF32); relatório de atraso visível só para a chefia e o admin, com aviso de finalidade (RF19); Teams e email por adaptadores simulados, com registo do que seria enviado.
+
+### Fase 6. Certificações, propostas, interesses e CV
+
+Critérios de aceitação: certificações com todos os campos e alerta de expiração (RF29); texto livre gera propostas que o gestor do catálogo aprova, funde ou rejeita (RF25); interesses usam as áreas do catálogo e permitem procurar quem dá formação (RF30); o CV sugere competências sem nível, e só o colaborador indica o nível (RF31).
+
+### Fase 7. Relatórios e exportação
+
+Critérios de aceitação: mapa de competências e lacunas por área e função, com competências canónicas contadas uma vez (RF20); tempo até satisfazer e taxa de satisfação (RF21); exportação CSV e Excel das pesquisas e relatórios, sujeita às mesmas permissões (RF22).
+
+### Fase 8. Carga inicial, Azure e piloto
+
+Critérios de aceitação: o importador lê de uma pasta fora do repositório, liga as pessoas por email ao ID Entra no momento da carga, distingue N/A, 0 e em branco, e produz um relatório de rejeições sem dados pessoais (RF03); ensaio com dados fictícios no formato da exportação; Bicep para App Service, PostgreSQL, Key Vault e Application Insights validado com `what-if` (sem deploy sem pedido); checklist do piloto e do RGPD.
+
+## Riscos
+
+| Risco | Mitigação |
+|---|---|
+| Prazo: adoção no início de 2027 numa só entrega | Fases curtas; Must primeiro; a prioridade diz o que se corta |
+| O catálogo real (≈770 itens) não está no documento de requisitos | Catálogo fictício até haver a exportação dos Forms; o catálogo é dados, por isso entra sem código |
+| Formato da exportação dos Forms desconhecido; respostas incompletas | Importador por adaptador; ensaio com ficheiro fictício no mesmo formato assim que houver um exemplo |
+| Registo da app no Entra, permissões Graph e Teams dependem de terceiros | Adaptadores simulados; lista de permissões pedida cedo |
+| RGPD e retenção por decidir | D-14; validação com o responsável de proteção de dados antes da produção |
+| Relatório de atraso usado como avaliação de desempenho | Acesso limitado e aviso de finalidade no ecrã |
+| Licença da fonte ALTIA Eddi para web por confirmar | Pilha de fontes de recurso no CSS; confirmar antes do piloto |
+
+## Simulado até haver acesso
+
+Entra ID (login), Microsoft Graph (pessoas e chefias), Teams e email.
