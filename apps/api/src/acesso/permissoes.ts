@@ -24,6 +24,8 @@ export const pode = {
   gerirPapeis: (u: Utilizador) => tem(u, 'gestor_competencias'),
   verAuditoria: (u: Utilizador) => tem(u, 'gestor_competencias'),
   sincronizarPessoas: (u: Utilizador) => tem(u, 'gestor_competencias'),
+  /** RF06: criar, renomear, fundir e descontinuar áreas, grupos e competências. */
+  gerirCatalogo: (u: Utilizador) => tem(u, 'gestor_competencias'),
 };
 
 export function exigir(permitido: boolean, mensagem?: string): void {

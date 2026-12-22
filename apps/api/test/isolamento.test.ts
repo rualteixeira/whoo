@@ -103,6 +103,154 @@ const CASOS: Caso[] = [
   },
 ];
 
+/** INSERT de uma linha na área B, com a área A definida. As referências podem ser inventadas:
+ * o RLS recusa antes de qualquer chave estrangeira ser verificada. */
+const inserirEmB = (tabela: string, colunas: Record<string, unknown>) => () => {
+  const nomes = ['area_id', ...Object.keys(colunas)];
+  const valores = [B, ...Object.values(colunas)];
+  return comoApi(
+    A,
+    `INSERT INTO whoo.${tabela} (${nomes.join(', ')}) VALUES (${valores.map((_, i) => `$${i + 1}`).join(', ')})`,
+    valores,
+  );
+};
+const r = () => randomUUID();
+
+// Fase 2: catálogo, caracterização e avaliações.
+CASOS.push(
+  {
+    tabela: 'escala',
+    inserirNaOutraArea: inserirEmB('escala', { codigo: 'x', nome: 'X', tipo: 'nivel' }),
+  },
+  {
+    tabela: 'escala_valor',
+    inserirNaOutraArea: inserirEmB('escala_valor', { escala_id: r(), valor: '9', ordem: 9, nome: 'X' }),
+    alterarOutraArea: `UPDATE whoo.escala_valor SET descricao = 'x' WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'tipo_competencia',
+    inserirNaOutraArea: inserirEmB('tipo_competencia', { codigo: 'x', nome: 'X' }),
+  },
+  {
+    tabela: 'area_competencia',
+    inserirNaOutraArea: inserirEmB('area_competencia', {
+      codigo: '99',
+      nome: 'X',
+      ordem: 99,
+      tem_filtro: true,
+    }),
+    alterarOutraArea: `UPDATE whoo.area_competencia SET nome = 'x' WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'grupo',
+    inserirNaOutraArea: inserirEmB('grupo', { area_competencia_id: r(), nome: 'X', ordem: 1 }),
+    alterarOutraArea: `UPDATE whoo.grupo SET nome = 'x' WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'competencia',
+    inserirNaOutraArea: inserirEmB('competencia', { nome: 'X', tipo: 'pratica', escala_id: r() }),
+    alterarOutraArea: `UPDATE whoo.competencia SET nome = 'x' WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'competencia_contexto',
+    inserirNaOutraArea: inserirEmB('competencia_contexto', { competencia_id: r(), grupo_id: r(), ordem: 1 }),
+    alterarOutraArea: `UPDATE whoo.competencia_contexto SET ordem = 99 WHERE area_id = '${B}'`,
+    apagarOutraArea: `DELETE FROM whoo.competencia_contexto WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'funcao',
+    inserirNaOutraArea: inserirEmB('funcao', { nome: 'X', pode_ser_atual: true, ordem: 1 }),
+    alterarOutraArea: `UPDATE whoo.funcao SET nome = 'x' WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'especialidade',
+    inserirNaOutraArea: inserirEmB('especialidade', { nome: 'X', ordem: 1 }),
+    alterarOutraArea: `UPDATE whoo.especialidade SET nome = 'x' WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'perfil',
+    inserirNaOutraArea: () => inserirEmB('perfil', { pessoa_id: pessoaB.id })(),
+    alterarOutraArea: `UPDATE whoo.perfil SET anos_ti = 1 WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'perfil_especialidade',
+    inserirNaOutraArea: () =>
+      inserirEmB('perfil_especialidade', { pessoa_id: pessoaB.id, especialidade_id: r(), anos: 1 })(),
+    apagarOutraArea: `DELETE FROM whoo.perfil_especialidade WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'perfil_funcao_anterior',
+    inserirNaOutraArea: () =>
+      inserirEmB('perfil_funcao_anterior', { pessoa_id: pessoaB.id, funcao_id: r() })(),
+    apagarOutraArea: `DELETE FROM whoo.perfil_funcao_anterior WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'avaliacao',
+    inserirNaOutraArea: () =>
+      inserirEmB('avaliacao', {
+        pessoa_id: pessoaB.id,
+        competencia_id: r(),
+        tipo: 'declaracao',
+        fonte: 'autoavaliacao',
+        nivel: 3,
+        autor_tipo: 'sistema',
+      })(),
+  },
+  {
+    tabela: 'revisao_area',
+    inserirNaOutraArea: () =>
+      inserirEmB('revisao_area', {
+        pessoa_id: pessoaB.id,
+        area_competencia_id: r(),
+        autor_tipo: 'sistema',
+      })(),
+  },
+  {
+    tabela: 'rascunho',
+    inserirNaOutraArea: () =>
+      inserirEmB('rascunho', { pessoa_id: pessoaB.id, area_competencia_id: r(), respostas: '[]' })(),
+    alterarOutraArea: `UPDATE whoo.rascunho SET filtro = true WHERE area_id = '${B}'`,
+    apagarOutraArea: `DELETE FROM whoo.rascunho WHERE area_id = '${B}'`,
+  },
+);
+
+/** Uma caracterização, uma avaliação, uma revisão e um rascunho em cada área. */
+async function dadosDaFase2(area: string, pessoaId: string) {
+  const um = async (sql: string) => (await comoApi<{ id: string }>(area, sql)).rows[0]!.id;
+  const funcaoId = await um('SELECT id FROM whoo.funcao LIMIT 1');
+  const especialidadeId = await um('SELECT id FROM whoo.especialidade LIMIT 1');
+  const competenciaId = await um(
+    `SELECT c.id FROM whoo.competencia c JOIN whoo.escala e ON e.id = c.escala_id WHERE e.tipo = 'nivel' LIMIT 1`,
+  );
+  const areaCompetenciaId = await um('SELECT id FROM whoo.area_competencia LIMIT 1');
+  const sqls: [string, unknown[]][] = [
+    ['INSERT INTO whoo.perfil (area_id, pessoa_id, anos_ti) VALUES ($1, $2, 5)', [area, pessoaId]],
+    [
+      'INSERT INTO whoo.perfil_especialidade (area_id, pessoa_id, especialidade_id, anos) VALUES ($1, $2, $3, 2)',
+      [area, pessoaId, especialidadeId],
+    ],
+    [
+      'INSERT INTO whoo.perfil_funcao_anterior (area_id, pessoa_id, funcao_id) VALUES ($1, $2, $3)',
+      [area, pessoaId, funcaoId],
+    ],
+    [
+      `INSERT INTO whoo.avaliacao (area_id, pessoa_id, competencia_id, tipo, fonte, nivel, autor_tipo, autor_pessoa_id)
+       VALUES ($1, $2, $3, 'declaracao', 'autoavaliacao', 3, 'pessoa', $2)`,
+      [area, pessoaId, competenciaId],
+    ],
+    [
+      `INSERT INTO whoo.revisao_area (area_id, pessoa_id, area_competencia_id, filtro, autor_tipo, autor_pessoa_id)
+       VALUES ($1, $2, $3, true, 'pessoa', $2)`,
+      [area, pessoaId, areaCompetenciaId],
+    ],
+    [
+      `INSERT INTO whoo.rascunho (area_id, pessoa_id, area_competencia_id, respostas) VALUES ($1, $2, $3, '[]')`,
+      [area, pessoaId, areaCompetenciaId],
+    ],
+  ];
+  for (const [sql, params] of sqls) await comoApi(area, sql, params);
+}
+
 beforeAll(async () => {
   amb = await criarAmbiente();
   await abrirSessao(amb.pool, OID.colaborador, 'simulado', null);
@@ -110,6 +258,11 @@ beforeAll(async () => {
   pessoaB = (
     await comoApi<{ id: string }>(B, 'SELECT id FROM whoo.pessoa WHERE entra_oid = $1', [OID.colaboradorB])
   ).rows[0]!;
+  const pessoaA = (
+    await comoApi<{ id: string }>(A, 'SELECT id FROM whoo.pessoa WHERE entra_oid = $1', [OID.colaborador])
+  ).rows[0]!;
+  await dadosDaFase2(A, pessoaA.id);
+  await dadosDaFase2(B, pessoaB.id);
   clienteDono = new pg.Client({ connectionString: amb.base.urlMigrador });
   await clienteDono.connect();
 });

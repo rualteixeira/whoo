@@ -1,7 +1,15 @@
-import { ListaPessoasComPapeis, Papel, ResultadoSincronizacao, Uuid } from '@whoo/contracts';
+import {
+  GuardarPerfilPedido,
+  ListaPessoasComPapeis,
+  Papel,
+  Perfil,
+  ResultadoSincronizacao,
+  Uuid,
+} from '@whoo/contracts';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { analisar, exigirUtilizador, type Dependencias } from '../../http.ts';
+import { guardarMeuPerfil, obterMeuPerfil } from './perfil.ts';
 import { atribuirPapel, listarPessoasComPapeis, retirarPapel, sincronizarAPedido } from './servico.ts';
 
 const ParamsPapel = z.object({ pessoaId: Uuid, papel: Papel });
@@ -24,6 +32,14 @@ export async function rotasPessoas(api: FastifyInstance, d: Dependencias) {
     await retirarPapel(d.pool, u, pessoaId, papel);
     return reply.status(204).send();
   });
+
+  // RF01: a caracterização é sempre da própria pessoa (o ID vem da sessão).
+  api.get('/eu/perfil', async (req) => Perfil.parse(await obterMeuPerfil(d.pool, exigirUtilizador(req))));
+  api.put('/eu/perfil', async (req) =>
+    Perfil.parse(
+      await guardarMeuPerfil(d.pool, exigirUtilizador(req), analisar(GuardarPerfilPedido, req.body)),
+    ),
+  );
 
   api.post('/pessoas/sincronizacao', async (req) =>
     ResultadoSincronizacao.parse(await sincronizarAPedido(d.pool, d.diretorio, exigirUtilizador(req))),

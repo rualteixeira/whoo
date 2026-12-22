@@ -319,3 +319,9 @@ export async function sincronizarAPedido(
 export async function listarAreas(pool: pg.Pool): Promise<{ id: string; codigo: string }[]> {
   return emTransacao(pool, {}, (tx) => tx.bd.select({ id: area.id, codigo: area.codigo }).from(area));
 }
+
+/** Limiar de frescura da área atual, em meses (D-04, RF17). */
+export async function limiarFrescuraMeses(tx: Transacao): Promise<number> {
+  const [cfg] = await tx.bd.select({ meses: configuracaoArea.limiarFrescuraMeses }).from(configuracaoArea);
+  return cfg?.meses ?? 3;
+}
