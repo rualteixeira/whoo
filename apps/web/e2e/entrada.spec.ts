@@ -61,7 +61,7 @@ test('o admin atribui um papel e a interface confirma', async ({ page, isMobile 
   await expect(page.getByRole('status').filter({ hasText: 'auditoria' })).toBeVisible();
 });
 
-test('navegação só com teclado: saltar para o conteúdo e menu', async ({ page }) => {
+test('navegação só com teclado: saltar para o conteúdo e menu', async ({ page, isMobile }) => {
   await entrarComo(page, 'Teresa Exemplo');
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Olá, Teresa');
@@ -70,7 +70,11 @@ test('navegação só com teclado: saltar para o conteúdo e menu', async ({ pag
   await expect(saltar).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#conteudo')).toBeFocused();
-  // O resto da navegação faz-se com Tab e Enter.
+  // O resto da navegação faz-se com Tab e Enter (no telemóvel, abrindo primeiro o menu).
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Abrir menu' }).focus();
+    await page.keyboard.press('Enter');
+  }
   await page.getByRole('link', { name: 'Papéis' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Papéis', level: 1 })).toBeVisible();
