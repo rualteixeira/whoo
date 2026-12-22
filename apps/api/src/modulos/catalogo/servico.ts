@@ -437,14 +437,12 @@ export function criarCompetencia(pool: pg.Pool, u: Utilizador, d: CriarCompetenc
           .values({ areaId: u.areaId, nome: d.nome, tipo: d.tipo, escalaId: d.escalaId, estado: 'ativa' })
           .returning({ id: competencia.id }),
     );
-    await tx.bd
-      .insert(competenciaContexto)
-      .values({
-        areaId: u.areaId,
-        competenciaId: nova!.id,
-        grupoId: g.id,
-        ordem: await proximaOrdemNoGrupo(tx, g.id),
-      });
+    await tx.bd.insert(competenciaContexto).values({
+      areaId: u.areaId,
+      competenciaId: nova!.id,
+      grupoId: g.id,
+      ordem: await proximaOrdemNoGrupo(tx, g.id),
+    });
     await auditar(tx, u.areaId, autor, 'competencia', nova!.id, 'criada', null, { ...d });
     return { id: nova!.id };
   });
@@ -615,34 +613,30 @@ export async function importarCatalogo(tx: Transacao, areaId: string, def: Defin
       .values({ areaId, codigo: e.codigo, nome: e.nome, tipo: e.tipo })
       .returning({ id: escala.id });
     escalas.set(e.codigo, n!.id);
-    await tx.bd
-      .insert(escalaValor)
-      .values(
-        e.valores.map((v, i) => ({
-          areaId,
-          escalaId: n!.id,
-          valor: v.valor,
-          ordem: i,
-          nome: v.nome,
-          descricao: v.descricao ?? null,
-        })),
-      );
+    await tx.bd.insert(escalaValor).values(
+      e.valores.map((v, i) => ({
+        areaId,
+        escalaId: n!.id,
+        valor: v.valor,
+        ordem: i,
+        nome: v.nome,
+        descricao: v.descricao ?? null,
+      })),
+    );
   }
   await tx.bd
     .insert(tipoCompetencia)
     .values(def.tipos.map((t, i) => ({ areaId, codigo: t.codigo, nome: t.nome, ordem: i })));
   if (def.funcoes.length)
-    await tx.bd
-      .insert(funcao)
-      .values(
-        def.funcoes.map((f, i) => ({
-          areaId,
-          nome: f.nome,
-          podeSerAtual: f.podeSerAtual,
-          ordem: i,
-          estado: 'ativa' as const,
-        })),
-      );
+    await tx.bd.insert(funcao).values(
+      def.funcoes.map((f, i) => ({
+        areaId,
+        nome: f.nome,
+        podeSerAtual: f.podeSerAtual,
+        ordem: i,
+        estado: 'ativa' as const,
+      })),
+    );
   if (def.especialidades.length)
     await tx.bd
       .insert(especialidade)
