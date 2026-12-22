@@ -41,7 +41,9 @@ export async function abrirSessao(
     }
     await tx.definirArea(p.areaId);
     await garantirAdminInicial(tx, p, adminInicialOid);
-    await tx.bd.insert(sessao).values({ idHash: hashToken(token), areaId: p.areaId, pessoaId: p.id, origem, expiraEm });
+    await tx.bd
+      .insert(sessao)
+      .values({ idHash: hashToken(token), areaId: p.areaId, pessoaId: p.id, origem, expiraEm });
     const utilizador = await carregarUtilizador(tx, p.id);
     if (!utilizador) throw erros.semPermissao();
     return { token, expiraEm, utilizador };
@@ -61,7 +63,10 @@ export async function utilizadorDaSessao(pool: pg.Pool, token: string): Promise<
   });
 }
 
-export async function utilizadorDoEntraOid(pool: pg.Pool, entraOid: string): Promise<UtilizadorCompleto | null> {
+export async function utilizadorDoEntraOid(
+  pool: pg.Pool,
+  entraOid: string,
+): Promise<UtilizadorCompleto | null> {
   return emTransacao(pool, { entraOid }, async (tx) => {
     const p = await obterPessoaPorEntraOid(tx, entraOid);
     if (!p || p.estado !== 'ativo') return null;
@@ -72,5 +77,7 @@ export async function utilizadorDoEntraOid(pool: pg.Pool, entraOid: string): Pro
 
 export async function fecharSessao(pool: pg.Pool, token: string): Promise<void> {
   const idHash = hashToken(token);
-  await emTransacao(pool, { sessaoHash: idHash }, (tx) => tx.bd.delete(sessao).where(eq(sessao.idHash, idHash)));
+  await emTransacao(pool, { sessaoHash: idHash }, (tx) =>
+    tx.bd.delete(sessao).where(eq(sessao.idHash, idHash)),
+  );
 }

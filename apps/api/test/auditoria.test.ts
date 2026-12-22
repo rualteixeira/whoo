@@ -31,8 +31,14 @@ describe('auditoria', () => {
     const admin = await idDe(OID.admin);
     const ana = await idDe(OID.colaborador);
     const h = { cookie, 'x-whoo-pedido': '1' };
-    expect((await app.inject({ method: 'PUT', url: `/api/v1/pessoas/${ana}/papeis/requisitante`, headers: h })).statusCode).toBe(204);
-    expect((await app.inject({ method: 'DELETE', url: `/api/v1/pessoas/${ana}/papeis/requisitante`, headers: h })).statusCode).toBe(204);
+    expect(
+      (await app.inject({ method: 'PUT', url: `/api/v1/pessoas/${ana}/papeis/requisitante`, headers: h }))
+        .statusCode,
+    ).toBe(204);
+    expect(
+      (await app.inject({ method: 'DELETE', url: `/api/v1/pessoas/${ana}/papeis/requisitante`, headers: h }))
+        .statusCode,
+    ).toBe(204);
 
     const registos = await emTransacao(amb.pool, { areaId: A }, (tx) =>
       tx.bd.select().from(auditoria).where(eq(auditoria.entidadeId, ana)),
@@ -49,11 +55,22 @@ describe('auditoria', () => {
   it('o registo de auditoria e a alteração são da mesma transação (mesmo instante now())', async () => {
     const cookie = await amb.entrar(app, OID.admin);
     const joana = await idDe(oid(12));
-    await app.inject({ method: 'PUT', url: `/api/v1/pessoas/${joana}/papeis/gestor_recursos`, headers: { cookie, 'x-whoo-pedido': '1' } });
-    const [papel, registo] = await emTransacao(amb.pool, { areaId: A }, async (tx) => [
-      (await tx.bd.select().from(papelAtribuido).where(eq(papelAtribuido.pessoaId, joana)))[0]!,
-      (await tx.bd.select().from(auditoria).where(eq(auditoria.entidadeId, joana))).find((r) => r.acao === 'papel.atribuido')!,
-    ] as const);
+    await app.inject({
+      method: 'PUT',
+      url: `/api/v1/pessoas/${joana}/papeis/gestor_recursos`,
+      headers: { cookie, 'x-whoo-pedido': '1' },
+    });
+    const [papel, registo] = await emTransacao(
+      amb.pool,
+      { areaId: A },
+      async (tx) =>
+        [
+          (await tx.bd.select().from(papelAtribuido).where(eq(papelAtribuido.pessoaId, joana)))[0]!,
+          (await tx.bd.select().from(auditoria).where(eq(auditoria.entidadeId, joana))).find(
+            (r) => r.acao === 'papel.atribuido',
+          )!,
+        ] as const,
+    );
     expect(registo.em.getTime()).toBe(papel.atribuidoEm.getTime());
   });
 

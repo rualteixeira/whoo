@@ -25,7 +25,12 @@ export async function sincronizarTodasAsAreas(pool: pg.Pool, diretorio: Diretori
  * Arranca o pg-boss com a ligação da API (whoo_app). O esquema já foi instalado pela migração
  * 0002, por isso migrate e createSchema ficam desligados.
  */
-export async function iniciarTarefas(urlBd: string, pool: pg.Pool, diretorio: DiretorioPessoas, log: Registo) {
+export async function iniciarTarefas(
+  urlBd: string,
+  pool: pg.Pool,
+  diretorio: DiretorioPessoas,
+  log: Registo,
+) {
   const boss = new PgBoss({
     connectionString: urlBd,
     schema: ESQUEMA_TAREFAS,

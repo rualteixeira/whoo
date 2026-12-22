@@ -15,7 +15,10 @@ export interface MigracaoAplicada {
  * Aplica as migrações SQL por ordem, cada uma na sua transação, como whoo_owner.
  * Uma migração já aplicada que tenha mudado faz parar tudo: as migrações nunca se editam.
  */
-export async function aplicarMigracoes(urlMigrador: string, pasta = PASTA_MIGRACOES): Promise<MigracaoAplicada[]> {
+export async function aplicarMigracoes(
+  urlMigrador: string,
+  pasta = PASTA_MIGRACOES,
+): Promise<MigracaoAplicada[]> {
   const ficheiros = (await readdir(pasta)).filter((f) => /^\d{4}_[a-z0-9_]+\.sql$/.test(f)).sort();
   const cliente = new pg.Client({ connectionString: urlMigrador });
   await cliente.connect();
@@ -31,9 +34,11 @@ export async function aplicarMigracoes(urlMigrador: string, pasta = PASTA_MIGRAC
       )`);
     await cliente.query('SELECT pg_advisory_lock(hashtext($1))', ['whoo_migracoes']);
     const aplicadas = new Map(
-      (await cliente.query<{ nome: string; checksum: string }>('SELECT nome, checksum FROM whoo_meta.migracao')).rows.map(
-        (r) => [r.nome, r.checksum],
-      ),
+      (
+        await cliente.query<{ nome: string; checksum: string }>(
+          'SELECT nome, checksum FROM whoo_meta.migracao',
+        )
+      ).rows.map((r) => [r.nome, r.checksum]),
     );
     for (const ficheiro of ficheiros) {
       const sql = await readFile(path.join(pasta, ficheiro), 'utf8');
@@ -49,7 +54,10 @@ export async function aplicarMigracoes(urlMigrador: string, pasta = PASTA_MIGRAC
       await cliente.query('BEGIN');
       try {
         await cliente.query(sql);
-        await cliente.query('INSERT INTO whoo_meta.migracao (nome, checksum) VALUES ($1, $2)', [ficheiro, checksum]);
+        await cliente.query('INSERT INTO whoo_meta.migracao (nome, checksum) VALUES ($1, $2)', [
+          ficheiro,
+          checksum,
+        ]);
         await cliente.query('COMMIT');
       } catch (e) {
         await cliente.query('ROLLBACK');

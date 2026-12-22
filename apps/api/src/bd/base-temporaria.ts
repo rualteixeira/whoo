@@ -7,6 +7,7 @@ export interface BaseTemporaria {
   urlApi: string;
   urlMigrador: string;
   utilizadorApi: string;
+  logins: string[];
   destruir(): Promise<void>;
 }
 
@@ -15,7 +16,9 @@ export interface BaseTemporaria {
  * de TEST_DATABASE_URL (superutilizador de um servidor de teste). Cada execução usa nomes
  * aleatórios, para vários tickets poderem correr testes ao mesmo tempo.
  */
-export async function criarBaseTemporaria(urlAdmin = process.env['TEST_DATABASE_URL']): Promise<BaseTemporaria> {
+export async function criarBaseTemporaria(
+  urlAdmin = process.env['TEST_DATABASE_URL'],
+): Promise<BaseTemporaria> {
   if (!urlAdmin) throw new Error('Falta TEST_DATABASE_URL (ver .env.example).');
   const sufixo = randomBytes(5).toString('hex');
   const nome = `whoo_teste_${sufixo}`;
@@ -36,6 +39,7 @@ export async function criarBaseTemporaria(urlAdmin = process.env['TEST_DATABASE_
     urlApi,
     urlMigrador,
     utilizadorApi: api.nome,
+    logins: [migrador.nome, api.nome],
     destruir: () => removerBaseDeDados(urlAdmin, nome, [migrador.nome, api.nome]),
   };
 }

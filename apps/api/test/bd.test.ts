@@ -63,14 +63,18 @@ describe('auditoria só por acrescento', () => {
     try {
       await dono.query('SET ROLE whoo_owner');
       await dono.query('BEGIN');
-      await dono.query(`INSERT INTO whoo.area (id, codigo, nome) VALUES (gen_random_uuid(), 'AUD', 'Área de teste')`);
+      await dono.query(
+        `INSERT INTO whoo.area (id, codigo, nome) VALUES (gen_random_uuid(), 'AUD', 'Área de teste')`,
+      );
       const { rows } = await dono.query<{ id: string }>(`SELECT id FROM whoo.area WHERE codigo = 'AUD'`);
       await dono.query(`SELECT set_config('whoo.area_id', $1, true)`, [rows[0]!.id]);
       await dono.query(
         `INSERT INTO whoo.auditoria (area_id, entidade, entidade_id, acao, autor_tipo) VALUES ($1, 'x', '1', 'teste', 'sistema')`,
         [rows[0]!.id],
       );
-      await expect(dono.query(`UPDATE whoo.auditoria SET acao = 'mudada'`)).rejects.toThrow(/só aceita novos registos/);
+      await expect(dono.query(`UPDATE whoo.auditoria SET acao = 'mudada'`)).rejects.toThrow(
+        /só aceita novos registos/,
+      );
     } finally {
       await dono.query('ROLLBACK');
       await dono.end();

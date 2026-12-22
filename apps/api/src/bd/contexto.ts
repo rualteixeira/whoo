@@ -20,7 +20,13 @@ export interface Transacao {
 }
 
 export function criarPool(url: string): pg.Pool {
-  return new pg.Pool({ connectionString: url, max: 10, application_name: 'whoo-api' });
+  const pool = new pg.Pool({ connectionString: url, max: 10, application_name: 'whoo-api' });
+  // Sem este handler, uma ligação inativa que o servidor feche (reinício, failover) derruba o processo.
+  // O pool descarta a ligação e abre outra; regista-se só o código, nunca a mensagem.
+  pool.on('error', (e: Error & { code?: string }) => {
+    process.emitWarning(`Ligação à base de dados perdida (${e.code ?? e.name}).`);
+  });
+  return pool;
 }
 
 /**

@@ -13,10 +13,13 @@ import { AREA_B, criarAmbiente, OID, type Ambiente } from './ajuda/ambiente.ts';
 let amb: Ambiente;
 const A = AREA_FICTICIA.id;
 
-const pessoasDe = (area: string) => emTransacao(amb.pool, { areaId: area }, (tx) => tx.bd.select().from(pessoa));
+const pessoasDe = (area: string) =>
+  emTransacao(amb.pool, { areaId: area }, (tx) => tx.bd.select().from(pessoa));
 const porOid = async (area: string, oid: string) => (await pessoasDe(area)).find((p) => p.entraOid === oid);
 const auditoriaDe = (area: string, id: string) =>
-  emTransacao(amb.pool, { areaId: area }, (tx) => tx.bd.select().from(auditoria).where(eq(auditoria.entidadeId, id)));
+  emTransacao(amb.pool, { areaId: area }, (tx) =>
+    tx.bd.select().from(auditoria).where(eq(auditoria.entidadeId, id)),
+  );
 
 /** A organização da área A com uma alteração aplicada. */
 function organizacaoCom(alterar: (o: PessoaDiretorio[]) => PessoaDiretorio[]) {
@@ -64,20 +67,26 @@ describe('sincronização de pessoas com o Entra ID', () => {
 
   it('uma mudança de chefia fica registada', async () => {
     const org = organizacaoCom((o) =>
-      o.map((p) => (p.entraOid === OID.colaborador ? { ...p, chefiaEntraOid: '00000000-0000-4000-8000-000000000005' } : p)),
+      o.map((p) =>
+        p.entraOid === OID.colaborador ? { ...p, chefiaEntraOid: '00000000-0000-4000-8000-000000000005' } : p,
+      ),
     );
     await sincronizarArea(amb.pool, criarDiretorioSimulado(org), A);
     const ana = (await porOid(A, OID.colaborador))!;
     expect(ana.chefiaEntraOid).toBe('00000000-0000-4000-8000-000000000005');
     const reg = (await auditoriaDe(A, ana.id)).find(
-      (x) => x.acao === 'pessoa.atualizada' && (x.depois as Record<string, unknown>)['chefiaEntraOid'] !== undefined,
+      (x) =>
+        x.acao === 'pessoa.atualizada' &&
+        (x.depois as Record<string, unknown>)['chefiaEntraOid'] !== undefined,
     )!;
     expect(reg.antes).toMatchObject({ chefiaEntraOid: OID.teamLead });
   });
 
   it('quem sai da hierarquia da área passa a inativo, sem ser apagado (D-14)', async () => {
     const org = organizacaoCom((o) =>
-      o.map((p) => (p.entraOid === OID.colaborador ? { ...p, chefiaEntraOid: '00000000-0000-4000-8000-000000000091' } : p)),
+      o.map((p) =>
+        p.entraOid === OID.colaborador ? { ...p, chefiaEntraOid: '00000000-0000-4000-8000-000000000091' } : p,
+      ),
     );
     const r = await sincronizarArea(amb.pool, criarDiretorioSimulado(org), A);
     expect(r.inativadas).toBe(1);
@@ -92,14 +101,16 @@ describe('sincronização de pessoas com o Entra ID', () => {
   it('um diretório com a mesma pessoa duas vezes é recusado e nada muda', async () => {
     const antes = await pessoasDe(A);
     const lista = await criarDiretorioSimulado(amb.organizacao).listarAbaixoDe(OID.admin);
-    await expect(aplicarSincronizacao(amb.pool, A, [...lista, { ...lista[5]!, email: 'x@exemplo.invalid' }])).rejects.toThrow(
-      /duas vezes/,
-    );
+    await expect(
+      aplicarSincronizacao(amb.pool, A, [...lista, { ...lista[5]!, email: 'x@exemplo.invalid' }]),
+    ).rejects.toThrow(/duas vezes/);
     expect(await pessoasDe(A)).toEqual(antes);
   });
 
   it('um diretório vazio não inativa a área inteira', async () => {
-    await expect(sincronizarArea(amb.pool, criarDiretorioSimulado([]), A)).rejects.toThrow(/não devolveu ninguém/);
+    await expect(sincronizarArea(amb.pool, criarDiretorioSimulado([]), A)).rejects.toThrow(
+      /não devolveu ninguém/,
+    );
     expect((await porOid(A, OID.colaborador))?.estado).toBe('ativo');
   });
 

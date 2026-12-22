@@ -1,0 +1,93 @@
+/* Complementos ao CSS do protótipo (whoo.css). Usa só as variáveis existentes. */
+
+/* Logótipo: mostra a versão certa para o tema. */
+.so-tema-escuro {
+  display: none !important;
+}
+:root[data-theme='dark'] .so-tema-claro {
+  display: none !important;
+}
+:root[data-theme='dark'] .so-tema-escuro {
+  display: block !important;
+}
+
+.marca-noesis {
+  padding: 4px 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.marca-noesis-logo {
+  display: block;
+  width: 104px;
+  height: 45px;
+  margin-left: -14px;
+  background: var(--ink);
+  -webkit-mask: url('/marca/noesis.svg') center / contain no-repeat;
+  mask: url('/marca/noesis.svg') center / contain no-repeat;
+}
+
+/* Saltar para o conteúdo: invisível até receber foco pelo teclado. */
+.saltar {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 14px;
+  background: var(--action);
+  color: var(--on-action);
+  font-weight: 500;
+  text-decoration: none;
+}
+.saltar:focus {
+  top: 8px;
+}
+
+/* Foco visível em todos os controlos (WCAG 2.4.7), coerente com o protótipo. */
+a:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+.nav-toggle:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+main:focus {
+  outline: none;
+}
+
+.nav-user .btn {
+  align-self: flex-start;
+}
+.gate-card .brand {
+  display: block;
+}
+.gate-card .filter select {
+  width: 100%;
+}
+.cartao-dados {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+.cartao-dados dt {
+  color: var(--muted);
+}
+.cartao-dados dd {
+  margin: 0;
+}
+.papeis-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.table-wrap {
+  overflow-x: auto;
+}

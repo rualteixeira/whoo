@@ -7,7 +7,9 @@ import { iniciarTarefas } from './tarefas/tarefas.ts';
 const config = lerConfig();
 const deps = criarDependencias(config);
 const app = await construirServidor(deps);
-const boss = config.tarefasLigadas ? await iniciarTarefas(config.urlBd, deps.pool, deps.diretorio, app.log) : null;
+const boss = config.tarefasLigadas
+  ? await iniciarTarefas(config.urlBd, deps.pool, deps.diretorio, app.log)
+  : null;
 
 if (config.loginSimulado) app.log.warn('Login simulado LIGADO (só desenvolvimento).');
 if (config.diretorio === 'simulado') app.log.warn('Diretório de pessoas SIMULADO (dados fictícios).');

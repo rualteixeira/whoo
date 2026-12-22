@@ -13,7 +13,8 @@ export class ErroHttp extends Error {
 
 export const erros = {
   naoAutenticado: () => new ErroHttp(401, 'nao_autenticado', 'Inicia sessão para continuar.'),
-  semPermissao: (mensagem = 'Não tens permissão para esta ação.') => new ErroHttp(403, 'sem_permissao', mensagem),
+  semPermissao: (mensagem = 'Não tens permissão para esta ação.') =>
+    new ErroHttp(403, 'sem_permissao', mensagem),
   naoEncontrado: (mensagem = 'Não encontrado.') => new ErroHttp(404, 'nao_encontrado', mensagem),
   conflito: (mensagem: string) => new ErroHttp(409, 'conflito', mensagem),
   pedidoInvalido: (mensagem: string) => new ErroHttp(400, 'pedido_invalido', mensagem),

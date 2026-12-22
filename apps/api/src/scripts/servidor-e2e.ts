@@ -6,8 +6,12 @@ import { criarPool } from '../bd/contexto.ts';
 import { lerConfig } from '../config.ts';
 import { criarDiretorioSimulado } from '../modulos/pessoas/diretorio-simulado.ts';
 import { construirServidor } from '../servidor.ts';
+import { guardarEstadoE2e, limparEstadoE2e } from './e2e-estado.ts';
 
+// Restos de uma execução interrompida.
+if (process.env['TEST_DATABASE_URL']) await limparEstadoE2e(process.env['TEST_DATABASE_URL']);
 const base = await criarBaseTemporaria();
+guardarEstadoE2e({ nome: base.nome, logins: base.logins });
 const config = lerConfig({
   ...process.env,
   NODE_ENV: 'test',
@@ -36,7 +40,7 @@ const terminar = async () => {
   aTerminar = true;
   await app.close();
   await pool.end();
-  await base.destruir();
+  await limparEstadoE2e(process.env['TEST_DATABASE_URL']!);
   process.exit(0);
 };
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.once(s, terminar);

@@ -5,3 +5,6 @@ docs/prototipo/
 apps/api/migracoes/0002_pgboss.sql
 test-results/
 playwright-report/
+apps/web/public/
+AGENTS.md
+apps/web/src/estilos/whoo.css

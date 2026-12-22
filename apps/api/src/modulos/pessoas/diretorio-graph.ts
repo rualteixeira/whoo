@@ -83,9 +83,13 @@ export function criarDiretorioGraph(o: OpcoesGraph): DiretorioPessoas {
 
   return {
     async listarAbaixoDe(responsavel) {
-      const raiz = await obter<UtilizadorGraph>(`/users/${encodeURIComponent(responsavel)}?$select=${CAMPOS}`);
+      const raiz = await obter<UtilizadorGraph>(
+        `/users/${encodeURIComponent(responsavel)}?$select=${CAMPOS}`,
+      );
       if (!raiz) return [];
-      const chefiaRaiz = await obter<{ id: string }>(`/users/${encodeURIComponent(responsavel)}/manager?$select=id`);
+      const chefiaRaiz = await obter<{ id: string }>(
+        `/users/${encodeURIComponent(responsavel)}/manager?$select=id`,
+      );
       const resultado: PessoaDiretorio[] = [converter(raiz, chefiaRaiz?.id ?? null)];
       const vistos = new Set([raiz.id]);
       const fila = [raiz.id];

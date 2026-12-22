@@ -19,7 +19,9 @@ function graphFalso() {
     '/users/r/manager': { id: 'topo' },
     ['/users/r' + R]: { value: [u('a', 'A Exemplo')], '@odata.nextLink': 'https://graph.falso/v1.0/pagina2' },
     '/pagina2': { value: [u('b', 'B Exemplo', { accountEnabled: false })] },
-    ['/users/a' + R]: { value: [u('c', 'C Exemplo', { mail: null, userPrincipalName: 'c@exemplo.invalid' })] },
+    ['/users/a' + R]: {
+      value: [u('c', 'C Exemplo', { mail: null, userPrincipalName: 'c@exemplo.invalid' })],
+    },
     ['/users/b' + R]: { value: [] },
     // Um ciclo no diretório não pode pôr a sincronização em ciclo infinito.
     ['/users/c' + R]: { value: [u('r', 'Ciclo Exemplo')] },
@@ -65,7 +67,14 @@ describe('diretório Microsoft Graph', () => {
 
   it('um responsável inexistente devolve uma lista vazia', async () => {
     const { fn } = graphFalso();
-    const d = criarDiretorioGraph({ tenantId: 't', clientId: 'c', clientSecret: 's', fetch: fn, urlGraph: 'https://graph.falso/v1.0', urlLogin: 'https://login.falso' });
+    const d = criarDiretorioGraph({
+      tenantId: 't',
+      clientId: 'c',
+      clientSecret: 's',
+      fetch: fn,
+      urlGraph: 'https://graph.falso/v1.0',
+      urlLogin: 'https://login.falso',
+    });
     expect(await d.listarAbaixoDe('naoexiste')).toEqual([]);
   });
 });

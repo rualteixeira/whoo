@@ -22,10 +22,12 @@ const emissor = (tenantId: string) => `https://login.microsoftonline.com/${tenan
 export function criarProvedorEntra(cfg: ConfigEntra): ProvedorEntra {
   let configuracao: Promise<oidc.Configuration> | null = null;
   const obterConfiguracao = () =>
-    (configuracao ??= oidc.discovery(new URL(emissor(cfg.tenantId)), cfg.clientId, cfg.clientSecret).catch((e) => {
-      configuracao = null;
-      throw e;
-    }));
+    (configuracao ??= oidc
+      .discovery(new URL(emissor(cfg.tenantId)), cfg.clientId, cfg.clientSecret)
+      .catch((e) => {
+        configuracao = null;
+        throw e;
+      }));
 
   return {
     async iniciar() {

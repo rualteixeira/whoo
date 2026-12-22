@@ -13,7 +13,11 @@ let amb: Ambiente;
 let clienteDono: pg.Client;
 
 /** Corre SQL como a API (whoo_app), numa transação com a área definida. */
-async function comoApi<T extends pg.QueryResultRow>(area: string | null, sql: string, params: unknown[] = []) {
+async function comoApi<T extends pg.QueryResultRow>(
+  area: string | null,
+  sql: string,
+  params: unknown[] = [],
+) {
   const c = await amb.pool.connect();
   try {
     await c.query('BEGIN');
@@ -30,9 +34,9 @@ async function comoApi<T extends pg.QueryResultRow>(area: string | null, sql: st
 }
 
 async function idsDe(area: string, tabela: string, coluna = 'area_id') {
-  return (await comoApi<{ area_id: string }>(area, `SELECT ${coluna} AS area_id FROM whoo.${tabela}`)).rows.map(
-    (r) => r.area_id,
-  );
+  return (
+    await comoApi<{ area_id: string }>(area, `SELECT ${coluna} AS area_id FROM whoo.${tabela}`)
+  ).rows.map((r) => r.area_id);
 }
 
 interface Caso {
@@ -51,7 +55,10 @@ const CASOS: Caso[] = [
   {
     tabela: 'configuracao_area',
     inserirNaOutraArea: () =>
-      comoApi(A, `INSERT INTO whoo.configuracao_area (area_id, responsavel_entra_oid) VALUES ($1, $2)`, [B, randomUUID()]),
+      comoApi(A, `INSERT INTO whoo.configuracao_area (area_id, responsavel_entra_oid) VALUES ($1, $2)`, [
+        B,
+        randomUUID(),
+      ]),
     alterarOutraArea: `UPDATE whoo.configuracao_area SET limiar_frescura_meses = 6 WHERE area_id = '${B}'`,
   },
   {
@@ -68,10 +75,11 @@ const CASOS: Caso[] = [
   {
     tabela: 'papel_atribuido',
     inserirNaOutraArea: () =>
-      comoApi(A, `INSERT INTO whoo.papel_atribuido (area_id, pessoa_id, papel) VALUES ($1, $2, 'requisitante')`, [
-        B,
-        pessoaB.id,
-      ]),
+      comoApi(
+        A,
+        `INSERT INTO whoo.papel_atribuido (area_id, pessoa_id, papel) VALUES ($1, $2, 'requisitante')`,
+        [B, pessoaB.id],
+      ),
     apagarOutraArea: `DELETE FROM whoo.papel_atribuido WHERE area_id = '${B}'`,
   },
   {
@@ -99,8 +107,9 @@ beforeAll(async () => {
   amb = await criarAmbiente();
   await abrirSessao(amb.pool, OID.colaborador, 'simulado', null);
   await abrirSessao(amb.pool, OID.colaboradorB, 'simulado', null);
-  pessoaB = (await comoApi<{ id: string }>(B, 'SELECT id FROM whoo.pessoa WHERE entra_oid = $1', [OID.colaboradorB]))
-    .rows[0]!;
+  pessoaB = (
+    await comoApi<{ id: string }>(B, 'SELECT id FROM whoo.pessoa WHERE entra_oid = $1', [OID.colaboradorB])
+  ).rows[0]!;
   clienteDono = new pg.Client({ connectionString: amb.base.urlMigrador });
   await clienteDono.connect();
 });
