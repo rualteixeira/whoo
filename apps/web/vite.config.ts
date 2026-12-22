@@ -7,6 +7,9 @@ const api = process.env['WHOO_API_URL'] ?? 'http://127.0.0.1:3000';
 
 export default defineConfig({
   plugins: [react()],
+  // O lightningcss recusa ::picker(select):popover-open, que vem do CSS do protótipo e é válido nos browsers
+  // recentes. O esbuild minifica sem alterar a regra.
+  build: { cssMinify: 'esbuild' },
   resolve: { conditions: ['development'] },
   server: {
     host: '127.0.0.1',
