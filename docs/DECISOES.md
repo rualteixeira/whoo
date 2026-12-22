@@ -110,7 +110,25 @@ Aprovadas na fase 0, a 2026-12-22.
 
 ### D-22. pnpm
 
-- Decisão: pnpm 12 ativado com o corepack na pasta do npm do utilizador (sem permissões de administrador). A versão fica fixada em `packageManager` no `package.json`.
+- Decisão: pnpm 10.34.10 ativado com o corepack na pasta do npm do utilizador (sem permissões de administrador). A versão fica fixada em `packageManager` no `package.json`.
+- Porquê não o 12: o binário nativo do pnpm 12 falha a resolução de DNS nesta máquina.
+
+### D-23. Versões fixadas das ferramentas
+
+- Decisão: TypeScript 6.0 e ESLint 9.
+- Porquê: o typescript-eslint ainda não suporta o TypeScript 7 e o eslint-plugin-jsx-a11y ainda não suporta o ESLint 10. Rever quando suportarem.
+
+### D-24. pg-boss instalado por migração
+
+- Decisão: o esquema do pg-boss é gerado (`gerar-migracao-pgboss`) para `0002_pgboss.sql` e aplicado pelo dono. A API arranca com `migrate: false`, porque o utilizador da API não pode criar tabelas.
+
+### D-25. Proteção contra CSRF
+
+- Decisão: pedidos com cookie que mudam estado exigem o cabeçalho `x-whoo-pedido: 1`, que o cliente de `contracts` envia sempre. Os pedidos com Bearer não precisam dele.
+
+### D-26. Minificação de CSS com esbuild
+
+- Decisão: `cssMinify: 'esbuild'` no Vite, porque o lightningcss recusa o seletor `::picker(select)` do CSS do protótipo. A regra mantém-se no CSS final.
 
 ## Protótipo
 
