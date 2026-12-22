@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LogotipoWhoo, MarcaNoesis } from '../componentes/Marca.tsx';
 import { SeletorTema } from '../componentes/SeletorTema.tsx';
 
-export type Vista = 'inicio' | 'papeis';
+export type Vista = 'inicio' | 'perfil' | 'catalogo' | 'papeis';
 
 interface Props {
   utilizador: UtilizadorAtual;
@@ -82,10 +82,12 @@ export function Estrutura({ utilizador, vista, irPara, aoSair, children }: Props
         <div className="nav-panel" id="painel-navegacao">
           <div className="nav-links">
             {ligacao('inicio', 'Início')}
+            {ligacao('perfil', 'O meu perfil')}
             {eAdmin && (
               <>
                 <hr className="nav-sep" />
                 <span className="nav-group">Gestão</span>
+                {ligacao('catalogo', 'Catálogo')}
                 {ligacao('papeis', 'Papéis')}
               </>
             )}

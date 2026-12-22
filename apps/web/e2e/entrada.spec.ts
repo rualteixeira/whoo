@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { entrarComo, semViolacoes, TEMAS, usarTema } from './ajuda.ts';
+import { entrarComo, semTransbordo, semViolacoes, TEMAS, usarTema } from './ajuda.ts';
 
 for (const tema of TEMAS) {
   test.describe(`tema ${tema}`, () => {
@@ -11,12 +11,14 @@ for (const tema of TEMAS) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', tema === 'escuro' ? 'dark' : 'light');
       await expect(page.getByLabel('Entrar como')).toBeEnabled();
       await semViolacoes(page);
+      await semTransbordo(page);
     });
 
     test('depois de entrar, o início cumpre WCAG 2.1 AA', async ({ page }) => {
       await entrarComo(page, 'Ana Exemplo');
       await expect(page.getByText('Paula Exemplo')).toBeVisible();
       await semViolacoes(page);
+      await semTransbordo(page);
     });
 
     test('a página de papéis do admin cumpre WCAG 2.1 AA', async ({ page, isMobile }) => {
@@ -26,6 +28,7 @@ for (const tema of TEMAS) {
       await expect(page.getByRole('heading', { name: 'Papéis', level: 1 })).toBeVisible();
       await expect(page.getByRole('row', { name: /Ana Exemplo/ })).toBeVisible();
       await semViolacoes(page);
+      await semTransbordo(page);
     });
   });
 }

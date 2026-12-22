@@ -5,8 +5,17 @@ import { Entrada } from './ecras/Entrada.tsx';
 import { Estrutura, type Vista } from './ecras/Estrutura.tsx';
 import { Inicio } from './ecras/Inicio.tsx';
 import { Papeis } from './ecras/Papeis.tsx';
+import { GestaoCatalogo } from './ecras/catalogo/GestaoCatalogo.tsx';
+import { MeuPerfil } from './ecras/perfil/MeuPerfil.tsx';
 
-const vistaDoEndereco = (): Vista => (window.location.hash === '#/papeis' ? 'papeis' : 'inicio');
+const VISTAS: Vista[] = ['inicio', 'perfil', 'catalogo', 'papeis'];
+/** Só de gestão: quem não é gestor de competências volta ao início (a API também recusa). */
+const SO_ADMIN: Vista[] = ['catalogo', 'papeis'];
+
+const vistaDoEndereco = (): Vista => {
+  const v = window.location.hash.replace(/^#\//, '') as Vista;
+  return VISTAS.includes(v) ? v : 'inicio';
+};
 
 export function App() {
   const [estado, setEstado] = useState<'a-carregar' | 'fora' | 'dentro'>('a-carregar');
@@ -63,15 +72,14 @@ export function App() {
   }
 
   const vistaPermitida =
-    vista === 'papeis' && !utilizador.papeis.includes('gestor_competencias') ? 'inicio' : vista;
+    SO_ADMIN.includes(vista) && !utilizador.papeis.includes('gestor_competencias') ? 'inicio' : vista;
   return (
     <>
       <Estrutura utilizador={utilizador} vista={vistaPermitida} irPara={setVista} aoSair={() => void sair()}>
-        {vistaPermitida === 'papeis' ? (
-          <Papeis utilizador={utilizador} avisar={avisar} />
-        ) : (
-          <Inicio utilizador={utilizador} />
-        )}
+        {vistaPermitida === 'papeis' && <Papeis utilizador={utilizador} avisar={avisar} />}
+        {vistaPermitida === 'catalogo' && <GestaoCatalogo avisar={avisar} />}
+        {vistaPermitida === 'perfil' && <MeuPerfil avisar={avisar} />}
+        {vistaPermitida === 'inicio' && <Inicio utilizador={utilizador} />}
       </Estrutura>
       <div className="toast" role="status" aria-live="polite" data-open={aviso.aberto ? 'true' : 'false'}>
         {aviso.texto}
