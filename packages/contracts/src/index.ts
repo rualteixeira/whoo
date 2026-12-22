@@ -3,4 +3,7 @@ export * from './erros.ts';
 export * from './acesso.ts';
 export * from './pessoas.ts';
 export * from './auditoria.ts';
+export * from './catalogo.ts';
+export * from './perfil.ts';
+export * from './avaliacoes.ts';
 export * from './cliente.ts';
