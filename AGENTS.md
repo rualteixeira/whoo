@@ -2,7 +2,7 @@
 
 O Whoo é o catálogo vivo de competências da área QMDA da Noesis. Responde a três perguntas: quem sabe fazer isto, quem está disponível, e o pedido foi satisfeito?
 
-Os requisitos (RF01 a RF32) estão em `docs/requisitos/`. O protótipo está em `docs/prototipo/` e serve só de referência visual. **Se o protótipo e os requisitos não coincidirem, valem os requisitos.**
+Os requisitos (RF01 a RF32) estão num documento que não entra no repositório. O resumo de cada RF está em `docs/PLANO.md` e as decisões em `docs/DECISOES.md`. O protótipo está em `docs/prototipo/` e serve só de referência visual. **Se o protótipo e os requisitos não coincidirem, valem os requisitos.**
 
 ## Stack
 
@@ -28,7 +28,7 @@ apps/web/            React
 apps/mobile/         reservado para a app móvel; não criar sem ticket
 packages/contracts/  esquemas Zod, tipos e cliente da API, partilhados
 infra/               Bicep
-docs/                requisitos, decisões e protótipo
+docs/                plano, decisões e protótipo
 ```
 
 Módulos da API: `pessoas`, `catalogo`, `avaliacoes`, `pesquisa`, `pedidos`, `notificacoes`, `relatorios`, `auditoria`.
