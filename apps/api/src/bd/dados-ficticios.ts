@@ -5,11 +5,12 @@ import {
   ORGANIZACAO_FICTICIA,
   RESPONSAVEL_FICTICIO,
 } from '../modulos/pessoas/dados-ficticios.ts';
+import { carregarCatalogoFicticio } from '../modulos/catalogo/dados-ficticios.ts';
 import { criarDiretorioSimulado } from '../modulos/pessoas/diretorio-simulado.ts';
 import { atribuirPapeisPeloSistema, sincronizarArea } from '../modulos/pessoas/servico.ts';
 import { criarArea } from './areas.ts';
 
-/** Área fictícia + sincronização com o diretório simulado + papéis fictícios. */
+/** Área fictícia + sincronização com o diretório simulado + papéis fictícios + catálogo fictício. */
 export async function carregarDadosFicticios(
   urlMigrador: string,
   pool: pg.Pool,
@@ -20,5 +21,6 @@ export async function carregarDadosFicticios(
     ORGANIZACAO_FICTICIA.filter((p) => p.papeis.length).map((p) => [p.entraOid, p.papeis]),
   );
   await atribuirPapeisPeloSistema(pool, AREA_FICTICIA.id, papeis);
+  await carregarCatalogoFicticio(pool, AREA_FICTICIA.id);
   return r;
 }

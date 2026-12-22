@@ -7,6 +7,8 @@ import { COOKIE_SESSAO, utilizadorDaSessao, utilizadorDoEntraOid } from './acess
 import { ErroHttp, erros } from './erros.ts';
 import { PREFIXO, type Dependencias } from './http.ts';
 import { rotasAuditoria } from './modulos/auditoria/rotas.ts';
+import { rotasAvaliacoes } from './modulos/avaliacoes/rotas.ts';
+import { rotasCatalogo } from './modulos/catalogo/rotas.ts';
 import { rotasPessoas } from './modulos/pessoas/rotas.ts';
 
 const METODOS_SEGUROS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -111,6 +113,8 @@ export async function construirServidor(d: Dependencias): Promise<FastifyInstanc
       await rotasAcesso(api, d);
       await rotasPessoas(api, d);
       await rotasAuditoria(api, d);
+      await rotasCatalogo(api, d);
+      await rotasAvaliacoes(api, d);
     },
     { prefix: PREFIXO },
   );

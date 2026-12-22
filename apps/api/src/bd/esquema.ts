@@ -1,5 +1,16 @@
 // Espelho em TypeScript das tabelas criadas pelas migrações SQL (a fonte de verdade é o SQL).
-import { integer, jsonb, pgSchema, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  integer,
+  jsonb,
+  pgSchema,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 export const whoo = pgSchema('whoo');
 
@@ -65,3 +76,177 @@ export const auditoria = whoo.table('auditoria', {
   antes: jsonb('antes'),
   depois: jsonb('depois'),
 });
+
+// ---------------------------------------------------------------- catálogo (0003)
+
+const estadoCatalogo = (nome: string) => text(nome, { enum: ['ativa', 'descontinuada'] });
+
+export const escala = whoo.table('escala', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  codigo: text('codigo').notNull(),
+  nome: text('nome').notNull(),
+  tipo: text('tipo', { enum: ['nivel', 'cefr'] }).notNull(),
+});
+
+export const escalaValor = whoo.table(
+  'escala_valor',
+  {
+    areaId: uuid('area_id').notNull(),
+    escalaId: uuid('escala_id').notNull(),
+    valor: text('valor').notNull(),
+    ordem: integer('ordem').notNull(),
+    nome: text('nome').notNull(),
+    descricao: text('descricao'),
+  },
+  (t) => [primaryKey({ columns: [t.escalaId, t.valor] })],
+);
+
+export const tipoCompetencia = whoo.table(
+  'tipo_competencia',
+  {
+    areaId: uuid('area_id').notNull(),
+    codigo: text('codigo').notNull(),
+    nome: text('nome').notNull(),
+    ordem: integer('ordem').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.areaId, t.codigo] })],
+);
+
+export const areaCompetencia = whoo.table('area_competencia', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  codigo: text('codigo').notNull(),
+  nome: text('nome').notNull(),
+  formulario: text('formulario'),
+  ordem: integer('ordem').notNull(),
+  temFiltro: boolean('tem_filtro').notNull(),
+  estado: estadoCatalogo('estado').notNull(),
+  fundidaEm: uuid('fundida_em'),
+  criadoEm: instante('criado_em').notNull().defaultNow(),
+});
+
+export const grupo = whoo.table('grupo', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  areaCompetenciaId: uuid('area_competencia_id').notNull(),
+  nome: text('nome').notNull(),
+  ordem: integer('ordem').notNull(),
+  estado: estadoCatalogo('estado').notNull(),
+});
+
+export const competencia = whoo.table('competencia', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  nome: text('nome').notNull(),
+  tipo: text('tipo').notNull(),
+  escalaId: uuid('escala_id').notNull(),
+  estado: text('estado', { enum: ['ativa', 'descontinuada', 'fundida'] }).notNull(),
+  fundidaEm: uuid('fundida_em'),
+  criadoEm: instante('criado_em').notNull().defaultNow(),
+});
+
+export const competenciaContexto = whoo.table(
+  'competencia_contexto',
+  {
+    areaId: uuid('area_id').notNull(),
+    competenciaId: uuid('competencia_id').notNull(),
+    grupoId: uuid('grupo_id').notNull(),
+    ordem: integer('ordem').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.grupoId, t.competenciaId] })],
+);
+
+export const funcao = whoo.table('funcao', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  nome: text('nome').notNull(),
+  podeSerAtual: boolean('pode_ser_atual').notNull(),
+  ordem: integer('ordem').notNull(),
+  estado: estadoCatalogo('estado').notNull(),
+});
+
+export const especialidade = whoo.table('especialidade', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  nome: text('nome').notNull(),
+  ordem: integer('ordem').notNull(),
+  estado: estadoCatalogo('estado').notNull(),
+});
+
+// ---------------------------------------------------------------- perfil (0004)
+
+export const perfil = whoo.table('perfil', {
+  areaId: uuid('area_id').notNull(),
+  pessoaId: uuid('pessoa_id').primaryKey(),
+  funcaoAtualId: uuid('funcao_atual_id'),
+  anosTi: smallint('anos_ti'),
+  atualizadoEm: instante('atualizado_em').notNull().defaultNow(),
+});
+
+export const perfilEspecialidade = whoo.table(
+  'perfil_especialidade',
+  {
+    areaId: uuid('area_id').notNull(),
+    pessoaId: uuid('pessoa_id').notNull(),
+    especialidadeId: uuid('especialidade_id').notNull(),
+    anos: smallint('anos').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pessoaId, t.especialidadeId] })],
+);
+
+export const perfilFuncaoAnterior = whoo.table(
+  'perfil_funcao_anterior',
+  {
+    areaId: uuid('area_id').notNull(),
+    pessoaId: uuid('pessoa_id').notNull(),
+    funcaoId: uuid('funcao_id').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pessoaId, t.funcaoId] })],
+);
+
+// ---------------------------------------------------------------- avaliações (0005)
+
+const autorTipo = (nome: string) => text(nome, { enum: ['pessoa', 'sistema'] });
+
+export const avaliacao = whoo.table('avaliacao', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  seq: bigint('seq', { mode: 'number' }).generatedAlwaysAsIdentity(),
+  areaId: uuid('area_id').notNull(),
+  pessoaId: uuid('pessoa_id').notNull(),
+  competenciaId: uuid('competencia_id').notNull(),
+  tipo: text('tipo', { enum: ['declaracao', 'confirmacao', 'validacao'] }).notNull(),
+  fonte: text('fonte', { enum: ['autoavaliacao', 'filtro_area', 'carga_inicial', 'validacao'] }).notNull(),
+  nivel: smallint('nivel'),
+  cefr: text('cefr', { enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] }),
+  na: boolean('na').notNull(),
+  comentario: text('comentario'),
+  autorTipo: autorTipo('autor_tipo').notNull(),
+  autorPessoaId: uuid('autor_pessoa_id'),
+  em: instante('em').notNull().defaultNow(),
+});
+
+export const revisaoArea = whoo.table('revisao_area', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  seq: bigint('seq', { mode: 'number' }).generatedAlwaysAsIdentity(),
+  areaId: uuid('area_id').notNull(),
+  pessoaId: uuid('pessoa_id').notNull(),
+  areaCompetenciaId: uuid('area_competencia_id').notNull(),
+  filtro: boolean('filtro'),
+  autorTipo: autorTipo('autor_tipo').notNull(),
+  autorPessoaId: uuid('autor_pessoa_id'),
+  em: instante('em').notNull().defaultNow(),
+});
+
+export const rascunho = whoo.table(
+  'rascunho',
+  {
+    areaId: uuid('area_id').notNull(),
+    pessoaId: uuid('pessoa_id').notNull(),
+    areaCompetenciaId: uuid('area_competencia_id').notNull(),
+    filtro: boolean('filtro'),
+    respostas: jsonb('respostas').notNull(),
+    atualizadoEm: instante('atualizado_em').notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.pessoaId, t.areaCompetenciaId] })],
+);

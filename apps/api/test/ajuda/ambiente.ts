@@ -12,6 +12,7 @@ import {
   RESPONSAVEL_FICTICIO,
   oidFicticio,
 } from '../../src/modulos/pessoas/dados-ficticios.ts';
+import { carregarCatalogoFicticio } from '../../src/modulos/catalogo/dados-ficticios.ts';
 import { criarDiretorioSimulado } from '../../src/modulos/pessoas/diretorio-simulado.ts';
 import type { PessoaDiretorio } from '../../src/modulos/pessoas/diretorio.ts';
 import { atribuirPapeisPeloSistema, sincronizarArea } from '../../src/modulos/pessoas/servico.ts';
@@ -86,6 +87,8 @@ export async function criarAmbiente(): Promise<Ambiente> {
     new Map(ORGANIZACAO_FICTICIA.filter((p) => p.papeis.length).map((p) => [p.entraOid, p.papeis])),
   );
   await atribuirPapeisPeloSistema(pool, AREA_B.id, new Map([[OID.adminB, ['gestor_competencias' as const]]]));
+  await carregarCatalogoFicticio(pool, AREA_FICTICIA.id);
+  await carregarCatalogoFicticio(pool, AREA_B.id);
 
   const { privateKey, publicKey } = await generateKeyPair('RS256');
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: 'teste', alg: 'RS256', use: 'sig' };
