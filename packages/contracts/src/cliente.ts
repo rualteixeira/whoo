@@ -8,7 +8,26 @@ import {
   type Papel,
 } from './acesso.ts';
 import { ListaAuditoria } from './auditoria.ts';
+import {
+  Historico,
+  MinhasAvaliacoes,
+  RespostasArea,
+  ResultadoGuardarArea,
+  type GuardarAreaPedido,
+  type Rascunho,
+} from './avaliacoes.ts';
+import {
+  Catalogo,
+  Criado,
+  type AlterarAreaPedido,
+  type AlterarCompetenciaPedido,
+  type AlterarGrupoPedido,
+  type CriarAreaPedido,
+  type CriarCompetenciaPedido,
+  type CriarGrupoPedido,
+} from './catalogo.ts';
 import { CodigoErro, RespostaErro } from './erros.ts';
+import { Perfil, type GuardarPerfilPedido } from './perfil.ts';
 import { ListaPessoasComPapeis, ResultadoSincronizacao } from './pessoas.ts';
 
 /**
@@ -46,6 +65,8 @@ export class ErroApi extends Error {
     this.codigo = codigo;
   }
 }
+
+const enc = encodeURIComponent;
 
 export function criarClienteApi(opcoes: OpcoesCliente) {
   const base = opcoes.urlBase.replace(/\/$/, '') + '/api/v1';
@@ -86,6 +107,49 @@ export function criarClienteApi(opcoes: OpcoesCliente) {
       pedir(null, 'DELETE', `/pessoas/${encodeURIComponent(pessoaId)}/papeis/${encodeURIComponent(papel)}`),
     sincronizarPessoas: () => pedir(ResultadoSincronizacao, 'POST', '/pessoas/sincronizacao'),
     listarAuditoria: () => pedir(ListaAuditoria, 'GET', '/auditoria'),
+
+    // Catálogo (RF06, RF26, RF27)
+    catalogo: (opcoes: { incluirInativos?: boolean } = {}) =>
+      pedir(Catalogo, 'GET', opcoes.incluirInativos ? '/catalogo?incluirInativos=1' : '/catalogo'),
+    criarArea: (dados: CriarAreaPedido) => pedir(Criado, 'POST', '/catalogo/areas', dados),
+    alterarArea: (id: string, dados: AlterarAreaPedido) =>
+      pedir(null, 'PATCH', `/catalogo/areas/${enc(id)}`, dados),
+    descontinuarArea: (id: string) => pedir(null, 'POST', `/catalogo/areas/${enc(id)}/descontinuar`),
+    fundirArea: (id: string, destinoId: string) =>
+      pedir(null, 'POST', `/catalogo/areas/${enc(id)}/fundir`, { destinoId }),
+    criarGrupo: (dados: CriarGrupoPedido) => pedir(Criado, 'POST', '/catalogo/grupos', dados),
+    alterarGrupo: (id: string, dados: AlterarGrupoPedido) =>
+      pedir(null, 'PATCH', `/catalogo/grupos/${enc(id)}`, dados),
+    criarCompetencia: (dados: CriarCompetenciaPedido) =>
+      pedir(Criado, 'POST', '/catalogo/competencias', dados),
+    alterarCompetencia: (id: string, dados: AlterarCompetenciaPedido) =>
+      pedir(null, 'PATCH', `/catalogo/competencias/${enc(id)}`, dados),
+    acrescentarContexto: (id: string, grupoId: string) =>
+      pedir(null, 'POST', `/catalogo/competencias/${enc(id)}/contextos`, { grupoId }),
+    retirarContexto: (id: string, grupoId: string) =>
+      pedir(null, 'DELETE', `/catalogo/competencias/${enc(id)}/contextos/${enc(grupoId)}`),
+    descontinuarCompetencia: (id: string) =>
+      pedir(null, 'POST', `/catalogo/competencias/${enc(id)}/descontinuar`),
+    fundirCompetencia: (id: string, destinoId: string) =>
+      pedir(null, 'POST', `/catalogo/competencias/${enc(id)}/fundir`, { destinoId }),
+
+    // Caracterização (RF01)
+    perfil: () => pedir(Perfil, 'GET', '/eu/perfil'),
+    guardarPerfil: (dados: GuardarPerfilPedido) => pedir(Perfil, 'PUT', '/eu/perfil', dados),
+
+    // Autoavaliação (RF02, RF04, RF17, RF28)
+    minhasAvaliacoes: () => pedir(MinhasAvaliacoes, 'GET', '/eu/avaliacoes'),
+    respostasArea: (areaId: string) => pedir(RespostasArea, 'GET', `/eu/avaliacoes/areas/${enc(areaId)}`),
+    guardarRascunho: (areaId: string, dados: Rascunho) =>
+      pedir(null, 'PUT', `/eu/avaliacoes/areas/${enc(areaId)}/rascunho`, dados),
+    descartarRascunho: (areaId: string) =>
+      pedir(null, 'DELETE', `/eu/avaliacoes/areas/${enc(areaId)}/rascunho`),
+    guardarArea: (areaId: string, dados: GuardarAreaPedido) =>
+      pedir(ResultadoGuardarArea, 'POST', `/eu/avaliacoes/areas/${enc(areaId)}`, dados),
+    confirmar: (competenciaId: string) =>
+      pedir(null, 'POST', '/eu/avaliacoes/confirmacoes', { competenciaId }),
+    historico: (competenciaId: string) =>
+      pedir(Historico, 'GET', `/eu/avaliacoes/historico/${enc(competenciaId)}`),
   };
 }
 
