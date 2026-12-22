@@ -1,0 +1,77 @@
+{
+  "externos": [
+    {
+      "id": "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js",
+      "uuid": "4802a67b-75c6-484b-90fa-0bed35441448"
+    },
+    {
+      "id": "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js",
+      "uuid": "dbfe2b07-d901-4d63-892a-2e0163ad2ad1"
+    }
+  ],
+  "recursos": [
+    {
+      "uuid": "a80b08cf-9f88-487c-93c3-ee52d966281b",
+      "mime": "image/svg+xml",
+      "compressed": true,
+      "bytes": 1456,
+      "file": "recursos/a80b08cf-9f88-487c-93c3-ee52d966281b.svg"
+    },
+    {
+      "uuid": "1cde4ac4-a068-4736-b6b8-462aeac0788f",
+      "mime": "text/javascript",
+      "compressed": true,
+      "bytes": 90622,
+      "file": "recursos/1cde4ac4-a068-4736-b6b8-462aeac0788f.js"
+    },
+    {
+      "uuid": "4802a67b-75c6-484b-90fa-0bed35441448",
+      "mime": "text/javascript",
+      "compressed": true,
+      "bytes": 10751,
+      "file": "recursos/4802a67b-75c6-484b-90fa-0bed35441448.js"
+    },
+    {
+      "uuid": "dbfe2b07-d901-4d63-892a-2e0163ad2ad1",
+      "mime": "text/javascript",
+      "compressed": true,
+      "bytes": 131835,
+      "file": "recursos/dbfe2b07-d901-4d63-892a-2e0163ad2ad1.js"
+    },
+    {
+      "uuid": "9a5ea46e-245e-4a9f-b60b-5b2d1c2d36d7",
+      "mime": "font/otf",
+      "compressed": true,
+      "bytes": 108856,
+      "file": "recursos/9a5ea46e-245e-4a9f-b60b-5b2d1c2d36d7.otf"
+    },
+    {
+      "uuid": "96291dbc-0eb9-4ed9-b986-52827590ddd1",
+      "mime": "font/otf",
+      "compressed": true,
+      "bytes": 111308,
+      "file": "recursos/96291dbc-0eb9-4ed9-b986-52827590ddd1.otf"
+    },
+    {
+      "uuid": "4ba2d6a0-cacb-48bc-9be2-2f4db1cedb69",
+      "mime": "font/otf",
+      "compressed": true,
+      "bytes": 112252,
+      "file": "recursos/4ba2d6a0-cacb-48bc-9be2-2f4db1cedb69.otf"
+    },
+    {
+      "uuid": "4f8b3a3e-6194-4326-a8fd-3267cc25ffe5",
+      "mime": "image/svg+xml",
+      "compressed": true,
+      "bytes": 1533,
+      "file": "recursos/4f8b3a3e-6194-4326-a8fd-3267cc25ffe5.svg"
+    },
+    {
+      "uuid": "bf4973d8-f234-4636-992e-d433e26675d0",
+      "mime": "image/svg+xml",
+      "compressed": true,
+      "bytes": 1988,
+      "file": "recursos/bf4973d8-f234-4636-992e-d433e26675d0.svg"
+    }
+  ]
+}
