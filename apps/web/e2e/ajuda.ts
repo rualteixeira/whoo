@@ -19,6 +19,15 @@ export async function semViolacoes(page: Page) {
   expect(resumo).toEqual([]);
 }
 
+/** Utilizável no telemóvel: nada pode obrigar a deslizar para o lado. */
+export async function semTransbordo(page: Page) {
+  const larguras = await page.evaluate(() => ({
+    conteudo: document.documentElement.scrollWidth,
+    janela: document.documentElement.clientWidth,
+  }));
+  expect(larguras.conteudo, 'a página é mais larga do que o ecrã').toBeLessThanOrEqual(larguras.janela);
+}
+
 export async function entrarComo(page: Page, nome: string) {
   await page.goto('/');
   const valor = await page.locator('option', { hasText: nome }).first().getAttribute('value');

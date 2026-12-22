@@ -91,3 +91,82 @@ main:focus {
 .table-wrap {
   overflow-x: auto;
 }
+
+/* Questionário (fase 2). Só variáveis do protótipo, para os dois temas. */
+.grupo-titulo {
+  padding: 0;
+  margin: 8px 0 4px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.item-avaliacao {
+  gap: 10px;
+  padding: 16px 20px;
+}
+.item-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.item-cabecalho strong {
+  font-weight: 500;
+}
+.item-estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.item-estado summary {
+  font-size: 13px;
+  color: var(--action);
+  cursor: pointer;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.historico {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.grupo-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.lista-competencias,
+.lista-simples {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.competencia-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--ground);
+}
+/* O .check-inline do protótipo não quebra linha; com textos longos, transborda no telemóvel. */
+.check-quebra {
+  white-space: normal;
+  align-items: flex-start;
+  margin-right: 0;
+}
+.check-quebra input {
+  margin-top: 3px;
+  flex: none;
+}

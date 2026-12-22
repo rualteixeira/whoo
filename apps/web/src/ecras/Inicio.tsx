@@ -7,7 +7,10 @@ export function Inicio({ utilizador }: { utilizador: UtilizadorAtual }) {
       <div className="page-head">
         <div>
           <h1>Olá, {utilizador.nome.split(' ')[0]}</h1>
-          <p>O catálogo de competências, a pesquisa e os pedidos chegam nas próximas fases.</p>
+          <p>
+            Começa por <a href="#/perfil">O meu perfil</a>: a caracterização e o questionário de competências.
+            A pesquisa e os pedidos chegam nas próximas fases.
+          </p>
         </div>
       </div>
       <section className="panel" aria-labelledby="titulo-conta">
