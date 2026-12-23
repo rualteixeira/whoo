@@ -85,7 +85,10 @@ export const PessoaResultado = z.object({
 export type PessoaResultado = z.infer<typeof PessoaResultado>;
 
 export const ResultadoPesquisa = z.object({
+  /** Quantas pessoas cumprem a pesquisa. */
   total: z.number().int().nonnegative(),
+  /** Quantas pessoas ativas há no âmbito de quem pesquisa, antes dos filtros. */
+  noAmbito: z.number().int().nonnegative(),
   limiarFrescuraMeses: z.number().int().positive(),
   /** Um team lead sem outro papel só pesquisa na sua equipa (D-02). */
   ambito: z.enum(['area', 'equipa']),

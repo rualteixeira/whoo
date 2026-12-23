@@ -138,6 +138,7 @@ export function pesquisar(pool: pg.Pool, u: Utilizador, p: PesquisaNormalizada):
     const ambito = pode.pesquisarAreaToda(u) ? 'area' : 'equipa';
     const visiveis = ambito === 'area' ? null : h.abaixo(u.pessoaId);
     let candidatos = h.pessoas.filter((x) => x.ativa && (!visiveis || visiveis.has(x.id)));
+    const noAmbito = candidatos.length;
     if (p.chefiaPessoaId) {
       const equipa = new Set(h.equipaDireta(p.chefiaPessoaId));
       candidatos = candidatos.filter((x) => equipa.has(x.id));
@@ -283,7 +284,7 @@ export function pesquisar(pool: pg.Pool, u: Utilizador, p: PesquisaNormalizada):
           a.nome.localeCompare(b.nome, 'pt-PT')
         : a.nome.localeCompare(b.nome, 'pt-PT'),
     );
-    return { total: pessoas.length, limiarFrescuraMeses: limiar, ambito, pessoas };
+    return { total: pessoas.length, noAmbito, limiarFrescuraMeses: limiar, ambito, pessoas };
   });
 }
 

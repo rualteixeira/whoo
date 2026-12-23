@@ -251,6 +251,7 @@ describe('quem pesquisa (D-02)', () => {
   it('um team lead sem outro papel só vê a sua equipa', async () => {
     const r = await pesquisa(PAULA, {});
     expect(r.ambito).toBe('equipa');
+    expect(r.noAmbito).toBe(5);
     expect(nomes(r).sort()).toEqual(['Ana', 'Carla', 'Joana', 'Pedro', 'Sofia']);
   });
 

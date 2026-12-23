@@ -1,4 +1,4 @@
-import { ErroApi, type UtilizadorAtual } from '@whoo/contracts';
+﻿import { ErroApi, type UtilizadorAtual } from '@whoo/contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.ts';
 import { Entrada } from './ecras/Entrada.tsx';
@@ -7,20 +7,33 @@ import { Inicio } from './ecras/Inicio.tsx';
 import { Papeis } from './ecras/Papeis.tsx';
 import { GestaoCatalogo } from './ecras/catalogo/GestaoCatalogo.tsx';
 import { MeuPerfil } from './ecras/perfil/MeuPerfil.tsx';
+import { Ficha } from './ecras/pesquisa/Ficha.tsx';
+import { Pesquisa } from './ecras/pesquisa/Pesquisa.tsx';
 
-const VISTAS: Vista[] = ['inicio', 'perfil', 'catalogo', 'papeis'];
+const VISTAS: Vista[] = ['inicio', 'perfil', 'pesquisa', 'catalogo', 'papeis'];
 /** Só de gestão: quem não é gestor de competências volta ao início (a API também recusa). */
 const SO_ADMIN: Vista[] = ['catalogo', 'papeis'];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const vistaDoEndereco = (): Vista => {
-  const v = window.location.hash.replace(/^#\//, '') as Vista;
-  return VISTAS.includes(v) ? v : 'inicio';
+interface Endereco {
+  vista: Vista;
+  pessoaId?: string;
+}
+
+/** #/pesquisa, #/pessoa/<id>, #/perfil... */
+const enderecoAtual = (): Endereco => {
+  const [v, id] = window.location.hash.replace(/^#\//, '').split('/');
+  if (v === 'pessoa' && id && UUID.test(id)) return { vista: 'pessoa', pessoaId: id };
+  return { vista: VISTAS.includes(v as Vista) ? (v as Vista) : 'inicio' };
 };
+
+/** D-02: pesquisa quem tem um papel ou é team lead (a API decide; isto só esconde a ligação). */
+const podePesquisar = (u: UtilizadorAtual) => u.papeis.length > 0 || u.ehTeamLead;
 
 export function App() {
   const [estado, setEstado] = useState<'a-carregar' | 'fora' | 'dentro'>('a-carregar');
   const [utilizador, setUtilizador] = useState<UtilizadorAtual | null>(null);
-  const [vista, setVista] = useState<Vista>(vistaDoEndereco);
+  const [endereco, setEndereco] = useState<Endereco>(enderecoAtual);
   const [aviso, setAviso] = useState({ texto: '', aberto: false });
   const temporizador = useRef<number | undefined>(undefined);
 
@@ -35,7 +48,7 @@ export function App() {
         if (!(e instanceof ErroApi) || e.estado !== 401) console.warn('Falha ao obter a sessão.');
         setEstado('fora');
       });
-    const aoMudar = () => setVista(vistaDoEndereco());
+    const aoMudar = () => setEndereco(enderecoAtual());
     window.addEventListener('hashchange', aoMudar);
     return () => window.removeEventListener('hashchange', aoMudar);
   }, []);
@@ -71,14 +84,29 @@ export function App() {
     );
   }
 
+  const { vista, pessoaId } = endereco;
+  const pesquisa = podePesquisar(utilizador);
   const vistaPermitida =
-    SO_ADMIN.includes(vista) && !utilizador.papeis.includes('gestor_competencias') ? 'inicio' : vista;
+    (SO_ADMIN.includes(vista) && !utilizador.papeis.includes('gestor_competencias')) ||
+    (vista === 'pesquisa' && !pesquisa)
+      ? 'inicio'
+      : vista;
   return (
     <>
-      <Estrutura utilizador={utilizador} vista={vistaPermitida} irPara={setVista} aoSair={() => void sair()}>
+      <Estrutura
+        utilizador={utilizador}
+        podePesquisar={pesquisa}
+        vista={vistaPermitida}
+        irPara={(v) => setEndereco({ vista: v })}
+        aoSair={() => void sair()}
+      >
         {vistaPermitida === 'papeis' && <Papeis utilizador={utilizador} avisar={avisar} />}
         {vistaPermitida === 'catalogo' && <GestaoCatalogo avisar={avisar} />}
-        {vistaPermitida === 'perfil' && <MeuPerfil avisar={avisar} />}
+        {vistaPermitida === 'perfil' && <MeuPerfil utilizador={utilizador} avisar={avisar} />}
+        {vistaPermitida === 'pesquisa' && <Pesquisa />}
+        {vistaPermitida === 'pessoa' && pessoaId && (
+          <Ficha key={pessoaId} pessoaId={pessoaId} podePesquisar={pesquisa} avisar={avisar} />
+        )}
         {vistaPermitida === 'inicio' && <Inicio utilizador={utilizador} />}
       </Estrutura>
       <div className="toast" role="status" aria-live="polite" data-open={aviso.aberto ? 'true' : 'false'}>
