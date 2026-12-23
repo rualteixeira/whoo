@@ -15,7 +15,7 @@ import {
 } from '@whoo/contracts';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import type pg from 'pg';
-import type { Utilizador } from '../../acesso/permissoes.ts';
+import { exigir, pode, type Utilizador } from '../../acesso/permissoes.ts';
 import { emTransacao, type Transacao } from '../../bd/contexto.ts';
 import { avaliacao, rascunho, revisaoArea } from '../../bd/esquema.ts';
 import { erros } from '../../erros.ts';
@@ -27,11 +27,30 @@ import {
   type EstruturaArea,
   type InfoCompetencia,
 } from '../catalogo/servico.ts';
+import { alvoPessoa } from '../pessoas/hierarquia.ts';
 import { limiarFrescuraMeses } from '../pessoas/servico.ts';
 
 const contexto = (u: Utilizador) => ({ areaId: u.areaId, entraOid: u.entraOid });
 
-type Linha = typeof avaliacao.$inferSelect;
+/** As colunas de uma avaliação de que os cálculos precisam (a pesquisa só lê estas). */
+export type Linha = Pick<
+  typeof avaliacao.$inferSelect,
+  'seq' | 'pessoaId' | 'competenciaId' | 'tipo' | 'fonte' | 'nivel' | 'cefr' | 'na' | 'em' | 'autorPessoaId'
+>;
+
+/** Para a pesquisa, que lê muitas pessoas de uma vez. */
+export const COLUNAS_LINHA = {
+  seq: avaliacao.seq,
+  pessoaId: avaliacao.pessoaId,
+  competenciaId: avaliacao.competenciaId,
+  tipo: avaliacao.tipo,
+  fonte: avaliacao.fonte,
+  nivel: avaliacao.nivel,
+  cefr: avaliacao.cefr,
+  na: avaliacao.na,
+  em: avaliacao.em,
+  autorPessoaId: avaliacao.autorPessoaId,
+};
 
 /** O valor guardado numa linha. A CHECK da tabela garante que só um dos três está preenchido. */
 export function valorDe(l: Pick<Linha, 'nivel' | 'cefr' | 'na'>): Valor {
@@ -66,7 +85,10 @@ export interface Atual {
  * As linhas de uma competência fundida contam para a canónica (RF06). A validação de terceiros
  * fica de fora: não muda o que a pessoa declarou (fase 3).
  */
-export function calcularAtuais(linhas: Linha[], info: Map<string, InfoCompetencia>): Map<string, Atual> {
+export function calcularAtuais(
+  linhas: readonly Linha[],
+  info: Map<string, InfoCompetencia>,
+): Map<string, Atual> {
   const atuais = new Map<string, Atual>();
   const ordenadas = [...linhas].sort((a, b) => a.seq - b.seq);
   for (const l of ordenadas) {
@@ -77,8 +99,44 @@ export function calcularAtuais(linhas: Linha[], info: Map<string, InfoCompetenci
   return atuais;
 }
 
+export interface Validacao {
+  em: Date;
+  autorPessoaId: string | null;
+}
+
+/**
+ * RF05: uma competência está validada se a validação mais recente tem o mesmo valor que o
+ * atual e é posterior à última declaração. Mudar o nível faz voltar a "declarado";
+ * confirmar o mesmo nível não tira a validação.
+ */
+export function calcularValidacoes(
+  linhas: readonly Linha[],
+  info: Map<string, InfoCompetencia>,
+  atuais: Map<string, Atual>,
+): Map<string, Validacao> {
+  const ultimaDeclaracao = new Map<string, number>();
+  const ultimaValidacao = new Map<string, Linha>();
+  for (const l of linhas) {
+    const c = info.get(l.competenciaId)?.canonicaId ?? l.competenciaId;
+    if (l.tipo === 'declaracao' && l.seq > (ultimaDeclaracao.get(c) ?? -1)) ultimaDeclaracao.set(c, l.seq);
+    if (l.tipo === 'validacao' && l.seq > (ultimaValidacao.get(c)?.seq ?? -1)) ultimaValidacao.set(c, l);
+  }
+  const r = new Map<string, Validacao>();
+  for (const [c, v] of ultimaValidacao) {
+    const atual = atuais.get(c);
+    if (!atual || v.seq < (ultimaDeclaracao.get(c) ?? -1)) continue;
+    if (!valoresIguais(atual.valor, valorDe(v))) continue;
+    r.set(c, { em: v.em, autorPessoaId: v.autorPessoaId });
+  }
+  return r;
+}
+
 async function linhasDaPessoa(tx: Transacao, pessoaId: string) {
-  return tx.bd.select().from(avaliacao).where(eq(avaliacao.pessoaId, pessoaId)).orderBy(asc(avaliacao.seq));
+  return tx.bd
+    .select(COLUNAS_LINHA)
+    .from(avaliacao)
+    .where(eq(avaliacao.pessoaId, pessoaId))
+    .orderBy(asc(avaliacao.seq));
 }
 
 function subtrairMeses(d: Date, meses: number) {
@@ -185,7 +243,11 @@ export function historico(pool: pg.Pool, u: Utilizador, competenciaId: string): 
     const info = await infoCompetencias(tx);
     const alvo = info.get(competenciaId);
     if (!alvo) throw erros.naoEncontrado('Competência não encontrada.');
-    const linhas = await linhasDaPessoa(tx, u.pessoaId);
+    const linhas = await tx.bd
+      .select()
+      .from(avaliacao)
+      .where(eq(avaliacao.pessoaId, u.pessoaId))
+      .orderBy(asc(avaliacao.seq));
     return {
       registos: linhas
         .filter((l) => (info.get(l.competenciaId)?.canonicaId ?? l.competenciaId) === alvo.canonicaId)
@@ -375,6 +437,48 @@ export function confirmar(pool: pg.Pool, u: Utilizador, competenciaId: string) {
       entidadeId: u.pessoaId,
       acao: 'confirmada',
       autor,
+      depois: { competenciaId: c.canonicaId },
+    });
+  });
+}
+
+/**
+ * RF05 e D-01: a chefia direta valida o nível atual de uma pessoa da sua equipa. A validação
+ * é uma linha nova (tipo e fonte "validação"); o que a pessoa declarou não muda.
+ */
+export function validar(pool: pg.Pool, u: Utilizador, pessoaId: string, competenciaId: string) {
+  return emTransacao(pool, contexto(u), async (tx) => {
+    const alvo = await alvoPessoa(tx, pessoaId);
+    if (!alvo) throw erros.naoEncontrado('Pessoa não encontrada.');
+    exigir(pode.validar(u, alvo), 'Só a chefia direta valida os níveis desta pessoa.');
+    const info = await infoCompetencias(tx);
+    const c = info.get(competenciaId);
+    if (!c) throw erros.naoEncontrado('Competência não encontrada.');
+    if (info.get(c.canonicaId)?.estado !== 'ativa')
+      throw erros.conflito('Esta competência já não está no catálogo.');
+    const linhas = await linhasDaPessoa(tx, pessoaId);
+    const atuais = calcularAtuais(linhas, info);
+    const atual = atuais.get(c.canonicaId);
+    if (!atual) throw erros.conflito('A pessoa ainda não tem nível nesta competência.');
+    if (atual.valor.tipo === 'na') throw erros.conflito('N/A não se valida: não há nível para confirmar.');
+    if (calcularValidacoes(linhas, info, atuais).has(c.canonicaId))
+      throw erros.conflito('Este nível já está validado.');
+    await tx.bd.insert(avaliacao).values({
+      areaId: u.areaId,
+      pessoaId,
+      competenciaId: c.canonicaId,
+      tipo: 'validacao',
+      fonte: 'validacao',
+      ...colunasDe(atual.valor),
+      autorTipo: 'pessoa',
+      autorPessoaId: u.pessoaId,
+    });
+    await registarAuditoria(tx, {
+      areaId: u.areaId,
+      entidade: 'avaliacao',
+      entidadeId: pessoaId,
+      acao: 'validada',
+      autor: autorDe(u),
       depois: { competenciaId: c.canonicaId },
     });
   });
