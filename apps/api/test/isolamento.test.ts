@@ -214,7 +214,19 @@ CASOS.push(
   },
 );
 
-/** Uma caracterização, uma avaliação, uma revisão e um rascunho em cada área. */
+// Fase 3: disponibilidade.
+CASOS.push({
+  tabela: 'disponibilidade',
+  inserirNaOutraArea: () =>
+    inserirEmB('disponibilidade', {
+      pessoa_id: pessoaB.id,
+      estado: 'disponivel',
+      atualizada_por: pessoaB.id,
+    })(),
+  alterarOutraArea: `UPDATE whoo.disponibilidade SET nota = 'x' WHERE area_id = '${B}'`,
+});
+
+/** Uma caracterização, uma avaliação, uma revisão, um rascunho e uma disponibilidade em cada área. */
 async function dadosDaFase2(area: string, pessoaId: string) {
   const um = async (sql: string) => (await comoApi<{ id: string }>(area, sql)).rows[0]!.id;
   const funcaoId = await um('SELECT id FROM whoo.funcao LIMIT 1');
@@ -248,6 +260,10 @@ async function dadosDaFase2(area: string, pessoaId: string) {
       [area, pessoaId, areaCompetenciaId],
     ],
   ];
+  sqls.push([
+    `INSERT INTO whoo.disponibilidade (area_id, pessoa_id, estado, atualizada_por) VALUES ($1, $2, 'disponivel', $2)`,
+    [area, pessoaId],
+  ]);
   for (const [sql, params] of sqls) await comoApi(area, sql, params);
 }
 

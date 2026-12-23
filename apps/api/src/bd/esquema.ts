@@ -2,6 +2,7 @@
 import {
   bigint,
   boolean,
+  date,
   integer,
   jsonb,
   pgSchema,
@@ -250,3 +251,15 @@ export const rascunho = whoo.table(
   },
   (t) => [primaryKey({ columns: [t.pessoaId, t.areaCompetenciaId] })],
 );
+
+// ---------------------------------------------------------------- disponibilidade (0006)
+
+export const disponibilidade = whoo.table('disponibilidade', {
+  areaId: uuid('area_id').notNull(),
+  pessoaId: uuid('pessoa_id').primaryKey(),
+  estado: text('estado', { enum: ['disponivel', 'em_projeto', 'indisponivel'] }).notNull(),
+  data: date('data', { mode: 'string' }),
+  nota: text('nota'),
+  atualizadaPor: uuid('atualizada_por').notNull(),
+  atualizadaEm: instante('atualizada_em').notNull().defaultNow(),
+});
