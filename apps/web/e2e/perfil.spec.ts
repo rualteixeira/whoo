@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+﻿import { expect, test, type Page } from '@playwright/test';
 import { entrarComo, semTransbordo, semViolacoes, TEMAS, usarTema } from './ajuda.ts';
 
 /** Os dois projetos (desktop e telemóvel) partilham a base: cada um usa pessoas diferentes. */
@@ -17,11 +17,15 @@ const tile = (page: Page, nome: string) =>
  * Abre uma área e confirma que ficou escolhida. No telemóvel a faixa de áreas desliza com
  * encaixe (scroll-snap): depois de o Playwright a deslizar, o encaixe pode mexê-la antes do clique.
  */
-async function abrirArea(page: Page, nome: string) {
+async function abrirArea(page: Page, nome: string, questionario = true) {
   await expect(async () => {
     await tile(page, nome).click();
     await expect(tile(page, nome)).toHaveAttribute('aria-pressed', 'true', { timeout: 1000 });
   }).toPass();
+  if (!questionario) return;
+  // Sob carga, um clique pode ter caído numa área vizinha: só se responde com a área certa aberta.
+  await expect(page.getByRole('heading', { level: 2 }).filter({ hasText: nome })).toHaveCount(1);
+  await expect(tile(page, nome)).toHaveAttribute('aria-pressed', 'true');
 }
 
 for (const tema of TEMAS) {
@@ -44,7 +48,7 @@ for (const tema of TEMAS) {
       await entrarComo(page, 'Teresa Exemplo');
       await irPara(page, isMobile, 'Catálogo');
       await expect(page.getByRole('heading', { name: 'Catálogo', level: 1 })).toBeVisible();
-      await abrirArea(page, 'Automação de Testes');
+      await abrirArea(page, 'Automação de Testes', false);
       await page.getByRole('button', { name: /Gerir Playwright/ }).click();
       await semViolacoes(page);
       await semTransbordo(page);
