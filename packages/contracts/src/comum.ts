@@ -8,3 +8,6 @@ export const EntraOid = z.uuid();
 
 /** Data e hora em ISO 8601, sempre com fuso. */
 export const DataHora = z.iso.datetime({ offset: true });
+
+/** Data sem hora, AAAA-MM-DD. */
+export const Data = z.iso.date();
