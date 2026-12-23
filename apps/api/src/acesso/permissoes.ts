@@ -15,6 +15,19 @@ export interface Utilizador {
 }
 
 const tem = (u: Utilizador, papel: Papel) => u.papeis.includes(papel);
+const temAlgum = (u: Utilizador, ...papeis: Papel[]) => papeis.some((p) => tem(u, p));
+
+/** A pessoa sobre quem se pede alguma coisa (ficha, validação, disponibilidade). */
+export interface AlvoPessoa {
+  pessoaId: string;
+  entraOid: string;
+  chefiaEntraOid: string | null;
+  /** IDs Entra das chefias acima, da direta para cima (RF32). */
+  cadeiaChefias: readonly string[];
+}
+
+/** D-02: requisitantes, gestores de recursos e admins pesquisam toda a área. */
+const veToda = (u: Utilizador) => temAlgum(u, 'requisitante', 'gestor_recursos', 'gestor_competencias');
 
 /**
  * Matriz de permissões. Todas as regras de acesso ficam aqui, para se poderem mudar num só
@@ -26,6 +39,21 @@ export const pode = {
   sincronizarPessoas: (u: Utilizador) => tem(u, 'gestor_competencias'),
   /** RF06: criar, renomear, fundir e descontinuar áreas, grupos e competências. */
   gerirCatalogo: (u: Utilizador) => tem(u, 'gestor_competencias'),
+  /**
+   * D-02: um colaborador sem outro papel não pesquisa outras pessoas. Um team lead pesquisa,
+   * mas só na sua equipa (cadeia abaixo dele).
+   */
+  pesquisar: (u: Utilizador) => veToda(u) || u.ehTeamLead,
+  pesquisarAreaToda: veToda,
+  /** D-02: veem os níveis o próprio, a cadeia de chefias acima e os papéis que pesquisam a área. */
+  verNiveisDe: (u: Utilizador, alvo: AlvoPessoa) =>
+    alvo.pessoaId === u.pessoaId || veToda(u) || alvo.cadeiaChefias.includes(u.entraOid),
+  /** D-01 e RF32: só a chefia direta valida, e ninguém valida os próprios níveis. */
+  validar: (u: Utilizador, alvo: AlvoPessoa) =>
+    alvo.pessoaId !== u.pessoaId && alvo.chefiaEntraOid === u.entraOid,
+  /** D-03: o próprio declara; o gestor de recursos também pode mudar. */
+  alterarDisponibilidade: (u: Utilizador, alvo: AlvoPessoa) =>
+    alvo.pessoaId === u.pessoaId || tem(u, 'gestor_recursos'),
 };
 
 export function exigir(permitido: boolean, mensagem?: string): void {
