@@ -110,7 +110,7 @@ Critérios de aceitação:
 - `packages/contracts` passa uma verificação que proíbe imports de `apps/`, do Node e do DOM.
 - O ecrã de entrada passa o axe nos dois temas e a 375 px de largura.
 
-### Fase 2. Catálogo, questionário e perfil (à espera de aprovação)
+### Fase 2. Catálogo, questionário e perfil ✅
 
 Tarefas:
 

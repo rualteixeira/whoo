@@ -93,15 +93,17 @@ Aprovadas na fase 0, a 2026-12-22.
 
 - RF04 (nada se sobrescreve), RF15 (motivo ao fechar sem satisfação) e RF24 (auditoria) são Should no documento, mas as regras do projeto exigem-nos. Ficam como Must.
 
-### D-27. Idiomas sem filtro e sem N/A (provisória)
+### D-27. Idiomas sem filtro e sem N/A
 
 - Contradição: a regra 5 diz que "Não" vale 0 em todos os itens da área, mas a escala CEFR não tem 0. O protótipo também não põe filtro nos idiomas, mas aceita N/A.
 - Decisão: a área de idiomas não tem pergunta de filtro, e os idiomas só aceitam A1 a C2. Quem não fala um idioma deixa-o sem resposta. O filtro é um campo da área (`tem_filtro`); "Não" grava 0 só nos itens de escala 0 a 4.
 - Para mudar: ligar o filtro na área e decidir o que "Não" grava nos idiomas.
+- Confirmada a 2026-12-23.
 
 ### D-28. Rever uma área confirma o que não mudou
 
 - Decisão: ao abrir uma área sem rascunho, o questionário vem preenchido com os valores atuais. Guardar acrescenta uma confirmação para cada valor igual e uma declaração para cada valor diferente. Os itens deixados em branco não geram nada. Confirmar uma só competência continua a ser um clique.
+- Confirmada a 2026-12-23.
 
 ### D-29. Valor atual calculado no serviço
 
