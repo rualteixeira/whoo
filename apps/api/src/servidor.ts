@@ -9,6 +9,7 @@ import { PREFIXO, type Dependencias } from './http.ts';
 import { rotasAuditoria } from './modulos/auditoria/rotas.ts';
 import { rotasAvaliacoes } from './modulos/avaliacoes/rotas.ts';
 import { rotasCatalogo } from './modulos/catalogo/rotas.ts';
+import { rotasPesquisa } from './modulos/pesquisa/rotas.ts';
 import { rotasPessoas } from './modulos/pessoas/rotas.ts';
 
 const METODOS_SEGUROS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -115,6 +116,7 @@ export async function construirServidor(d: Dependencias): Promise<FastifyInstanc
       await rotasAuditoria(api, d);
       await rotasCatalogo(api, d);
       await rotasAvaliacoes(api, d);
+      await rotasPesquisa(api, d);
     },
     { prefix: PREFIXO },
   );
