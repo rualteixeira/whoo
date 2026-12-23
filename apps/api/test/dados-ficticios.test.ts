@@ -1,0 +1,47 @@
+// Carga fictícia de desenvolvimento: respeita as regras de domínio e deixa os e2e do perfil a zero.
+import { inArray } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { carregarAvaliacoesFicticias } from '../src/bd/avaliacoes-ficticias.ts';
+import { emTransacao } from '../src/bd/contexto.ts';
+import { avaliacao, pessoa } from '../src/bd/esquema.ts';
+import { AREA_FICTICIA } from '../src/modulos/pessoas/dados-ficticios.ts';
+import { criarAmbiente, OID, oidFicticio, type Ambiente } from './ajuda/ambiente.ts';
+import { clienteDe } from './ajuda/cliente.ts';
+
+const A = AREA_FICTICIA.id;
+let amb: Ambiente;
+
+beforeAll(async () => {
+  amb = await criarAmbiente();
+});
+afterAll(async () => amb?.fechar());
+
+describe('avaliações fictícias', () => {
+  it('carrega uma só vez', async () => {
+    expect(await carregarAvaliacoesFicticias(amb.pool, A)).toBe(true);
+    expect(await carregarAvaliacoesFicticias(amb.pool, A)).toBe(false);
+  });
+
+  it('as pessoas dos e2e do perfil e os inativos ficam sem respostas', async () => {
+    const oids = [13, 14, 15, 16, 17, 18, 19, 20, 31].map(oidFicticio);
+    const linhas = await emTransacao(amb.pool, { areaId: A }, async (tx) => {
+      const ids = (
+        await tx.bd.select({ id: pessoa.id }).from(pessoa).where(inArray(pessoa.entraOid, oids))
+      ).map((p) => p.id);
+      return tx.bd.select().from(avaliacao).where(inArray(avaliacao.pessoaId, ids));
+    });
+    expect(linhas).toEqual([]);
+  });
+
+  it('mostra na pesquisa níveis validados, declarados e perfis desatualizados', async () => {
+    const app = await amb.criarApp();
+    const jorge = clienteDe(app, await amb.entrar(app, OID.requisitante));
+    const r = await jorge.pesquisar({});
+    const comDados = r.pessoas.filter((p) => p.atualizadoEm);
+    expect(comDados.length).toBeGreaterThan(15);
+    expect(comDados.some((p) => p.desatualizado)).toBe(true);
+    expect(comDados.some((p) => !p.desatualizado)).toBe(true);
+    expect(r.pessoas.some((p) => p.competencias.some((c) => c.validacao))).toBe(true);
+    expect(r.pessoas.some((p) => p.disponibilidade?.estado === 'em_projeto')).toBe(true);
+  });
+});
