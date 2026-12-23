@@ -1,6 +1,6 @@
-# Whoo: plano de desenvolvimento
+﻿# Whoo: plano de desenvolvimento
 
-Estado: fase 0 concluída, à espera de aprovação para a fase 1.
+Estado: fases 0 a 2 aprovadas; fase 3 concluída, à espera de aprovação.
 Última atualização: 2026-12-22.
 
 O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
@@ -147,7 +147,18 @@ Resultado (22/12/2026, ramo `fase-2-catalogo`):
 
 Falta para fases seguintes: validação de níveis (RF05, fase 3); língua materna e "uso profissional" dos idiomas do F05 (fase 6, com o resto do F05); propostas de competências a partir do texto livre (RF25, fase 6).
 
-### Fase 3. Pesquisa e ficha do colaborador
+### Fase 3. Pesquisa e ficha do colaborador ⏳ (à espera de aprovação)
+
+Tarefas:
+
+- [x] Migração `0006_disponibilidade`, com RLS forçado e teste de isolamento; índices para ler as avaliações por competência.
+- [x] Permissões numa só função (D-01, D-02, D-32): pesquisar, pesquisar a área toda, ver os níveis de alguém, validar e alterar a disponibilidade.
+- [x] Pesquisa (RF07 a RF09): condições E com alternativas OU, mínimos 0 a 4 ou CEFR, filtros por função, chefia (RF32), anos em TI, especialidade, disponibilidade e só validados; ordenação por adequação (D-33) e frescura (D-04).
+- [x] Ficha (RF10, RF32): níveis por área, validado ou declarado, datas, caracterização e disponibilidade; certificações vazias até à fase 6.
+- [x] Validação pela chefia direta (RF05, D-01, D-31), só por acrescento e auditada.
+- [x] Disponibilidade (D-03, D-34): a própria pessoa ou o gestor de recursos, com auditoria.
+- [x] Carga fictícia de desenvolvimento: avaliações, validações, perfis e disponibilidades determinísticos, sem tocar nas pessoas dos e2e do perfil.
+- [x] Web: "Pesquisa" (só para quem pode pesquisar), ficha `#/pessoa/<id>` e "A tua disponibilidade" em "O meu perfil". No telemóvel, as tabelas passam a cartões.
 
 Critérios de aceitação:
 
@@ -158,6 +169,21 @@ Critérios de aceitação:
 - RF05: só quem a D-01 autoriza consegue validar, e a API recusa os outros.
 - D-02: um colaborador sem outro papel recebe 403 na pesquisa.
 - Pesquisa com 500 pessoas fictícias e o catálogo completo de teste abaixo de 2 s.
+
+Resultado (23/12/2026, ramo `fase-3-pesquisa`):
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`: sem erros.
+- `pnpm test`: contracts 33, API 230 (15 ficheiros), web 6. Todos passam.
+- `pnpm test:e2e`: 57 passam e 1 é saltado. Antes disso, duas execuções falharam por causa da máquina: numa, o Chromium caiu (`Target crashed`) e o Vite deixou de responder; noutra, o Vite deixou de responder a meio. Nenhuma das duas era um erro da app.
+- Desempenho (`apps/api/test/pesquisa-desempenho.test.ts`): 500 pessoas, 771 competências e mais de 40 000 avaliações. Uma pesquisa com E e OU leva cerca de 0,2 s; sem condições, cerca de 0,75 s.
+- Cada critério tem testes em `apps/api/test/pesquisa.test.ts`, `pesquisa-desempenho.test.ts`, `dados-ficticios.test.ts` e `isolamento.test.ts`, em `packages/contracts/test/pesquisa.test.ts` e em `apps/web/e2e/pesquisa.spec.ts`.
+- Comparação com o protótipo: tabela de resultados, etiquetas "validado" e "declarado", aviso "Desatualizado", ficha com tabela e coluna lateral, células de nível. Diferenças de propósito:
+  - as competências escolhem-se numa lista e não num texto separado por vírgulas, para haver E, OU e mínimo por competência;
+  - não se mostra a percentagem de adequação (D-33);
+  - não há "Novo pedido" nem "Propor para um pedido", que são da fase 4;
+  - no telemóvel, as linhas são cartões. O protótipo não se adapta ao telemóvel.
+
+Falta para fases seguintes: propor alguém a partir da ficha (fase 4); certificações na ficha (fase 6). O filtro por especialidade existe na API, mas ainda não tem campo no ecrã.
 
 ### Fase 4. Pedidos, candidatos e atribuições
 
