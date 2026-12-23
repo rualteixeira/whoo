@@ -1,6 +1,14 @@
-import type { AvaliacaoAtual, Catalogo, MinhasAvaliacoes, ProgressoArea } from '@whoo/contracts';
+﻿import type {
+  AvaliacaoAtual,
+  Catalogo,
+  Disponibilidade,
+  MinhasAvaliacoes,
+  ProgressoArea,
+  UtilizadorAtual,
+} from '@whoo/contracts';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../../api.ts';
+import { EditorDisponibilidade } from '../../componentes/EditorDisponibilidade.tsx';
 import { ha } from '../../formato.ts';
 import { AreaQuestionario } from './AreaQuestionario.tsx';
 import { Caracterizacao } from './Caracterizacao.tsx';
@@ -17,11 +25,26 @@ function metaDa(p: ProgressoArea): string {
 }
 
 /** RF01, RF02, RF17 e RF28: o questionário que substitui os formulários F01 a F05. */
-export function MeuPerfil({ avisar }: { avisar(msg: string): void }) {
+interface Props {
+  utilizador: UtilizadorAtual;
+  avisar(msg: string): void;
+}
+
+export function MeuPerfil({ utilizador, avisar }: Props) {
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [minhas, setMinhas] = useState<MinhasAvaliacoes | null>(null);
   const [areaId, setAreaId] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  // D-03: a disponibilidade vem da própria pessoa (ou do gestor de recursos).
+  const [disponibilidade, setDisponibilidade] = useState<{ atual: Disponibilidade | null } | null>(null);
+  const [versaoDisp, setVersaoDisp] = useState(0);
+
+  useEffect(() => {
+    api
+      .ficha(utilizador.pessoaId)
+      .then((f) => setDisponibilidade({ atual: f.disponibilidade }))
+      .catch(() => setDisponibilidade(null));
+  }, [utilizador.pessoaId, versaoDisp]);
 
   const recarregar = useCallback(() => {
     api
@@ -87,6 +110,19 @@ export function MeuPerfil({ avisar }: { avisar(msg: string): void }) {
       )}
 
       <Caracterizacao catalogo={catalogo} avisar={avisar} />
+
+      {disponibilidade && (
+        <div className="disponibilidade-propria">
+          <EditorDisponibilidade
+            key={disponibilidade.atual?.atualizadaEm ?? 'nenhuma'}
+            pessoaId={utilizador.pessoaId}
+            atual={disponibilidade.atual}
+            titulo="A tua disponibilidade"
+            aoGuardar={() => setVersaoDisp((v) => v + 1)}
+            avisar={avisar}
+          />
+        </div>
+      )}
 
       <h2 className="section-title">Competências</h2>
       <div className="progress">

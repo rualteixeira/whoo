@@ -170,3 +170,101 @@ main:focus {
   margin-top: 3px;
   flex: none;
 }
+
+/* Pesquisa (RF07): cada condição junta alternativas com "ou"; as condições juntam-se com "e". */
+.condicao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.condicao legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.condicao-linha {
+  align-items: flex-end;
+}
+.condicao-ou {
+  flex-basis: 100%;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.disponibilidade-propria {
+  max-width: 520px;
+}
+.disponibilidade-propria .btn {
+  width: auto;
+  align-self: flex-start;
+}
+.pesquisa-condicoes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pesquisa-condicoes .section-title {
+  margin: 8px 0 0;
+}
+.pesquisa-condicoes > .sub {
+  margin: 0;
+}
+
+/* Ficha (RF10): a célula de nível do protótipo, compacta e centrada. */
+.matrix-cell.lvl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 32px;
+  cursor: default;
+}
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.callout .kv dd {
+  font-size: 13px;
+}
+
+/* No telemóvel, cada linha das tabelas de pessoas é um cartão: nada desliza para o lado. */
+@media (max-width: 640px) {
+  .table-wrap .tabela-cartoes {
+    min-width: 0;
+  }
+  .tabela-cartoes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .tabela-cartoes tr {
+    display: block;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .tabela-cartoes tbody tr:first-child {
+    border-top: 0;
+  }
+  .tabela-cartoes td,
+  .tabela-cartoes th[scope='row'] {
+    display: block;
+    padding: 4px 14px;
+    border-top: 0;
+  }
+  .tabela-cartoes td[data-rotulo]::before {
+    content: attr(data-rotulo);
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+  }
+}

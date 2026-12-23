@@ -1,19 +1,20 @@
-import { NOMES_PAPEIS, type UtilizadorAtual } from '@whoo/contracts';
+﻿import { NOMES_PAPEIS, type UtilizadorAtual } from '@whoo/contracts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LogotipoWhoo, MarcaNoesis } from '../componentes/Marca.tsx';
 import { SeletorTema } from '../componentes/SeletorTema.tsx';
 
-export type Vista = 'inicio' | 'perfil' | 'catalogo' | 'papeis';
+export type Vista = 'inicio' | 'perfil' | 'pesquisa' | 'pessoa' | 'catalogo' | 'papeis';
 
 interface Props {
   utilizador: UtilizadorAtual;
+  podePesquisar: boolean;
   vista: Vista;
   irPara(v: Vista): void;
   aoSair(): void;
   children: ReactNode;
 }
 
-export function Estrutura({ utilizador, vista, irPara, aoSair, children }: Props) {
+export function Estrutura({ utilizador, podePesquisar, vista, irPara, aoSair, children }: Props) {
   const [aberto, setAberto] = useState(false);
   const main = useRef<HTMLElement>(null);
   const eAdmin = utilizador.papeis.includes('gestor_competencias');
@@ -26,19 +27,23 @@ export function Estrutura({ utilizador, vista, irPara, aoSair, children }: Props
     vistaAnterior.current = vista;
   }, [vista]);
 
-  const ligacao = (v: Vista, rotulo: string) => (
-    <a
-      href={`#/${v}`}
-      className={vista === v ? 'nav-link active' : 'nav-link'}
-      aria-current={vista === v ? 'page' : undefined}
-      onClick={() => {
-        irPara(v);
-        setAberto(false);
-      }}
-    >
-      {rotulo}
-    </a>
-  );
+  const ligacao = (v: Vista, rotulo: string) => {
+    // A ficha de uma pessoa abre-se a partir da pesquisa: a pesquisa fica assinalada.
+    const ativa = vista === v || (v === 'pesquisa' && vista === 'pessoa');
+    return (
+      <a
+        href={`#/${v}`}
+        className={ativa ? 'nav-link active' : 'nav-link'}
+        aria-current={ativa ? 'page' : undefined}
+        onClick={() => {
+          irPara(v);
+          setAberto(false);
+        }}
+      >
+        {rotulo}
+      </a>
+    );
+  };
 
   const papeis = [
     ...utilizador.papeis.map((p) => NOMES_PAPEIS[p]),
@@ -83,6 +88,7 @@ export function Estrutura({ utilizador, vista, irPara, aoSair, children }: Props
           <div className="nav-links">
             {ligacao('inicio', 'Início')}
             {ligacao('perfil', 'O meu perfil')}
+            {podePesquisar && ligacao('pesquisa', 'Pesquisa')}
             {eAdmin && (
               <>
                 <hr className="nav-sep" />
