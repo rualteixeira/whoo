@@ -28,7 +28,13 @@ import {
 } from './catalogo.ts';
 import { CodigoErro, RespostaErro } from './erros.ts';
 import { Perfil, type GuardarPerfilPedido } from './perfil.ts';
-import { ListaPessoasComPapeis, ResultadoSincronizacao } from './pessoas.ts';
+import { Ficha, ResultadoPesquisa, type PesquisaPedido } from './pesquisa.ts';
+import {
+  ListaChefias,
+  ListaPessoasComPapeis,
+  ResultadoSincronizacao,
+  type GuardarDisponibilidadePedido,
+} from './pessoas.ts';
 
 /**
  * O mínimo de `fetch` de que o cliente precisa. É injetado para que este pacote não dependa
@@ -148,6 +154,15 @@ export function criarClienteApi(opcoes: OpcoesCliente) {
       pedir(ResultadoGuardarArea, 'POST', `/eu/avaliacoes/areas/${enc(areaId)}`, dados),
     confirmar: (competenciaId: string) =>
       pedir(null, 'POST', '/eu/avaliacoes/confirmacoes', { competenciaId }),
+    // Pesquisa e ficha (RF05, RF07 a RF10, RF32)
+    pesquisar: (dados: PesquisaPedido) => pedir(ResultadoPesquisa, 'POST', '/pesquisa', dados),
+    chefias: () => pedir(ListaChefias, 'GET', '/pessoas/chefias'),
+    ficha: (pessoaId: string) => pedir(Ficha, 'GET', `/pessoas/${enc(pessoaId)}/ficha`),
+    validar: (pessoaId: string, competenciaId: string) =>
+      pedir(null, 'POST', `/pessoas/${enc(pessoaId)}/validacoes`, { competenciaId }),
+    guardarDisponibilidade: (pessoaId: string, dados: GuardarDisponibilidadePedido) =>
+      pedir(null, 'PUT', `/pessoas/${enc(pessoaId)}/disponibilidade`, dados),
+
     historico: (competenciaId: string) =>
       pedir(Historico, 'GET', `/eu/avaliacoes/historico/${enc(competenciaId)}`),
   };
