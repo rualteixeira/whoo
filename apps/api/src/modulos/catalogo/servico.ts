@@ -188,6 +188,7 @@ export async function estruturaAreasAtivas(tx: Transacao): Promise<EstruturaArea
 
 export interface InfoCompetencia {
   id: string;
+  nome: string;
   /** A competência canónica: ela própria ou aquela em que foi fundida (RF06). */
   canonicaId: string;
   estado: 'ativa' | 'descontinuada' | 'fundida';
@@ -199,6 +200,7 @@ export async function infoCompetencias(tx: Transacao): Promise<Map<string, InfoC
   const linhas = await tx.bd
     .select({
       id: competencia.id,
+      nome: competencia.nome,
       fundidaEm: competencia.fundidaEm,
       estado: competencia.estado,
       tipoEscala: escala.tipo,
@@ -208,7 +210,13 @@ export async function infoCompetencias(tx: Transacao): Promise<Map<string, InfoC
   return new Map(
     linhas.map((l) => [
       l.id,
-      { id: l.id, canonicaId: l.fundidaEm ?? l.id, estado: l.estado, tipoEscala: l.tipoEscala },
+      {
+        id: l.id,
+        nome: l.nome,
+        canonicaId: l.fundidaEm ?? l.id,
+        estado: l.estado,
+        tipoEscala: l.tipoEscala,
+      },
     ]),
   );
 }

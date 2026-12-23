@@ -1,5 +1,7 @@
 import {
+  GuardarDisponibilidadePedido,
   GuardarPerfilPedido,
+  ListaChefias,
   ListaPessoasComPapeis,
   Papel,
   Perfil,
@@ -9,6 +11,8 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { analisar, exigirUtilizador, type Dependencias } from '../../http.ts';
+import { guardarDisponibilidade } from './disponibilidade.ts';
+import { listarChefias } from './hierarquia.ts';
 import { guardarMeuPerfil, obterMeuPerfil } from './perfil.ts';
 import { atribuirPapel, listarPessoasComPapeis, retirarPapel, sincronizarAPedido } from './servico.ts';
 
@@ -40,6 +44,19 @@ export async function rotasPessoas(api: FastifyInstance, d: Dependencias) {
       await guardarMeuPerfil(d.pool, exigirUtilizador(req), analisar(GuardarPerfilPedido, req.body)),
     ),
   );
+
+  // RF32: chefias com equipa, para o filtro da pesquisa.
+  api.get('/pessoas/chefias', async (req) =>
+    ListaChefias.parse(await listarChefias(d.pool, exigirUtilizador(req))),
+  );
+
+  // D-03: disponibilidade declarada pela pessoa ou pelo gestor de recursos.
+  api.put('/pessoas/:pessoaId/disponibilidade', async (req, reply) => {
+    const u = exigirUtilizador(req);
+    const { pessoaId } = analisar(z.object({ pessoaId: Uuid }), req.params);
+    await guardarDisponibilidade(d.pool, u, pessoaId, analisar(GuardarDisponibilidadePedido, req.body));
+    return reply.status(204).send();
+  });
 
   api.post('/pessoas/sincronizacao', async (req) =>
     ResultadoSincronizacao.parse(await sincronizarAPedido(d.pool, d.diretorio, exigirUtilizador(req))),
