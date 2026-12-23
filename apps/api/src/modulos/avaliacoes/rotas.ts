@@ -1,5 +1,6 @@
 import {
   ConfirmarPedido,
+  ValidarPedido,
   GuardarAreaPedido,
   Historico,
   MinhasAvaliacoes,
@@ -53,6 +54,14 @@ export async function rotasAvaliacoes(api: FastifyInstance, d: Dependencias) {
   api.post('/eu/avaliacoes/confirmacoes', async (req, reply) => {
     const u = exigirUtilizador(req);
     await s.confirmar(d.pool, u, analisar(ConfirmarPedido, req.body).competenciaId);
+    return reply.status(204).send();
+  });
+
+  // RF05: a chefia direta valida um nível de uma pessoa da equipa.
+  api.post('/pessoas/:pessoaId/validacoes', async (req, reply) => {
+    const u = exigirUtilizador(req);
+    const { pessoaId } = analisar(z.object({ pessoaId: Uuid }), req.params);
+    await s.validar(d.pool, u, pessoaId, analisar(ValidarPedido, req.body).competenciaId);
     return reply.status(204).send();
   });
 
