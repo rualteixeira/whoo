@@ -72,16 +72,14 @@ export async function carregarAvaliacoesFicticias(pool: pg.Pool, areaId: string)
             const cefr = NIVEIS_CEFR[1 + (h(`${c.nome}${num}`) % 5)] as Cefr;
             linhas.push({ ...base, competenciaId: c.id, fonte: 'carga_inicial', cefr, na: false });
           }
-          await tx.bd
-            .insert(revisaoArea)
-            .values({
-              areaId,
-              pessoaId: p.id,
-              areaCompetenciaId: area.id,
-              filtro: null,
-              autorTipo: 'sistema',
-              em,
-            });
+          await tx.bd.insert(revisaoArea).values({
+            areaId,
+            pessoaId: p.id,
+            areaCompetenciaId: area.id,
+            filtro: null,
+            autorTipo: 'sistema',
+            em,
+          });
           continue;
         }
         const filtro = h(`${num}${area.codigo}`) % 5 !== 0;
