@@ -54,6 +54,16 @@ export const pode = {
   /** D-03: o próprio declara; o gestor de recursos também pode mudar. */
   alterarDisponibilidade: (u: Utilizador, alvo: AlvoPessoa) =>
     alvo.pessoaId === u.pessoaId || tem(u, 'gestor_recursos'),
+
+  // Pedidos de recursos (RF11 a RF16, D-35). O admin acompanha, mas não decide.
+  verPedidos: (u: Utilizador) => veToda(u),
+  /** Requisitante: cria e acompanha pedidos; gestor de recursos: aloca. */
+  criarPedido: (u: Utilizador) => temAlgum(u, 'requisitante', 'gestor_recursos'),
+  proporParaPedido: (u: Utilizador) => temAlgum(u, 'requisitante', 'gestor_recursos'),
+  /** D-08: quem aceita, rejeita e atribui é o gestor de recursos. */
+  decidirAtribuicao: (u: Utilizador) => tem(u, 'gestor_recursos'),
+  /** Passar a "em avaliação" à mão e fechar sem satisfação (D-07). */
+  gerirEstadoPedido: (u: Utilizador) => tem(u, 'gestor_recursos'),
 };
 
 export function exigir(permitido: boolean, mensagem?: string): void {
