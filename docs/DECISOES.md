@@ -201,6 +201,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - o alerta aparece no ecrã a 90 dias, e há uma notificação por certificação e validade a 60 dias, gerada às 9h00 com os lembretes (D-40);
   - na ficha aparecem as obtidas e em preparação; as de interesse só as vê o próprio.
 - Para mudar: `DIAS_AVISO_EXPIRACAO` em `contracts/desenvolvimento.ts` e `DIAS_ALERTA_CERTIFICACAO` em `modulos/notificacoes/servico.ts`.
+- Confirmada a 2026-12-29.
 
 ### D-43. Propostas de competências (provisória)
 
@@ -211,6 +212,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - as propostas iguais de várias pessoas juntam-se e decidem-se de uma vez; o gestor vê quantas pessoas propuseram, mas não quem;
   - aprovar cria a competência num grupo escolhido; juntar liga a proposta a uma competência existente; rejeitar exige motivo, que a pessoa vê. As propostas não se apagam.
 - Para mudar: `pode.gerirCatalogo` em `acesso/permissoes.ts` e `modulos/catalogo/propostas.ts`.
+- Confirmada a 2026-12-29.
 
 ### D-44. Interesses, funções futuras e idiomas (provisória)
 
@@ -220,6 +222,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - o que a pessoa quer desenvolver só o veem o próprio, a cadeia de chefias acima e o admin; não é para a alocação a pedidos.
 - Ficaram de fora as "modalidades de aprendizagem" do F05, até se conhecer o formato da exportação (fase 8).
 - Para mudar: `pode.verInteressesDe` em `acesso/permissoes.ts`.
+- Confirmada a 2026-12-29.
 
 ### D-45. Sugestões a partir do CV (provisória)
 
@@ -229,6 +232,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - nunca se sugere um nível: a pessoa indica-o no questionário (RF31);
   - não há sinónimos: "API testing" não encontra "Testes de API REST".
 - Para mudar: `competenciasNoTexto` em `modulos/catalogo/propostas.ts` e `apps/web/src/docx.ts`.
+- Confirmada a 2026-12-29.
 
 ## Projeto e ambiente
 
