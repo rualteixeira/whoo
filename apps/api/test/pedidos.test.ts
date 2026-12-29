@@ -50,6 +50,9 @@ const base = (): CriarPedido => ({
 const criar = async (quem: number, mudar: Partial<CriarPedido> = {}) =>
   (await c(quem).criarPedido({ ...base(), ...mudar })).id;
 const nomes = (l: { nome: string }[]) => l.map((p) => p.nome.replace(' Exemplo', ''));
+/** A hora do PostgreSQL, em milissegundos. No WSL 2 difere da do Node em mais de 1 segundo. */
+const agoraNaBase = async () =>
+  (await amb.pool.query<{ t: Date }>('SELECT clock_timestamp() AS t')).rows[0]!.t.getTime();
 
 beforeAll(async () => {
   amb = await criarAmbiente();
@@ -185,7 +188,8 @@ describe('RF12: candidatos sugeridos', () => {
 describe('RF13: propor e atribuir', () => {
   it('a proposta guarda quem propôs e quando, e passa o pedido a em avaliação (D-07)', async () => {
     const pid = await criar(JORGE);
-    const antes = Date.now();
+    // A hora de referência vem do mesmo relógio que grava a proposta: o do PostgreSQL.
+    const antes = await agoraNaBase();
     await c(JORGE).propor(pid, id(ANA));
     const p = await c(LUISA).pedido(pid);
     expect(p.estado).toBe('em_avaliacao');
@@ -197,9 +201,7 @@ describe('RF13: propor e atribuir', () => {
         decididaPor: null,
       },
     ]);
-    // A hora vem do relógio do PostgreSQL e `antes` do relógio do Node: no WSL 2 chegam a diferir
-    // mais de 1 segundo, por isso a tolerância é larga. O que se prova é que a hora fica guardada.
-    expect(new Date(p.atribuicoes[0]!.propostaEm).getTime()).toBeGreaterThanOrEqual(antes - 5000);
+    expect(new Date(p.atribuicoes[0]!.propostaEm).getTime()).toBeGreaterThanOrEqual(antes);
     expect(p.historico.map((e) => [e.tipo, e.para])).toEqual([
       ['criado', 'aberto'],
       ['proposta', 'proposto'],
