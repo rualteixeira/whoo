@@ -1,4 +1,5 @@
 ﻿import {
+  caminhosExportacao,
   ErroApi,
   textoValor,
   type Catalogo,
@@ -8,6 +9,7 @@
 } from '@whoo/contracts';
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../api.ts';
+import { Exportar } from '../../componentes/Exportar.tsx';
 import {
   competenciasDe,
   condicoesProntas,
@@ -106,6 +108,13 @@ export function Pesquisa() {
           <h1>Pesquisa de colaboradores</h1>
           <p>Competência, nível, disponibilidade e frescura do perfil.</p>
         </div>
+        {resultado && resultado.pessoas.length > 0 && (
+          <Exportar
+            rotulo="Exportar resultados da pesquisa"
+            caminho={(f) => caminhosExportacao.pesquisa(f)}
+            corpo={pedido}
+          />
+        )}
       </div>
 
       <section aria-labelledby="titulo-condicoes" className="pesquisa-condicoes">

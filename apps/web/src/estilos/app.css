@@ -344,3 +344,77 @@ a.btn {
 .lista-simples .tag {
   margin-top: 4px;
 }
+
+/* Relatórios (RF20 a RF22): números alinhados, áreas que abrem e botões de exportação. */
+.table .num {
+  text-align: right;
+}
+.exportar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.exportar-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mapa-areas {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.mapa-area {
+  border-bottom: 1px solid var(--line);
+}
+.mapa-area > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding: 10px 4px;
+  cursor: pointer;
+}
+.mapa-area > summary:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.mapa-area-nome {
+  font-size: 15px;
+  font-weight: 500;
+}
+.mapa-area[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+.mapa-area > .table-wrap,
+.mapa-area > p {
+  margin: 12px 0 16px;
+}
+.lista-falta {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .exportar {
+    align-items: flex-start;
+  }
+  /* No telemóvel, cada competência é um cartão com os valores lado a lado. */
+  .tabela-mapa tr {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .tabela-mapa th[scope='row'] {
+    flex: 1 0 100%;
+  }
+  .tabela-mapa td {
+    flex: 0 0 auto;
+    min-width: 25%;
+    text-align: left;
+  }
+  .tabela-cartoes .num {
+    text-align: left;
+  }
+}

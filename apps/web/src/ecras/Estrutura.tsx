@@ -16,6 +16,8 @@ export type Vista =
   | 'pedido'
   | 'novo-pedido'
   | 'atraso'
+  | 'mapa'
+  | 'indicadores'
   | 'catalogo'
   | 'papeis'
   | 'notificacoes'
@@ -26,6 +28,8 @@ interface Props {
   podePesquisar: boolean;
   podeVerPedidos: boolean;
   podeVerAtraso: boolean;
+  /** RF20: quem pesquisa (a área ou a sua equipa) vê o mapa. */
+  podeVerMapa: boolean;
   vista: Vista;
   irPara(v: Vista): void;
   aoSair(): void;
@@ -37,6 +41,7 @@ export function Estrutura({
   podePesquisar,
   podeVerPedidos,
   podeVerAtraso,
+  podeVerMapa,
   vista,
   irPara,
   aoSair,
@@ -122,6 +127,8 @@ export function Estrutura({
             {podePesquisar && ligacao('pesquisa', 'Pesquisa')}
             {podeVerPedidos && ligacao('pedidos', 'Pedidos de recursos')}
             {podeVerAtraso && ligacao('atraso', 'Perfis em atraso')}
+            {podeVerMapa && ligacao('mapa', 'Mapa de competências')}
+            {podeVerPedidos && ligacao('indicadores', 'Indicadores de pedidos')}
             {ligacao('partilha', 'Formação e mentoria')}
             {eAdmin && (
               <>

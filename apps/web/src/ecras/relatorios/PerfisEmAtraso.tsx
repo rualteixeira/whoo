@@ -1,12 +1,19 @@
-import { ErroApi, type EstadoPerfil, type RelatorioAtraso } from '@whoo/contracts';
+import {
+  caminhosExportacao,
+  ErroApi,
+  NOMES_ESTADO_PERFIL,
+  type EstadoPerfil,
+  type RelatorioAtraso,
+} from '@whoo/contracts';
 import { useEffect, useState } from 'react';
 import { api } from '../../api.ts';
+import { Exportar } from '../../componentes/Exportar.tsx';
 import { ha } from '../../formato.ts';
 
-const ESTADOS: Record<EstadoPerfil, { nome: string; classe: string }> = {
-  em_atraso: { nome: 'Em atraso', classe: 'tag tag-warn' },
-  sem_respostas: { nome: 'Sem respostas', classe: 'tag tag-line' },
-  em_dia: { nome: 'Em dia', classe: 'tag' },
+const CLASSES: Record<EstadoPerfil, string> = {
+  em_atraso: 'tag tag-warn',
+  sem_respostas: 'tag tag-line',
+  em_dia: 'tag',
 };
 
 /** RF19 e D-13: quem tem o perfil em atraso. Só contagens e datas, nunca níveis. */
@@ -34,6 +41,9 @@ export function PerfisEmAtraso() {
             {r?.ambito === 'equipa' ? 'A tua equipa.' : 'Toda a área.'} Para ajudar a manter os perfis em dia.
           </p>
         </div>
+        {r && r.pessoas.length > 0 && (
+          <Exportar rotulo="Exportar perfis em atraso" caminho={(f) => caminhosExportacao.atraso(f)} />
+        )}
       </div>
 
       <div className="callout-md warn">
@@ -101,7 +111,7 @@ export function PerfisEmAtraso() {
                         {r.ambito === 'area' && p.chefia && <div className="sub">Team lead: {p.chefia}</div>}
                       </td>
                       <td data-rotulo="Estado">
-                        <span className={ESTADOS[p.estado].classe}>{ESTADOS[p.estado].nome}</span>
+                        <span className={CLASSES[p.estado]}>{NOMES_ESTADO_PERFIL[p.estado]}</span>
                       </td>
                       <td data-rotulo="Por confirmar">{p.desatualizadas}</td>
                       <td data-rotulo="Respondidas">{p.respondidas}</td>

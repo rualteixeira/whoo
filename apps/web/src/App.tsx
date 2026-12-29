@@ -18,6 +18,8 @@ import { Rever } from './ecras/perfil/Rever.tsx';
 import { SugestoesCv } from './ecras/perfil/SugestoesCv.tsx';
 import { Ficha } from './ecras/pesquisa/Ficha.tsx';
 import { Pesquisa } from './ecras/pesquisa/Pesquisa.tsx';
+import { IndicadoresPedidos } from './ecras/relatorios/IndicadoresPedidos.tsx';
+import { MapaCompetencias } from './ecras/relatorios/MapaCompetencias.tsx';
 import { PerfisEmAtraso } from './ecras/relatorios/PerfisEmAtraso.tsx';
 
 const VISTAS: Vista[] = [
@@ -30,6 +32,8 @@ const VISTAS: Vista[] = [
   'pesquisa',
   'pedidos',
   'atraso',
+  'mapa',
+  'indicadores',
   'catalogo',
   'papeis',
   'notificacoes',
@@ -64,7 +68,7 @@ const podeVerPedidos = (u: UtilizadorAtual) => u.papeis.length > 0;
 /** RF11 e RF13: criam pedidos e propõem candidatos o requisitante e o gestor de recursos. */
 const podeProporPedidos = (u: UtilizadorAtual) =>
   u.papeis.includes('requisitante') || u.papeis.includes('gestor_recursos');
-const VISTAS_PEDIDOS: Vista[] = ['pedidos', 'pedido', 'novo-pedido'];
+const VISTAS_PEDIDOS: Vista[] = ['pedidos', 'pedido', 'novo-pedido', 'indicadores'];
 /** RF19 e D-13: os perfis em atraso veem-nos o team lead (a sua cadeia) e o admin (a área). */
 const podeVerAtraso = (u: UtilizadorAtual) => u.ehTeamLead || u.papeis.includes('gestor_competencias');
 
@@ -129,7 +133,7 @@ export function App() {
   const atraso = podeVerAtraso(utilizador);
   const vistaPermitida =
     (SO_ADMIN.includes(vista) && !utilizador.papeis.includes('gestor_competencias')) ||
-    (vista === 'pesquisa' && !pesquisa) ||
+    ((vista === 'pesquisa' || vista === 'mapa') && !pesquisa) ||
     (VISTAS_PEDIDOS.includes(vista) && !pedidos) ||
     (vista === 'novo-pedido' && !propoe) ||
     (vista === 'atraso' && !atraso)
@@ -142,6 +146,7 @@ export function App() {
         podePesquisar={pesquisa}
         podeVerPedidos={pedidos}
         podeVerAtraso={atraso}
+        podeVerMapa={pesquisa}
         vista={vistaPermitida}
         irPara={(v) => setEndereco({ vista: v })}
         aoSair={() => void sair()}
@@ -153,6 +158,8 @@ export function App() {
         )}
         {vistaPermitida === 'rever' && <Rever avisar={avisar} />}
         {vistaPermitida === 'atraso' && <PerfisEmAtraso />}
+        {vistaPermitida === 'mapa' && <MapaCompetencias />}
+        {vistaPermitida === 'indicadores' && <IndicadoresPedidos />}
         {vistaPermitida === 'notificacoes' && <Notificacoes avisar={avisar} />}
         {vistaPermitida === 'desenvolvimento' && <Desenvolvimento avisar={avisar} />}
         {vistaPermitida === 'cv' && <SugestoesCv />}
