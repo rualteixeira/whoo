@@ -93,7 +93,7 @@ export const FiltroPedidos = z.object({
 });
 export type FiltroPedidos = z.infer<typeof FiltroPedidos>;
 
-const PessoaRef = z.object({ pessoaId: Uuid, nome: z.string() });
+export const PessoaRef = z.object({ pessoaId: Uuid, nome: z.string() });
 export type PessoaRef = z.infer<typeof PessoaRef>;
 
 export const CompetenciaPedida = z.object({

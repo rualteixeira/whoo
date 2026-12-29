@@ -34,6 +34,7 @@ import {
   type DecidirAtribuicao,
   type FiltroPedidos,
 } from './pedidos.ts';
+import { ListaNotificacoes, RelatorioAtraso, ResultadoLembretes, Revisao } from './notificacoes.ts';
 import { Perfil, type GuardarPerfilPedido } from './perfil.ts';
 import { Ficha, ResultadoPesquisa, type PesquisaPedido } from './pesquisa.ts';
 import {
@@ -193,6 +194,12 @@ export function criarClienteApi(opcoes: OpcoesCliente) {
     passarAEmAvaliacao: (id: string) => pedir(null, 'POST', `/pedidos/${enc(id)}/em-avaliacao`),
     fecharPedido: (id: string, motivo: string) =>
       pedir(null, 'POST', `/pedidos/${enc(id)}/fecho`, { motivo }),
+
+    // Revisão, lembretes e perfis em atraso (RF17 a RF19, RF32)
+    minhaRevisao: () => pedir(Revisao, 'GET', '/eu/revisao'),
+    perfisEmAtraso: () => pedir(RelatorioAtraso, 'GET', '/relatorios/atraso'),
+    notificacoes: () => pedir(ListaNotificacoes, 'GET', '/notificacoes'),
+    correrLembretes: () => pedir(ResultadoLembretes, 'POST', '/notificacoes/lembretes'),
 
     historico: (competenciaId: string) =>
       pedir(Historico, 'GET', `/eu/avaliacoes/historico/${enc(competenciaId)}`),
