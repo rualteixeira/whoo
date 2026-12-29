@@ -197,7 +197,9 @@ describe('RF13: propor e atribuir', () => {
         decididaPor: null,
       },
     ]);
-    expect(new Date(p.atribuicoes[0]!.propostaEm).getTime()).toBeGreaterThanOrEqual(antes - 1000);
+    // A hora vem do relógio do PostgreSQL e `antes` do relógio do Node: no WSL 2 chegam a diferir
+    // mais de 1 segundo, por isso a tolerância é larga. O que se prova é que a hora fica guardada.
+    expect(new Date(p.atribuicoes[0]!.propostaEm).getTime()).toBeGreaterThanOrEqual(antes - 5000);
     expect(p.historico.map((e) => [e.tipo, e.para])).toEqual([
       ['criado', 'aberto'],
       ['proposta', 'proposto'],
