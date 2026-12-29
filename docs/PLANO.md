@@ -1,6 +1,6 @@
 ﻿# Whoo: plano de desenvolvimento
 
-Estado: fases 0 a 3 aprovadas; fase 4 em curso.
+Estado: fases 0 a 3 aprovadas; fase 4 concluída, à espera de aprovação.
 Última atualização: 2026-12-29.
 
 O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
@@ -185,7 +185,18 @@ Resultado (23/12/2026, ramo `fase-3-pesquisa`):
 
 Falta para fases seguintes: propor alguém a partir da ficha (fase 4); certificações na ficha (fase 6). O filtro por especialidade existe na API, mas ainda não tem campo no ecrã.
 
-### Fase 4. Pedidos, candidatos e atribuições ⏳
+### Fase 4. Pedidos, candidatos e atribuições ⏳ (à espera de aprovação)
+
+Tarefas:
+
+- [x] Migração `0007_pedidos`: pedido, perfil pretendido, candidatos e histórico, com RLS forçado e teste de isolamento. O histórico e o perfil pretendido só se acrescentam.
+- [x] Pedido (RF11): cliente ou oportunidade em texto livre (D-10), perfil pretendido com E e OU (D-36), quantidade, início, duração e notas.
+- [x] Candidatos sugeridos (RF12): a pesquisa do RF07 com o perfil pretendido, com a opção "só disponíveis na data de início".
+- [x] Propor, aceitar, rejeitar e atribuir (RF13, D-08, D-35), com quem decidiu e quando.
+- [x] Estados (RF14, D-07, regra 10): a primeira proposta passa a "em avaliação"; fica satisfeito sozinho quando todas as vagas estão atribuídas; fechar sem satisfação exige motivo (RF15). Histórico e auditoria na mesma transação.
+- [x] Lista (RF16): percurso por estado com contagens, filtros por requisitante, colaborador atribuído e período de criação.
+- [x] Web: "Pedidos de recursos", "Novo pedido", detalhe do pedido e "Propor para um pedido" na ficha.
+- [x] Carga fictícia: um pedido em cada estado.
 
 Critérios de aceitação:
 
@@ -196,6 +207,21 @@ Critérios de aceitação:
 - RF15: fechar sem satisfação sem motivo é recusado pela API.
 - RF16: filtros por estado, requisitante, período e colaborador atribuído.
 - Atribuir não muda a disponibilidade (D-03).
+
+Resultado (29/12/2026, ramo `fase-4-pedidos`):
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`: sem erros.
+- `pnpm test`: contracts 41, API 274 (16 ficheiros), web 6. Todos passam. A primeira execução completa teve um erro não tratado num worker da API, sem nenhum teste falhado, e deixou uma base temporária órfã, que apaguei. As duas execuções seguintes passaram.
+- `pnpm test:e2e`: 71 passam e 1 é saltado, à primeira.
+- Cada critério tem testes em `apps/api/test/pedidos.test.ts`, `isolamento.test.ts` e `dados-ficticios.test.ts`, em `packages/contracts/test/pedidos.test.ts` e em `apps/web/e2e/pedidos.spec.ts`.
+- Comparação com o protótipo: percurso por estado com contagens, cartões com vagas, etiquetas de estado e "Novo pedido". Diferenças de propósito:
+  - quatro estados em vez de três, e "fechado sem satisfação" com motivo;
+  - o cartão mostra vagas preenchidas ("1/2") e só fica satisfeito com todas;
+  - o novo pedido pede níveis, início e duração;
+  - propor e decidir fazem-se no detalhe do pedido, que o protótipo não tem;
+  - atribuir não muda a disponibilidade.
+
+Falta: o contador "por satisfazer" ao lado de "Pedidos de recursos" no menu, que o protótipo tem. O convite de revisão a quem é proposto fica para a fase 5 (RF18).
 
 ### Fase 5. Atualização, lembretes e notificações
 

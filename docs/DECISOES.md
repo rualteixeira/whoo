@@ -136,6 +136,26 @@ Aprovadas na fase 0, a 2026-12-22.
 - Para mudar: `disponivelAte` em `pessoas/disponibilidade.ts`. Quando houver uma ferramenta de planeamento (D-03), entra como adaptador desta tabela.
 - Confirmada a 2026-12-29.
 
+### D-35. Quem faz o quê num pedido (provisória)
+
+- Em aberto no documento: a D-08 diz que o gestor de recursos decide, mas não diz quem propõe, quem fecha, nem se uma decisão se pode desfazer.
+- Decisão:
+  - o requisitante e o gestor de recursos criam pedidos e propõem candidatos;
+  - só o gestor de recursos aceita, rejeita e atribui, passa um pedido a "em avaliação" e fecha-o sem satisfação;
+  - o admin vê os pedidos mas não age; um colaborador ou um team lead sem papel não os vê;
+  - proposto passa a aceite, rejeitado ou atribuído; aceite passa a rejeitado ou atribuído; rejeitado e atribuído são finais, e a mesma pessoa não volta a ser proposta no mesmo pedido.
+- Para mudar: `pode` em `acesso/permissoes.ts` e `DECISOES_POSSIVEIS` em `contracts/pedidos.ts`.
+
+### D-36. Perfil pretendido, duração e sugestões (provisória)
+
+- Em aberto no documento: o RF11 pede "competências e níveis" e "duração" sem dizer o formato.
+- Decisão:
+  - o perfil pretendido usa as mesmas condições da pesquisa (E entre condições, OU dentro de cada uma, mínimo por competência), para os candidatos sugeridos serem exatamente uma pesquisa (RF12);
+  - guarda-se a competência canónica e o perfil não se altera depois de criado;
+  - a duração é em meses inteiros, de 1 a 60;
+  - as sugestões podem limitar-se a quem está livre na data de início (D-34). Os mais adequados aparecem primeiro; o ecrã mostra os 10 primeiros.
+- Para mudar: o perfil e a duração estão na migração `0007_pedidos.sql`; mudar o formato exige uma migração nova.
+
 ## Projeto e ambiente
 
 ### D-18. Requisitos fora do repositório
@@ -175,6 +195,10 @@ Aprovadas na fase 0, a 2026-12-22.
 ### D-30. Testes da API com no máximo 6 workers
 
 - Decisão: `maxWorkers: 6` no Vitest da API. Com um worker por núcleo e os outros pacotes em paralelo, houve workers a morrer no arranque (0xC0000409) e bases temporárias órfãs.
+
+### D-37. O Vite do e2e corre ao lado do `pnpm dev`
+
+- Decisão: o e2e arranca o Vite com `--bypass-lock` e uma cache própria (`WHOO_VITE_CACHE`), noutra porta. O Vite 8 recusava arrancar enquanto o `pnpm dev` estava aberto.
 
 ## Protótipo
 
