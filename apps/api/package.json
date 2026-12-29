@@ -29,6 +29,8 @@
     "db:seed": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/seed.ts",
     "db:gerar-pgboss": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/gerar-migracao-pgboss.ts",
     "servidor:e2e": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/servidor-e2e.ts",
-    "e2e:limpar": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/limpar-e2e.ts"
+    "e2e:limpar": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/limpar-e2e.ts",
+    "carga:inicial": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/carga-inicial.ts",
+    "carga:ficticia": "tsx --conditions=development --env-file-if-exists=../../.env src/scripts/gerar-exportacao-ficticia.ts"
   }
 }

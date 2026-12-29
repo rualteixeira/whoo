@@ -325,3 +325,18 @@ export async function limiarFrescuraMeses(tx: Transacao): Promise<number> {
   const [cfg] = await tx.bd.select({ meses: configuracaoArea.limiarFrescuraMeses }).from(configuracaoArea);
   return cfg?.meses ?? 3;
 }
+
+/**
+ * RF03: as pessoas da área atual pelo email, em minúsculas, para ligar as respostas dos
+ * formulários ao ID Entra no momento da carga. O email não é chave (regra 13): só serve aqui.
+ */
+export async function pessoasPorEmail(
+  tx: Transacao,
+): Promise<Map<string, { id: string; estado: 'ativo' | 'inativo' }>> {
+  const linhas = await tx.bd
+    .select({ id: pessoa.id, email: pessoa.email, estado: pessoa.estado })
+    .from(pessoa);
+  const r = new Map<string, { id: string; estado: 'ativo' | 'inativo' }>();
+  for (const l of linhas) if (l.email) r.set(l.email.trim().toLowerCase(), { id: l.id, estado: l.estado });
+  return r;
+}

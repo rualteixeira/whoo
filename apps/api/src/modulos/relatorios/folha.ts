@@ -1,6 +1,6 @@
 // RF22: CSV e Excel (.xlsx) sem bibliotecas. O .xlsx é um ZIP com XML (Office Open XML);
 // o Node já traz o deflate e o CRC-32.
-import { crc32, deflateRawSync } from 'node:zlib';
+import { zip } from '../../ficheiros/zip.ts';
 
 export type Celula = string | number | null;
 
@@ -137,61 +137,6 @@ function ficheirosXlsx(t: Tabela): [string, string][] {
     ],
     ['xl/worksheets/sheet1.xml', folhaXml(t)],
   ];
-}
-
-/** Um ZIP mínimo (deflate, sem pastas nem comentários), como o .xlsx precisa. */
-export function zip(ficheiros: readonly [string, string | Buffer][]): Buffer {
-  const locais: Buffer[] = [];
-  const centrais: Buffer[] = [];
-  let posicao = 0;
-  // Data fixa (1/1/1980): o conteúdo do ficheiro não depende da hora a que é gerado.
-  const hora = 0,
-    data = (0 << 9) | (1 << 5) | 1;
-  for (const [nome, conteudo] of ficheiros) {
-    const dados = Buffer.isBuffer(conteudo) ? conteudo : Buffer.from(conteudo, 'utf8');
-    const comprimido = deflateRawSync(dados);
-    const n = Buffer.from(nome, 'utf8');
-    const crc = crc32(dados);
-
-    const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(20, 4); // versão necessária
-    local.writeUInt16LE(0x0800, 6); // nomes em UTF-8
-    local.writeUInt16LE(8, 8); // deflate
-    local.writeUInt16LE(hora, 10);
-    local.writeUInt16LE(data, 12);
-    local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(comprimido.length, 18);
-    local.writeUInt32LE(dados.length, 22);
-    local.writeUInt16LE(n.length, 26);
-    local.writeUInt16LE(0, 28);
-    locais.push(local, n, comprimido);
-
-    const central = Buffer.alloc(46);
-    central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4);
-    central.writeUInt16LE(20, 6);
-    central.writeUInt16LE(0x0800, 8);
-    central.writeUInt16LE(8, 10);
-    central.writeUInt16LE(hora, 12);
-    central.writeUInt16LE(data, 14);
-    central.writeUInt32LE(crc, 16);
-    central.writeUInt32LE(comprimido.length, 20);
-    central.writeUInt32LE(dados.length, 24);
-    central.writeUInt16LE(n.length, 28);
-    central.writeUInt32LE(posicao, 42);
-    centrais.push(central, n);
-
-    posicao += local.length + n.length + comprimido.length;
-  }
-  const diretorio = Buffer.concat(centrais);
-  const fim = Buffer.alloc(22);
-  fim.writeUInt32LE(0x06054b50, 0);
-  fim.writeUInt16LE(ficheiros.length, 8);
-  fim.writeUInt16LE(ficheiros.length, 10);
-  fim.writeUInt32LE(diretorio.length, 12);
-  fim.writeUInt32LE(posicao, 16);
-  return Buffer.concat([...locais, diretorio, fim]);
 }
 
 export function paraXlsx(t: Tabela): Buffer {

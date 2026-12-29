@@ -21,6 +21,7 @@ dados/
 carga/
 *.xlsx
 *.csv
+relatorio-carga-*.md
 
 # Editor e sistema
 .vscode/*
