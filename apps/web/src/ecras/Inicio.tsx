@@ -5,6 +5,7 @@ import { api } from '../api.ts';
 export function Inicio({ utilizador }: { utilizador: UtilizadorAtual }) {
   const papeis = utilizador.papeis.map((p) => NOMES_PAPEIS[p]);
   const [porRever, setPorRever] = useState<number | null>(null);
+  const [aExpirar, setAExpirar] = useState(0);
 
   // RF17 e RF18: o que está por confirmar (desatualizado ou pedido num convite) aparece logo aqui.
   useEffect(() => {
@@ -12,6 +13,15 @@ export function Inicio({ utilizador }: { utilizador: UtilizadorAtual }) {
       .minhaRevisao()
       .then((r) => setPorRever(r.competencias.length))
       .catch(() => setPorRever(null));
+    // RF29: alerta de expiração das certificações.
+    api
+      .certificacoes()
+      .then((r) =>
+        setAExpirar(
+          r.certificacoes.filter((c) => c.situacao === 'a_expirar' || c.situacao === 'expirada').length,
+        ),
+      )
+      .catch(() => setAExpirar(0));
   }, []);
 
   return (
@@ -31,6 +41,18 @@ export function Inicio({ utilizador }: { utilizador: UtilizadorAtual }) {
               {porRever === 1 ? 'Tens 1 competência por rever.' : `Tens ${porRever} competências por rever.`}
             </strong>{' '}
             Confirmar o que não mudou é um clique. <a href="#/rever">Rever agora</a>
+          </p>
+        </div>
+      )}
+      {aExpirar > 0 && (
+        <div className="callout-md warn">
+          <p>
+            <strong>
+              {aExpirar === 1
+                ? 'Tens 1 certificação a expirar ou expirada.'
+                : `Tens ${aExpirar} certificações a expirar ou expiradas.`}
+            </strong>{' '}
+            <a href="#/desenvolvimento">Ver certificações</a>
           </p>
         </div>
       )}

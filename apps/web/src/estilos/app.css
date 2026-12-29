@@ -329,3 +329,18 @@ a.btn {
 .secao-pedido > .sub {
   margin: 0;
 }
+
+/* Fase 6: listas simples (certificações na ficha, formação e mentoria). */
+.lista-simples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.lista-simples li {
+  overflow-wrap: anywhere;
+}
+.lista-simples .tag {
+  margin-top: 4px;
+}

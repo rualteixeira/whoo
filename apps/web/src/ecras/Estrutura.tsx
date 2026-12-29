@@ -7,6 +7,9 @@ export type Vista =
   | 'inicio'
   | 'perfil'
   | 'rever'
+  | 'desenvolvimento'
+  | 'cv'
+  | 'partilha'
   | 'pesquisa'
   | 'pessoa'
   | 'pedidos'
@@ -15,7 +18,8 @@ export type Vista =
   | 'atraso'
   | 'catalogo'
   | 'papeis'
-  | 'notificacoes';
+  | 'notificacoes'
+  | 'propostas';
 
 interface Props {
   utilizador: UtilizadorAtual;
@@ -55,7 +59,7 @@ export function Estrutura({
     const ativa =
       vista === v ||
       (v === 'pesquisa' && vista === 'pessoa') ||
-      (v === 'perfil' && vista === 'rever') ||
+      (v === 'perfil' && (vista === 'rever' || vista === 'desenvolvimento' || vista === 'cv')) ||
       (v === 'pedidos' && (vista === 'pedido' || vista === 'novo-pedido'));
     return (
       <a
@@ -118,11 +122,13 @@ export function Estrutura({
             {podePesquisar && ligacao('pesquisa', 'Pesquisa')}
             {podeVerPedidos && ligacao('pedidos', 'Pedidos de recursos')}
             {podeVerAtraso && ligacao('atraso', 'Perfis em atraso')}
+            {ligacao('partilha', 'Formação e mentoria')}
             {eAdmin && (
               <>
                 <hr className="nav-sep" />
                 <span className="nav-group">Gestão</span>
                 {ligacao('catalogo', 'Catálogo')}
+                {ligacao('propostas', 'Propostas')}
                 {ligacao('papeis', 'Papéis')}
                 {ligacao('notificacoes', 'Notificações')}
               </>

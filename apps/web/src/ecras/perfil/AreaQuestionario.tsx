@@ -12,6 +12,7 @@ import {
   type Valor,
 } from '@whoo/contracts';
 import { useEffect, useId, useRef, useState } from 'react';
+import { ProporOutras } from '../../componentes/ProporOutras.tsx';
 import { api } from '../../api.ts';
 import { dataCurta, ha, hora } from '../../formato.ts';
 
@@ -272,6 +273,7 @@ export function AreaQuestionario({ area, catalogo, atuais, limiarMeses, aoMudar,
           </button>
         )}
       </div>
+      {filtro !== false && !ehIdioma && <ProporOutras areaCompetenciaId={area.id} avisar={avisar} />}
     </section>
   );
 }

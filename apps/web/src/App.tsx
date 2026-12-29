@@ -5,13 +5,17 @@ import { Entrada } from './ecras/Entrada.tsx';
 import { Estrutura, type Vista } from './ecras/Estrutura.tsx';
 import { Inicio } from './ecras/Inicio.tsx';
 import { Notificacoes } from './ecras/Notificacoes.tsx';
+import { Partilha } from './ecras/Partilha.tsx';
 import { Papeis } from './ecras/Papeis.tsx';
 import { GestaoCatalogo } from './ecras/catalogo/GestaoCatalogo.tsx';
+import { Propostas } from './ecras/catalogo/Propostas.tsx';
 import { NovoPedido } from './ecras/pedidos/NovoPedido.tsx';
 import { Pedido } from './ecras/pedidos/Pedido.tsx';
 import { Pedidos } from './ecras/pedidos/Pedidos.tsx';
+import { Desenvolvimento } from './ecras/perfil/Desenvolvimento.tsx';
 import { MeuPerfil } from './ecras/perfil/MeuPerfil.tsx';
 import { Rever } from './ecras/perfil/Rever.tsx';
+import { SugestoesCv } from './ecras/perfil/SugestoesCv.tsx';
 import { Ficha } from './ecras/pesquisa/Ficha.tsx';
 import { Pesquisa } from './ecras/pesquisa/Pesquisa.tsx';
 import { PerfisEmAtraso } from './ecras/relatorios/PerfisEmAtraso.tsx';
@@ -20,15 +24,19 @@ const VISTAS: Vista[] = [
   'inicio',
   'perfil',
   'rever',
+  'desenvolvimento',
+  'cv',
+  'partilha',
   'pesquisa',
   'pedidos',
   'atraso',
   'catalogo',
   'papeis',
   'notificacoes',
+  'propostas',
 ];
 /** Só de gestão: quem não é gestor de competências volta ao início (a API também recusa). */
-const SO_ADMIN: Vista[] = ['catalogo', 'papeis', 'notificacoes'];
+const SO_ADMIN: Vista[] = ['catalogo', 'papeis', 'notificacoes', 'propostas'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Endereco {
@@ -146,6 +154,10 @@ export function App() {
         {vistaPermitida === 'rever' && <Rever avisar={avisar} />}
         {vistaPermitida === 'atraso' && <PerfisEmAtraso />}
         {vistaPermitida === 'notificacoes' && <Notificacoes avisar={avisar} />}
+        {vistaPermitida === 'desenvolvimento' && <Desenvolvimento avisar={avisar} />}
+        {vistaPermitida === 'cv' && <SugestoesCv />}
+        {vistaPermitida === 'partilha' && <Partilha podeAbrirFicha={pedidos} />}
+        {vistaPermitida === 'propostas' && <Propostas avisar={avisar} />}
         {vistaPermitida === 'pesquisa' && <Pesquisa />}
         {vistaPermitida === 'pessoa' && pessoaId && (
           <Ficha

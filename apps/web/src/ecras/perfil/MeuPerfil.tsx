@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   AvaliacaoAtual,
   Catalogo,
   Disponibilidade,
@@ -95,6 +95,14 @@ export function MeuPerfil({ utilizador, areaInicial, avisar }: Props) {
         <div>
           <h1>O meu perfil</h1>
           <p>O questionário que antes estava nos Forms, agora parte da app. Responde uma área de cada vez.</p>
+        </div>
+        <div className="pick-row">
+          <a className="btn" href="#/desenvolvimento">
+            Certificações e interesses
+          </a>
+          <a className="btn" href="#/cv">
+            Sugestões a partir do CV
+          </a>
         </div>
       </div>
 

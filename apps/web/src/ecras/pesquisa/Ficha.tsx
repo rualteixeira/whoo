@@ -1,9 +1,17 @@
-﻿import { ErroApi, textoValor, type CompetenciaResultado, type Ficha as DadosFicha } from '@whoo/contracts';
+import {
+  ErroApi,
+  NOMES_SITUACAO_CERTIFICACAO,
+  NOMES_TIPO_CERTIFICACAO,
+  textoValor,
+  type CompetenciaResultado,
+  type Ficha as DadosFicha,
+} from '@whoo/contracts';
 import { useEffect, useState } from 'react';
 import { api } from '../../api.ts';
 import { EditorDisponibilidade } from '../../componentes/EditorDisponibilidade.tsx';
 import { ProporParaPedido } from '../../componentes/ProporParaPedido.tsx';
-import { dataCurta, ha, textoDisponibilidade } from '../../formato.ts';
+import { dataCurta, dia, ha, textoDisponibilidade } from '../../formato.ts';
+import { CLASSE_SITUACAO } from '../perfil/Desenvolvimento.tsx';
 
 interface Props {
   pessoaId: string;
@@ -238,12 +246,76 @@ export function Ficha({ pessoaId, podePesquisar, podePropor, avisar }: Props) {
                     : 'Sem resposta'}
                 </dd>
               </div>
-              <div className="kv-row">
-                <dt>Certificações</dt>
-                <dd>Ainda não registadas na app</dd>
-              </div>
             </dl>
           </div>
+          <div className="callout">
+            <h2>Certificações</h2>
+            {ficha.certificacoes.length === 0 ? (
+              <p className="sub">Sem certificações registadas.</p>
+            ) : (
+              <ul className="lista-simples">
+                {ficha.certificacoes.map((c, i) => (
+                  <li key={`${c.nome}-${i}`}>
+                    {c.nome}
+                    <div className="sub">
+                      {[
+                        c.tipo && c.tipo !== 'obtida' ? NOMES_TIPO_CERTIFICACAO[c.tipo] : null,
+                        c.entidade,
+                        c.ano,
+                        c.validade ? `até ${dia(c.validade)}` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </div>
+                    {c.situacao && c.situacao !== 'valida' && (
+                      <span className={CLASSE_SITUACAO[c.situacao]}>
+                        {NOMES_SITUACAO_CERTIFICACAO[c.situacao]}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {((ficha.podePartilhar?.length ?? 0) > 0 || ficha.querDesenvolver) && (
+            <div className="callout">
+              <h2>Interesses</h2>
+              <dl className="kv">
+                {(ficha.podePartilhar?.length ?? 0) > 0 && (
+                  <div className="kv-row">
+                    <dt>Dá formação ou mentoria em</dt>
+                    <dd>
+                      {ficha.podePartilhar!.map((a) => (
+                        <span key={a} className="tag tag-line">
+                          {a}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                )}
+                {ficha.querDesenvolver && (
+                  <div className="kv-row">
+                    <dt>Quer desenvolver</dt>
+                    <dd>
+                      {ficha.querDesenvolver.length
+                        ? ficha.querDesenvolver.map((x) => (
+                            <span key={x.area} className="tag tag-line">
+                              {x.area}
+                              {x.prioritario && ' · prioridade'}
+                            </span>
+                          ))
+                        : 'Sem resposta'}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {ficha.querDesenvolver && (
+                <p className="sub">
+                  O que quer desenvolver só o veem a pessoa, a cadeia de chefias e o admin.
+                </p>
+              )}
+            </div>
+          )}
           {ficha.podeAlterarDisponibilidade && (
             <EditorDisponibilidade
               key={ficha.disponibilidade?.atualizadaEm ?? 'nenhuma'}
