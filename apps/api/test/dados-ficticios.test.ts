@@ -70,3 +70,29 @@ describe('lembretes fictícios', () => {
     expect(tipos).toEqual(new Set(['convite_proposta', 'lembrete_trimestral', 'copia_team_lead']));
   });
 });
+
+describe('certificações, interesses e propostas fictícios (fase 6)', () => {
+  it('carregam uma vez, com uma certificação a expirar, quem ensina e propostas juntas', async () => {
+    const { carregarDesenvolvimentoFicticio } = await import('../src/bd/desenvolvimento-ficticio.ts');
+    const { gerarLembretes } = await import('../src/modulos/notificacoes/servico.ts');
+    expect(await carregarDesenvolvimentoFicticio(amb.pool, A)).toBe(true);
+    expect(await carregarDesenvolvimentoFicticio(amb.pool, A)).toBe(false);
+
+    const app = await amb.criarApp();
+    const teresa = clienteDe(app, await amb.entrar(app, OID.admin));
+    const { pendentes } = await teresa.propostas();
+    expect(pendentes.find((p) => p.textoNormalizado === 'ferramenta ficticia de carga')?.pessoas).toBe(2);
+    const { areas } = await teresa.partilha();
+    expect(areas.flatMap((a) => a.pessoas.map((p) => p.nome))).toEqual(
+      expect.arrayContaining(['Ana Exemplo', 'Rui Exemplo', 'Hugo Exemplo']),
+    );
+    const carla = clienteDe(app, await amb.entrar(app, oidFicticio(10)));
+    expect((await carla.certificacoes()).certificacoes.map((c) => c.situacao)).toEqual(['a_expirar']);
+
+    await gerarLembretes(amb.pool, A);
+    const alertas = (await teresa.notificacoes()).notificacoes.filter(
+      (n) => n.tipo === 'certificacao_a_expirar',
+    );
+    expect(alertas.map((n) => n.destinatario.nome)).toEqual(['Carla Exemplo']);
+  });
+});
