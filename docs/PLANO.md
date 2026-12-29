@@ -341,7 +341,7 @@ Falta:
 - no telemóvel, as datas aparecem como "mm/dd/yyyy" (vem do browser, como nos pedidos);
 - o relógio do WSL 2 na máquina de desenvolvimento.
 
-### Fase 8. Carga inicial, Azure e piloto ⏳
+### Fase 8. Carga inicial, Azure e piloto ✅
 
 Tarefas:
 
