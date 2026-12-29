@@ -1,0 +1,111 @@
+import { ErroApi, type EstadoPerfil, type RelatorioAtraso } from '@whoo/contracts';
+import { useEffect, useState } from 'react';
+import { api } from '../../api.ts';
+import { ha } from '../../formato.ts';
+
+const ESTADOS: Record<EstadoPerfil, { nome: string; classe: string }> = {
+  em_atraso: { nome: 'Em atraso', classe: 'tag tag-warn' },
+  sem_respostas: { nome: 'Sem respostas', classe: 'tag tag-line' },
+  em_dia: { nome: 'Em dia', classe: 'tag' },
+};
+
+/** RF19 e D-13: quem tem o perfil em atraso. Só contagens e datas, nunca níveis. */
+export function PerfisEmAtraso() {
+  const [r, setR] = useState<RelatorioAtraso | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .perfisEmAtraso()
+      .then(setR)
+      .catch((e: unknown) =>
+        setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar o relatório.'),
+      );
+  }, []);
+
+  const conta = (e: EstadoPerfil) => r?.pessoas.filter((p) => p.estado === e).length ?? 0;
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>Perfis em atraso</h1>
+          <p>
+            {r?.ambito === 'equipa' ? 'A tua equipa.' : 'Toda a área.'} Para ajudar a manter os perfis em dia.
+          </p>
+        </div>
+      </div>
+
+      <div className="callout-md warn">
+        <p>
+          <strong>Não serve para avaliação de desempenho.</strong> Este relatório só mostra se o perfil está
+          atualizado, para poderes lembrar a pessoa. Os níveis não aparecem aqui.
+        </p>
+      </div>
+
+      {erro && (
+        <p className="error" role="alert">
+          {erro}
+        </p>
+      )}
+      {!r && !erro && <p className="sub">A carregar…</p>}
+
+      {r && (
+        <>
+          <p className="sub" role="status">
+            {conta('em_atraso')} em atraso, {conta('sem_respostas')} sem respostas e {conta('em_dia')} em dia.
+            Em atraso: alguma competência sem confirmação há mais de {r.limiarFrescuraMeses} meses.
+          </p>
+          {r.pessoas.length === 0 ? (
+            <div className="empty-state">
+              <strong>Ninguém para mostrar</strong>
+              Não há pessoas na tua equipa.
+            </div>
+          ) : (
+            <div
+              className="table-wrap"
+              role="region"
+              aria-label="Perfis (desliza para o lado)"
+              // Uma região que desliza tem de receber foco pelo teclado (axe: scrollable-region-focusable).
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+              tabIndex={0}
+            >
+              <table className="table tabela-cartoes">
+                <caption className="sr-only">Perfis em atraso</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Colaborador</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Por confirmar</th>
+                    <th scope="col">Respondidas</th>
+                    <th scope="col">Última revisão</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {r.pessoas.map((p) => (
+                    <tr key={p.pessoa.pessoaId}>
+                      <td>
+                        <a href={`#/pessoa/${p.pessoa.pessoaId}`}>{p.pessoa.nome}</a>
+                        {r.ambito === 'area' && p.chefia && <div className="sub">Team lead: {p.chefia}</div>}
+                      </td>
+                      <td data-rotulo="Estado">
+                        <span className={ESTADOS[p.estado].classe}>{ESTADOS[p.estado].nome}</span>
+                      </td>
+                      <td data-rotulo="Por confirmar">{p.desatualizadas}</td>
+                      <td data-rotulo="Respondidas">{p.respondidas}</td>
+                      <td data-rotulo="Última revisão">{p.ultimaRevisao ? ha(p.ultimaRevisao) : 'Nunca'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="sub">
+            Cada pessoa recebe um lembrete por trimestre só com o que está por confirmar, e a chefia direta
+            recebe uma cópia.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

@@ -27,10 +27,12 @@ function metaDa(p: ProgressoArea): string {
 /** RF01, RF02, RF17 e RF28: o questionário que substitui os formulários F01 a F05. */
 interface Props {
   utilizador: UtilizadorAtual;
+  /** #/perfil/<área>: abre esta área (por exemplo, a partir de "Rever competências"). */
+  areaInicial?: string | undefined;
   avisar(msg: string): void;
 }
 
-export function MeuPerfil({ utilizador, avisar }: Props) {
+export function MeuPerfil({ utilizador, areaInicial, avisar }: Props) {
   const [catalogo, setCatalogo] = useState<Catalogo | null>(null);
   const [minhas, setMinhas] = useState<MinhasAvaliacoes | null>(null);
   const [areaId, setAreaId] = useState<string | null>(null);
@@ -60,10 +62,11 @@ export function MeuPerfil({ utilizador, avisar }: Props) {
         setMinhas(m);
         // RF28: retoma na área do rascunho mais recente; senão, a primeira por concluir.
         const porConcluir = m.areas.find((a) => !concluida(a));
-        setAreaId(m.areaParaRetomar ?? porConcluir?.areaCompetenciaId ?? c.areas[0]?.id ?? null);
+        const pedida = areaInicial && c.areas.some((a) => a.id === areaInicial) ? areaInicial : null;
+        setAreaId(pedida ?? m.areaParaRetomar ?? porConcluir?.areaCompetenciaId ?? c.areas[0]?.id ?? null);
       })
       .catch(() => setErro('Não foi possível carregar o questionário.'));
-  }, []);
+  }, [areaInicial]);
 
   const atuais = useMemo(
     () => new Map<string, AvaliacaoAtual>((minhas?.atuais ?? []).map((a) => [a.competenciaId, a])),

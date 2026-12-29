@@ -1,15 +1,27 @@
-﻿import { NOMES_PAPEIS, type UtilizadorAtual } from '@whoo/contracts';
+import { NOMES_PAPEIS, type UtilizadorAtual } from '@whoo/contracts';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LogotipoWhoo, MarcaNoesis } from '../componentes/Marca.tsx';
 import { SeletorTema } from '../componentes/SeletorTema.tsx';
 
 export type Vista =
-  'inicio' | 'perfil' | 'pesquisa' | 'pessoa' | 'pedidos' | 'pedido' | 'novo-pedido' | 'catalogo' | 'papeis';
+  | 'inicio'
+  | 'perfil'
+  | 'rever'
+  | 'pesquisa'
+  | 'pessoa'
+  | 'pedidos'
+  | 'pedido'
+  | 'novo-pedido'
+  | 'atraso'
+  | 'catalogo'
+  | 'papeis'
+  | 'notificacoes';
 
 interface Props {
   utilizador: UtilizadorAtual;
   podePesquisar: boolean;
   podeVerPedidos: boolean;
+  podeVerAtraso: boolean;
   vista: Vista;
   irPara(v: Vista): void;
   aoSair(): void;
@@ -20,6 +32,7 @@ export function Estrutura({
   utilizador,
   podePesquisar,
   podeVerPedidos,
+  podeVerAtraso,
   vista,
   irPara,
   aoSair,
@@ -42,6 +55,7 @@ export function Estrutura({
     const ativa =
       vista === v ||
       (v === 'pesquisa' && vista === 'pessoa') ||
+      (v === 'perfil' && vista === 'rever') ||
       (v === 'pedidos' && (vista === 'pedido' || vista === 'novo-pedido'));
     return (
       <a
@@ -103,12 +117,14 @@ export function Estrutura({
             {ligacao('perfil', 'O meu perfil')}
             {podePesquisar && ligacao('pesquisa', 'Pesquisa')}
             {podeVerPedidos && ligacao('pedidos', 'Pedidos de recursos')}
+            {podeVerAtraso && ligacao('atraso', 'Perfis em atraso')}
             {eAdmin && (
               <>
                 <hr className="nav-sep" />
                 <span className="nav-group">Gestão</span>
                 {ligacao('catalogo', 'Catálogo')}
                 {ligacao('papeis', 'Papéis')}
+                {ligacao('notificacoes', 'Notificações')}
               </>
             )}
           </div>

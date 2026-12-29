@@ -1,7 +1,19 @@
 import { NOMES_PAPEIS, type UtilizadorAtual } from '@whoo/contracts';
+import { useEffect, useState } from 'react';
+import { api } from '../api.ts';
 
 export function Inicio({ utilizador }: { utilizador: UtilizadorAtual }) {
   const papeis = utilizador.papeis.map((p) => NOMES_PAPEIS[p]);
+  const [porRever, setPorRever] = useState<number | null>(null);
+
+  // RF17 e RF18: o que está por confirmar (desatualizado ou pedido num convite) aparece logo aqui.
+  useEffect(() => {
+    api
+      .minhaRevisao()
+      .then((r) => setPorRever(r.competencias.length))
+      .catch(() => setPorRever(null));
+  }, []);
+
   return (
     <div className="page">
       <div className="page-head">
@@ -9,10 +21,19 @@ export function Inicio({ utilizador }: { utilizador: UtilizadorAtual }) {
           <h1>Olá, {utilizador.nome.split(' ')[0]}</h1>
           <p>
             Começa por <a href="#/perfil">O meu perfil</a>: a caracterização e o questionário de competências.
-            A pesquisa e os pedidos chegam nas próximas fases.
           </p>
         </div>
       </div>
+      {porRever !== null && porRever > 0 && (
+        <div className="callout-md warn">
+          <p>
+            <strong>
+              {porRever === 1 ? 'Tens 1 competência por rever.' : `Tens ${porRever} competências por rever.`}
+            </strong>{' '}
+            Confirmar o que não mudou é um clique. <a href="#/rever">Rever agora</a>
+          </p>
+        </div>
+      )}
       <section className="panel" aria-labelledby="titulo-conta">
         <h2 id="titulo-conta">A tua conta</h2>
         <dl className="cartao-dados">

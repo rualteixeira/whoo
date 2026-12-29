@@ -1,27 +1,42 @@
-﻿import { ErroApi, type UtilizadorAtual } from '@whoo/contracts';
+import { ErroApi, type UtilizadorAtual } from '@whoo/contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.ts';
 import { Entrada } from './ecras/Entrada.tsx';
 import { Estrutura, type Vista } from './ecras/Estrutura.tsx';
 import { Inicio } from './ecras/Inicio.tsx';
+import { Notificacoes } from './ecras/Notificacoes.tsx';
 import { Papeis } from './ecras/Papeis.tsx';
 import { GestaoCatalogo } from './ecras/catalogo/GestaoCatalogo.tsx';
 import { NovoPedido } from './ecras/pedidos/NovoPedido.tsx';
 import { Pedido } from './ecras/pedidos/Pedido.tsx';
 import { Pedidos } from './ecras/pedidos/Pedidos.tsx';
 import { MeuPerfil } from './ecras/perfil/MeuPerfil.tsx';
+import { Rever } from './ecras/perfil/Rever.tsx';
 import { Ficha } from './ecras/pesquisa/Ficha.tsx';
 import { Pesquisa } from './ecras/pesquisa/Pesquisa.tsx';
+import { PerfisEmAtraso } from './ecras/relatorios/PerfisEmAtraso.tsx';
 
-const VISTAS: Vista[] = ['inicio', 'perfil', 'pesquisa', 'pedidos', 'catalogo', 'papeis'];
+const VISTAS: Vista[] = [
+  'inicio',
+  'perfil',
+  'rever',
+  'pesquisa',
+  'pedidos',
+  'atraso',
+  'catalogo',
+  'papeis',
+  'notificacoes',
+];
 /** Só de gestão: quem não é gestor de competências volta ao início (a API também recusa). */
-const SO_ADMIN: Vista[] = ['catalogo', 'papeis'];
+const SO_ADMIN: Vista[] = ['catalogo', 'papeis', 'notificacoes'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface Endereco {
   vista: Vista;
   pessoaId?: string;
   pedidoId?: string;
+  /** #/perfil/<id>: a área de competência a abrir no questionário (vinda de "Rever"). */
+  areaId?: string;
 }
 
 /** #/pesquisa, #/pessoa/<id>, #/pedidos, #/pedidos/novo, #/pedido/<id>, #/perfil... */
@@ -30,6 +45,7 @@ const enderecoAtual = (): Endereco => {
   if (v === 'pessoa' && id && UUID.test(id)) return { vista: 'pessoa', pessoaId: id };
   if (v === 'pedido' && id && UUID.test(id)) return { vista: 'pedido', pedidoId: id };
   if (v === 'pedidos' && id === 'novo') return { vista: 'novo-pedido' };
+  if (v === 'perfil' && id && UUID.test(id)) return { vista: 'perfil', areaId: id };
   return { vista: VISTAS.includes(v as Vista) ? (v as Vista) : 'inicio' };
 };
 
@@ -41,6 +57,8 @@ const podeVerPedidos = (u: UtilizadorAtual) => u.papeis.length > 0;
 const podeProporPedidos = (u: UtilizadorAtual) =>
   u.papeis.includes('requisitante') || u.papeis.includes('gestor_recursos');
 const VISTAS_PEDIDOS: Vista[] = ['pedidos', 'pedido', 'novo-pedido'];
+/** RF19 e D-13: os perfis em atraso veem-nos o team lead (a sua cadeia) e o admin (a área). */
+const podeVerAtraso = (u: UtilizadorAtual) => u.ehTeamLead || u.papeis.includes('gestor_competencias');
 
 export function App() {
   const [estado, setEstado] = useState<'a-carregar' | 'fora' | 'dentro'>('a-carregar');
@@ -96,15 +114,17 @@ export function App() {
     );
   }
 
-  const { vista, pessoaId, pedidoId } = endereco;
+  const { vista, pessoaId, pedidoId, areaId } = endereco;
   const pesquisa = podePesquisar(utilizador);
   const pedidos = podeVerPedidos(utilizador);
   const propoe = podeProporPedidos(utilizador);
+  const atraso = podeVerAtraso(utilizador);
   const vistaPermitida =
     (SO_ADMIN.includes(vista) && !utilizador.papeis.includes('gestor_competencias')) ||
     (vista === 'pesquisa' && !pesquisa) ||
     (VISTAS_PEDIDOS.includes(vista) && !pedidos) ||
-    (vista === 'novo-pedido' && !propoe)
+    (vista === 'novo-pedido' && !propoe) ||
+    (vista === 'atraso' && !atraso)
       ? 'inicio'
       : vista;
   return (
@@ -113,13 +133,19 @@ export function App() {
         utilizador={utilizador}
         podePesquisar={pesquisa}
         podeVerPedidos={pedidos}
+        podeVerAtraso={atraso}
         vista={vistaPermitida}
         irPara={(v) => setEndereco({ vista: v })}
         aoSair={() => void sair()}
       >
         {vistaPermitida === 'papeis' && <Papeis utilizador={utilizador} avisar={avisar} />}
         {vistaPermitida === 'catalogo' && <GestaoCatalogo avisar={avisar} />}
-        {vistaPermitida === 'perfil' && <MeuPerfil utilizador={utilizador} avisar={avisar} />}
+        {vistaPermitida === 'perfil' && (
+          <MeuPerfil utilizador={utilizador} areaInicial={areaId} avisar={avisar} />
+        )}
+        {vistaPermitida === 'rever' && <Rever avisar={avisar} />}
+        {vistaPermitida === 'atraso' && <PerfisEmAtraso />}
+        {vistaPermitida === 'notificacoes' && <Notificacoes avisar={avisar} />}
         {vistaPermitida === 'pesquisa' && <Pesquisa />}
         {vistaPermitida === 'pessoa' && pessoaId && (
           <Ficha
