@@ -11,6 +11,8 @@ export default defineConfig({
   // recentes. O esbuild minifica sem alterar a regra.
   build: { cssMinify: 'esbuild' },
   resolve: { conditions: ['development'] },
+  // O e2e usa uma cache própria, para poder correr ao lado do `pnpm dev` sem as duas se pisarem.
+  ...(process.env['WHOO_VITE_CACHE'] && { cacheDir: process.env['WHOO_VITE_CACHE'] }),
   server: {
     host: '127.0.0.1',
     port: Number(process.env['WHOO_WEB_PORTA'] ?? 5173),

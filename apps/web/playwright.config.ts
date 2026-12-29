@@ -34,9 +34,14 @@ export default defineConfig({
       gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
     },
     {
-      command: 'pnpm exec vite',
+      // Noutra porta e com cache própria: pode correr ao lado do `pnpm dev`, que o Vite 8 bloquearia.
+      command: 'pnpm exec vite --bypass-lock',
       url: `http://127.0.0.1:${PORTA_WEB}`,
-      env: { WHOO_API_URL: `http://127.0.0.1:${PORTA_API}`, WHOO_WEB_PORTA: String(PORTA_WEB) },
+      env: {
+        WHOO_API_URL: `http://127.0.0.1:${PORTA_API}`,
+        WHOO_WEB_PORTA: String(PORTA_WEB),
+        WHOO_VITE_CACHE: 'node_modules/.vite-e2e',
+      },
       reuseExistingServer: false,
       timeout: 120_000,
     },
