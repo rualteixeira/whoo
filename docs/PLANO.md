@@ -1,6 +1,6 @@
 ﻿# Whoo: plano de desenvolvimento
 
-Estado: fases 0 a 3 aprovadas; fase 4 concluída, à espera de aprovação.
+Estado: fases 0 a 4 aprovadas; fase 5 em curso.
 Última atualização: 2026-12-29.
 
 O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
@@ -185,7 +185,7 @@ Resultado (23/12/2026, ramo `fase-3-pesquisa`):
 
 Falta para fases seguintes: propor alguém a partir da ficha (fase 4); certificações na ficha (fase 6). O filtro por especialidade existe na API, mas ainda não tem campo no ecrã.
 
-### Fase 4. Pedidos, candidatos e atribuições ⏳ (à espera de aprovação)
+### Fase 4. Pedidos, candidatos e atribuições ✅
 
 Tarefas:
 
@@ -223,7 +223,7 @@ Resultado (29/12/2026, ramo `fase-4-pedidos`):
 
 Falta: o contador "por satisfazer" ao lado de "Pedidos de recursos" no menu, que o protótipo tem. O convite de revisão a quem é proposto fica para a fase 5 (RF18).
 
-### Fase 5. Atualização, lembretes e notificações
+### Fase 5. Atualização, lembretes e notificações ⏳
 
 Critérios de aceitação: lembrete trimestral só com as competências com mais de 3 meses; convite após proposta ou fim de projeto (RF18); cópia ao team lead (RF32); relatório de atraso visível só para a chefia e o admin, com aviso de finalidade (RF19); Teams e email por adaptadores simulados, com registo do que seria enviado.
 

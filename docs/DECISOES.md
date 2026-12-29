@@ -145,6 +145,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - o admin vê os pedidos mas não age; um colaborador ou um team lead sem papel não os vê;
   - proposto passa a aceite, rejeitado ou atribuído; aceite passa a rejeitado ou atribuído; rejeitado e atribuído são finais, e a mesma pessoa não volta a ser proposta no mesmo pedido.
 - Para mudar: `pode` em `acesso/permissoes.ts` e `DECISOES_POSSIVEIS` em `contracts/pedidos.ts`.
+- Confirmada a 2026-12-29.
 
 ### D-36. Perfil pretendido, duração e sugestões (provisória)
 
@@ -155,6 +156,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - a duração é em meses inteiros, de 1 a 60;
   - as sugestões podem limitar-se a quem está livre na data de início (D-34). Os mais adequados aparecem primeiro; o ecrã mostra os 10 primeiros.
 - Para mudar: o perfil e a duração estão na migração `0007_pedidos.sql`; mudar o formato exige uma migração nova.
+- Confirmada a 2026-12-29.
 
 ## Projeto e ambiente
 
@@ -199,6 +201,7 @@ Aprovadas na fase 0, a 2026-12-22.
 ### D-37. O Vite do e2e corre ao lado do `pnpm dev`
 
 - Decisão: o e2e arranca o Vite com `--bypass-lock` e uma cache própria (`WHOO_VITE_CACHE`), noutra porta. O Vite 8 recusava arrancar enquanto o `pnpm dev` estava aberto.
+- Confirmada a 2026-12-29.
 
 ## Protótipo
 
