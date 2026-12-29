@@ -52,10 +52,22 @@ export function PerfisEmAtraso() {
 
       {r && (
         <>
-          <p className="sub" role="status">
-            {conta('em_atraso')} em atraso, {conta('sem_respostas')} sem respostas e {conta('em_dia')} em dia.
-            Em atraso: alguma competência sem confirmação há mais de {r.limiarFrescuraMeses} meses.
-          </p>
+          <ul className="stats" role="status" aria-label="Resumo">
+            <li className="stat">
+              <span className="stat-value">{conta('em_atraso')}</span>
+              <span className="stat-label">
+                Em atraso (alguma competência com mais de {r.limiarFrescuraMeses} meses)
+              </span>
+            </li>
+            <li className="stat">
+              <span className="stat-value">{conta('sem_respostas')}</span>
+              <span className="stat-label">Sem respostas</span>
+            </li>
+            <li className="stat">
+              <span className="stat-value">{conta('em_dia')}</span>
+              <span className="stat-label">Em dia</span>
+            </li>
+          </ul>
           {r.pessoas.length === 0 ? (
             <div className="empty-state">
               <strong>Ninguém para mostrar</strong>

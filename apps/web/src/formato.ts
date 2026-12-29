@@ -1,4 +1,4 @@
-﻿import type { Disponibilidade, Minimo, ResumoPedido } from '@whoo/contracts';
+import type { Disponibilidade, Minimo, ResumoPedido } from '@whoo/contracts';
 
 const DIA = 24 * 60 * 60 * 1000;
 
@@ -8,7 +8,8 @@ export function ha(iso: string, agora = new Date()): string {
   if (dias < 1) return 'hoje';
   if (dias === 1) return 'ontem';
   if (dias < 30) return `há ${dias} dias`;
-  const meses = Math.floor(dias / 30.44);
+  // De 30 a 31 dias, a divisão dá 0: nunca "há 0 meses".
+  const meses = Math.max(1, Math.floor(dias / 30.44));
   if (meses < 12) return meses === 1 ? 'há 1 mês' : `há ${meses} meses`;
   const anos = Math.floor(meses / 12);
   return anos === 1 ? 'há 1 ano' : `há ${anos} anos`;

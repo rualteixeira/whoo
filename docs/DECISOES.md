@@ -158,6 +158,37 @@ Aprovadas na fase 0, a 2026-12-22.
 - Para mudar: o perfil e a duração estão na migração `0007_pedidos.sql`; mudar o formato exige uma migração nova.
 - Confirmada a 2026-12-29.
 
+### D-38. Quando termina um projeto (provisória)
+
+- Em aberto no documento: o RF18 pede um convite "no fim de um projeto", mas o Whoo não guarda projetos, só pedidos.
+- Decisão: um projeto termina na data de início mais a duração de um pedido satisfeito. Cada pessoa atribuída recebe um convite para rever as competências do pedido, uma só vez por pedido, se o fim calhar nos últimos 30 dias. Pedidos fechados sem satisfação não geram convite.
+- Para mudar: `projetosTerminados` em `modulos/pedidos/servico.ts` e `JANELA_FIM_PROJETO_DIAS` em `modulos/notificacoes/servico.ts`.
+
+### D-39. Lembrete trimestral e cópia ao team lead (provisória)
+
+- Em aberto no documento: o RF17 e o RF32 não dizem o que leva o lembrete nem o que vê o team lead.
+- Decisão:
+  - no máximo um lembrete por pessoa e por trimestre, só com as competências ativas confirmadas há mais de 3 meses (D-04); quem não tem nada antigo não recebe;
+  - quem nunca respondeu não recebe o lembrete trimestral, porque não tem nada para confirmar, mas aparece como "sem respostas" no RF19;
+  - a cópia vai à chefia direta ativa e só diz quantas competências estão por confirmar, nunca quais nem os níveis, com o aviso de que não serve para avaliação de desempenho.
+- Para mudar: `gerarLembretes` em `modulos/notificacoes/servico.ts`.
+
+### D-40. Envio das notificações e convites respondidos (provisória)
+
+- Em aberto no documento: o canal (Teams ou email) e quando um convite deixa de estar por responder.
+- Decisão:
+  - as notificações ficam numa tabela (caixa de saída) e um adaptador envia-as. Sem acesso ao Teams nem ao email, há dois adaptadores: `simulado` (só em desenvolvimento e testes; marca como enviada e não envia nada) e `desligado` (ficam pendentes). Em produção o `simulado` recusa-se a arrancar e o modo por omissão é `desligado`;
+  - o envio corre a cada 5 minutos, com até 5 tentativas; a geração dos lembretes e dos convites de fim de projeto corre todos os dias às 9h00 (Lisboa). O admin pode correr tudo à mão, e isso fica na auditoria;
+  - um convite fica respondido para cada competência confirmada ou alterada depois dele; "Rever competências" mostra os convites dos últimos 6 meses;
+  - o texto das mensagens nunca leva níveis.
+- Para mudar: `WHOO_NOTIFICACOES` e um adaptador novo em `modulos/notificacoes/canal.ts`.
+
+### D-41. O que mostra o relatório de perfis em atraso (provisória)
+
+- Complementa a D-13. O relatório só mostra contagens e datas: competências respondidas, por confirmar e a data da última revisão. Nunca mostra níveis.
+- Estados: "em atraso" (alguma competência com mais de 3 meses), "sem respostas" e "em dia".
+- Um team lead é quem tem alguém ativo abaixo de si no Entra ID.
+
 ## Projeto e ambiente
 
 ### D-18. Requisitos fora do repositório
