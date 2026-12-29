@@ -59,6 +59,12 @@ export type Revisao = z.infer<typeof Revisao>;
 export const EstadoPerfil = z.enum(['em_dia', 'em_atraso', 'sem_respostas']);
 export type EstadoPerfil = z.infer<typeof EstadoPerfil>;
 
+export const NOMES_ESTADO_PERFIL: Record<EstadoPerfil, string> = {
+  em_dia: 'Em dia',
+  em_atraso: 'Em atraso',
+  sem_respostas: 'Sem respostas',
+};
+
 export const LinhaAtraso = z.object({
   pessoa: PessoaRef,
   chefia: z.string().nullable(),

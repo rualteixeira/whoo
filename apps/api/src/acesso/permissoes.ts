@@ -72,6 +72,13 @@ export const pode = {
   verPerfisEmAtraso: (u: Utilizador) => u.ehTeamLead || tem(u, 'gestor_competencias'),
   perfisEmAtrasoDaArea: (u: Utilizador) => tem(u, 'gestor_competencias'),
 
+  // Relatórios (RF20, RF21, D-46, D-47). Mostram só contagens, a quem já vê esses dados.
+  /** Mapa de competências: quem pesquisa a área vê a área; um team lead vê a sua equipa. */
+  verMapaCompetencias: (u: Utilizador) => veToda(u) || u.ehTeamLead,
+  mapaDaArea: veToda,
+  /** Indicadores de pedidos: quem vê os pedidos. */
+  verIndicadoresPedidos: (u: Utilizador) => veToda(u),
+
   // Desenvolvimento (RF30, D-44). Interesses servem planos de formação, não a alocação.
   /** O que a pessoa quer desenvolver: o próprio, a cadeia de chefias acima e o admin. */
   verInteressesDe: (u: Utilizador, alvo: AlvoPessoa) =>
