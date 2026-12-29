@@ -110,6 +110,14 @@ Critérios de aceitação:
 - `packages/contracts` passa uma verificação que proíbe imports de `apps/`, do Node e do DOM.
 - O ecrã de entrada passa o axe nos dois temas e a 375 px de largura.
 
+Resultado (22/12/2026, ramo `fase-1-base`):
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`: sem erros.
+- `pnpm test`: contracts 19, API 84 (9 ficheiros, inclui 27 de isolamento), web 6. Todos passam.
+- `pnpm test:e2e`: 21 passam e 1 é saltado (o menu de telemóvel não existe no projeto desktop). Axe WCAG 2.1 AA nos dois temas, a 1280 px e 375 px.
+- Comparação com o protótipo nos dois temas e em telemóvel: cores, fontes, navegação e cartões iguais. O protótipo não se adapta ao telemóvel (encolhe a página); a app usa a barra de topo com menu que já está no CSS do protótipo.
+- A pipeline `azure-pipelines.yml` ainda não correu no Azure DevOps.
+
 ### Fase 2. Catálogo, questionário e perfil ✅
 
 Tarefas:
@@ -335,15 +343,35 @@ Falta:
 
 ### Fase 8. Carga inicial, Azure e piloto ⏳
 
+Tarefas:
+
+- [x] Carga inicial (RF03, D-49): lê `.xlsx` ou `.csv` de uma pasta fora do repositório, liga as colunas ao catálogo pelo nome (com `colunas.csv` para as que não ligam), liga as pessoas por email ao ID Entra no momento da carga, distingue N/A, 0 e em branco, aplica o "Não" do filtro como 0, rejeita conflitos, não toca no que já existe na app, grava numa só transação com auditoria e, por omissão, só ensaia.
+- [x] Relatório da carga em Markdown, sem emails, nomes nem valores: ficheiro, linha, coluna e motivo.
+- [x] Gerador de uma exportação fictícia de F01 a F05 no formato do Forms, com problemas plantados, para ensaiar.
+- [x] A API serve a web compilada na mesma origem, com CSP e cabeçalhos de segurança (D-50).
+- [x] Bicep: App Service, PostgreSQL 17 privado, Key Vault, Log Analytics e Application Insights; parâmetros sem segredos; validação do Bicep na pipeline (D-51).
+- [x] Checklists do piloto (`docs/PILOTO.md`) e do RGPD (`docs/RGPD.md`).
+- [ ] `what-if` no Azure: por pedido explícito (a CLI `az` não está instalada nesta máquina).
+
 Critérios de aceitação: o importador lê de uma pasta fora do repositório, liga as pessoas por email ao ID Entra no momento da carga, distingue N/A, 0 e em branco, e produz um relatório de rejeições sem dados pessoais (RF03); ensaio com dados fictícios no formato da exportação; Bicep para App Service, PostgreSQL, Key Vault e Application Insights validado com `what-if` (sem deploy sem pedido); checklist do piloto e do RGPD.
 
-Resultado (22/12/2026, ramo `fase-1-base`):
+Resultado (29/12/2026, ramo `fase-8-carga-azure`):
 
 - `pnpm lint`, `pnpm typecheck`, `pnpm build`: sem erros.
-- `pnpm test`: contracts 19, API 84 (9 ficheiros, inclui 27 de isolamento), web 6. Todos passam.
-- `pnpm test:e2e`: 21 passam e 1 é saltado (o menu de telemóvel não existe no projeto desktop). Axe WCAG 2.1 AA nos dois temas, a 1280 px e 375 px.
-- Comparação com o protótipo nos dois temas e em telemóvel: cores, fontes, navegação e cartões iguais. O protótipo não se adapta ao telemóvel (encolhe a página); a app usa a barra de topo com menu que já está no CSS do protótipo.
-- A pipeline `azure-pipelines.yml` ainda não correu no Azure DevOps.
+- `pnpm test`: contracts 65, API 399 (21 ficheiros), web 11. Na primeira execução um worker do Vitest morreu no arranque (código 0xC0000409, como na D-30) e os 4 testes de `auditoria.test.ts` não correram. Na segunda falhou "a proposta guarda quem propôs e quando": o relógio do PostgreSQL, no WSL 2, estava mais de 1 segundo atrás do Node, que corre no Windows (medi entre 0,65 e 0,85 segundos de atraso). Alarguei a tolerância desse teste para 5 segundos. Na terceira execução passaram todos.
+- `pnpm test:e2e`: na primeira execução o Vite do e2e (porta 5174) deixou de responder a meio, sem erro no registo; falharam 90, passaram 25 e 1 foi saltado. Na segunda passaram 115 e 1 foi saltado (4,7 min). Não encontrei a causa.
+- Não ficaram bases `whoo_teste_%` órfãs.
+- RF03: 29 testes em `apps/api/test/carga.test.ts`. Ensaio na base de desenvolvimento com a exportação fictícia: 5 ficheiros, 72 respostas, 14 pessoas, 158 avaliações por gravar, 98 que já existiam e só os problemas plantados no relatório. Nada ficou gravado. O script recusa uma pasta dentro do repositório.
+- D-50: 6 testes em `apps/api/test/web-estatica.test.ts`. Com a API a servir `apps/web/dist`, o Chromium entrou e navegou pela pesquisa, pelo mapa, pelos indicadores e pelo perfil sem violações da CSP.
+- Bicep: escrito, mas **não validado**. Não há `az` nem `bicep` nesta máquina, por isso não corri `az bicep build`, o `lint` nem o `what-if`. A pipeline passa a validar o Bicep, mas ainda não correu no Azure DevOps.
+- Sem ecrãs novos nesta fase, por isso não houve comparação com o protótipo.
+
+Simulado ou por fazer nesta fase:
+
+- a carga foi ensaiada só com dados fictícios; as exportações reais não estão nesta máquina nem entram no repositório;
+- a caracterização do F01 e as certificações e os interesses do F05 ainda não são carregados (formato desconhecido, D-49);
+- não existe aviso de privacidade nem de finalidade na app: o texto tem de vir do responsável de proteção de dados (`docs/RGPD.md`);
+- o Entra ID, o Graph, o Teams e o email continuam simulados; nada foi aplicado no Azure.
 
 ## Riscos
 
