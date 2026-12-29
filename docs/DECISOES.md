@@ -115,22 +115,26 @@ Aprovadas na fase 0, a 2026-12-22.
 - Em aberto no documento: o RF05 não diz o que acontece à validação quando o nível muda.
 - Decisão: a validação é uma avaliação do tipo `validacao`, acrescentada pela chefia direta com o mesmo valor que o atual. Um nível está validado se a última validação tiver o valor atual e for posterior à última declaração. Confirmar sem mudar mantém a validação; declarar outro valor volta a "declarado". N/A e sem resposta não se validam; o 0 valida-se.
 - Para mudar: `calcularValidacoes` no serviço de avaliações e os testes dela.
+- Confirmada a 2026-12-29.
 
 ### D-32. Âmbito da pesquisa de um team lead (provisória)
 
 - Em aberto no documento: a D-02 diz que um colaborador sem outro papel não pesquisa, mas não diz o que pesquisa um team lead.
 - Decisão: quem tem papel de requisitante, gestor de recursos ou admin pesquisa toda a área. Um team lead sem outro papel pesquisa só as pessoas abaixo dele na hierarquia (a equipa direta e as equipas das chefias abaixo). A resposta diz o âmbito (`area` ou `equipa`), e o ecrã mostra "Vês só a tua equipa".
 - Para mudar: `pesquisarAreaToda` em `acesso/permissoes.ts`.
+- Confirmada a 2026-12-29.
 
 ### D-33. Ordenação por adequação
 
 - Decisão: em cada condição conta a melhor alternativa que a pessoa cumpre. A adequação é a soma, em todas as condições, de quantos níveis a pessoa está acima do mínimo, mais 0,5 se esse nível estiver validado. Ordena-se por adequação, depois pelo perfil mais recente e depois pelo nome. Sem condições, ordena-se só pelo nome e mostram-se as 3 competências mais fortes de cada pessoa.
 - Porquê não uma percentagem, como no protótipo: dividir pelo máximo da escala dá o mesmo peso a um mínimo de 1 e a um mínimo de 4, e esconde que a pessoa está acima do pedido. O valor serve só para ordenar, por isso o ecrã não o mostra.
+- Confirmada a 2026-12-29.
 
 ### D-34. Modelo da disponibilidade (provisória)
 
 - Decisão: cada pessoa tem um registo com estado (disponível, em projeto ou indisponível), uma data opcional e uma nota curta. A data é "a partir de" quando a pessoa está disponível e "até" quando está em projeto. Indisponível não leva data. Na pesquisa, "disponível até X" aceita quem está disponível sem data ou com data até X, e quem está em projeto com data de fim até X. Sem registo, a pessoa não passa no filtro e o ecrã diz "Sem informação" (regra 4).
 - Para mudar: `disponivelAte` em `pessoas/disponibilidade.ts`. Quando houver uma ferramenta de planeamento (D-03), entra como adaptador desta tabela.
+- Confirmada a 2026-12-29.
 
 ## Projeto e ambiente
 

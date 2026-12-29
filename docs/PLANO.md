@@ -1,7 +1,7 @@
 ﻿# Whoo: plano de desenvolvimento
 
-Estado: fases 0 a 2 aprovadas; fase 3 concluída, à espera de aprovação.
-Última atualização: 2026-12-22.
+Estado: fases 0 a 3 aprovadas; fase 4 em curso.
+Última atualização: 2026-12-29.
 
 O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
 
@@ -147,7 +147,7 @@ Resultado (22/12/2026, ramo `fase-2-catalogo`):
 
 Falta para fases seguintes: validação de níveis (RF05, fase 3); língua materna e "uso profissional" dos idiomas do F05 (fase 6, com o resto do F05); propostas de competências a partir do texto livre (RF25, fase 6).
 
-### Fase 3. Pesquisa e ficha do colaborador ⏳ (à espera de aprovação)
+### Fase 3. Pesquisa e ficha do colaborador ✅
 
 Tarefas:
 
@@ -185,7 +185,7 @@ Resultado (23/12/2026, ramo `fase-3-pesquisa`):
 
 Falta para fases seguintes: propor alguém a partir da ficha (fase 4); certificações na ficha (fase 6). O filtro por especialidade existe na API, mas ainda não tem campo no ecrã.
 
-### Fase 4. Pedidos, candidatos e atribuições
+### Fase 4. Pedidos, candidatos e atribuições ⏳
 
 Critérios de aceitação:
 
