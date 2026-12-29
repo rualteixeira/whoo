@@ -1,6 +1,6 @@
 ﻿# Whoo: plano de desenvolvimento
 
-Estado: fases 0 a 4 aprovadas; fase 5 em curso.
+Estado: fases 0 a 4 aprovadas; fase 5 feita, à espera de aprovação.
 Última atualização: 2026-12-29.
 
 O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
@@ -223,9 +223,43 @@ Resultado (29/12/2026, ramo `fase-4-pedidos`):
 
 Falta: o contador "por satisfazer" ao lado de "Pedidos de recursos" no menu, que o protótipo tem. O convite de revisão a quem é proposto fica para a fase 5 (RF18).
 
-### Fase 5. Atualização, lembretes e notificações ⏳
+### Fase 5. Atualização, lembretes e notificações 🔎
 
-Critérios de aceitação: lembrete trimestral só com as competências com mais de 3 meses; convite após proposta ou fim de projeto (RF18); cópia ao team lead (RF32); relatório de atraso visível só para a chefia e o admin, com aviso de finalidade (RF19); Teams e email por adaptadores simulados, com registo do que seria enviado.
+Tarefas:
+
+- [x] Migração `0008_notificacoes`: caixa de saída com RLS forçado, teste de isolamento e uma só notificação por tipo, pessoa e referência.
+- [x] Convite após proposta (RF18), na mesma transação da proposta, com as competências pedidas e sem níveis.
+- [x] Convite no fim do projeto (RF18, D-38) e lembrete trimestral só com o que tem mais de 3 meses (RF17, D-39).
+- [x] Cópia ao team lead só com a contagem e o aviso de finalidade (RF32, D-39).
+- [x] Adaptadores `simulado` e `desligado` (D-40); o simulado recusa-se a arrancar em produção. Tarefas pg-boss: geração às 9h00 e envio a cada 5 minutos, com até 5 tentativas.
+- [x] Web: "Rever competências" (confirmar num clique, ou abrir a área no questionário), aviso no Início, "Perfis em atraso" (RF19, D-13, D-41) e "Notificações" para o admin, com "Correr lembretes agora" (fica na auditoria).
+- [x] Carga fictícia: lembretes do trimestre para os perfis fictícios antigos.
+
+Critérios de aceitação:
+
+- RF17: o lembrete só lista competências ativas confirmadas há mais de 3 meses; não se repete no mesmo trimestre; confirmar é um clique.
+- RF18: proposta e fim de projeto geram um convite por pessoa, uma só vez; uma proposta recusada pela API não gera convite.
+- RF19: a chefia vê a cadeia abaixo dela, o admin vê a área, os outros recebem 403; só contagens, com o aviso de finalidade.
+- RF32: o team lead recebe uma cópia só com a contagem.
+- Teams e email simulados, com registo do que seria enviado; nada é enviado.
+
+Resultado (29/12/2026, ramo `fase-5-lembretes`):
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`: sem erros.
+- `pnpm test`: contracts 43, API 296 (17 ficheiros), web 8. Todos passam à primeira.
+- `pnpm test:e2e`: 85 passam e 1 é saltado. Antes disso houve três execuções com falhas, todas corrigidas:
+  - o axe recusou `role="status"` numa lista;
+  - o teste "propor a partir da ficha" escolhia o pedido antes de a lista acabar de carregar; o componente já não apaga a escolha e o teste confirma a opção antes de clicar;
+  - numa execução, o Vite do e2e caiu a meio, por falta de memória, e todos os testes falharam no login. Não ficaram bases órfãs.
+- Cada critério tem testes em `apps/api/test/notificacoes.test.ts`, `isolamento.test.ts`, `config.test.ts`, `tarefas.test.ts` e `dados-ficticios.test.ts`, e em `apps/web/e2e/lembretes.spec.ts`.
+- Base de desenvolvimento: 0008 aplicada; 5 lembretes e 5 cópias pendentes até a tarefa de envio correr.
+- Comparação com o protótipo ("Atualização dos perfis"): cartões com contagens, tabela com colaborador, team lead e data, e o grupo Gestão. Diferenças de propósito:
+  - não há "Enviar lembrete" por pessoa nem "a todos": o lembrete é automático e trimestral (D-39); o admin pode correr a geração à mão;
+  - a chefia também vê o relatório, só da sua equipa (D-13);
+  - o aviso de que não serve para avaliação de desempenho está no topo;
+  - há o ecrã "Rever competências" para o colaborador, que o protótipo não tem.
+
+Falta: o contador "por satisfazer" no menu (fase 4) e o contador de perfis em atraso ao lado de "Perfis em atraso", que o protótipo tem. O Teams e o email reais dependem de acesso (D-40).
 
 ### Fase 6. Certificações, propostas, interesses e CV
 

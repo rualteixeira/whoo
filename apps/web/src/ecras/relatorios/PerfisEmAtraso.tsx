@@ -52,7 +52,7 @@ export function PerfisEmAtraso() {
 
       {r && (
         <>
-          <ul className="stats" role="status" aria-label="Resumo">
+          <ul className="stats" aria-label="Resumo">
             <li className="stat">
               <span className="stat-value">{conta('em_atraso')}</span>
               <span className="stat-label">

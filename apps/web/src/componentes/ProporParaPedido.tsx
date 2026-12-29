@@ -21,7 +21,8 @@ export function ProporParaPedido({ pessoaId, nome, avisar }: Props) {
       .then((l) => {
         const ativos = l.pedidos.filter((p) => !estadoFinal(p.estado));
         setPedidos(ativos);
-        setEscolhido(ativos[0]?.id ?? '');
+        // Não apaga uma escolha já feita enquanto a lista carregava.
+        setEscolhido((atual) => (ativos.some((p) => p.id === atual) ? atual : (ativos[0]?.id ?? '')));
       })
       .catch(() => setPedidos([]));
   }, []);

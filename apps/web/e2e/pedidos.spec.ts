@@ -138,7 +138,10 @@ test('RF13: propor alguém a partir da ficha', async ({ page, isMobile }, info) 
   await irPara(page, isMobile, 'Pesquisa');
   await page.getByRole('link', { name: pessoa, exact: true }).click();
   const proposta = page.getByRole('complementary');
-  await proposta.getByLabel('Pedido').selectOption({ label: 'Banco Fictício · Regressão do homebanking' });
+  const escolha = proposta.getByLabel('Pedido');
+  await expect(escolha.locator('option')).not.toHaveCount(0);
+  await escolha.selectOption({ label: 'Banco Fictício · Regressão do homebanking' });
+  await expect(escolha.locator('option:checked')).toHaveText('Banco Fictício · Regressão do homebanking');
   await proposta.getByRole('button', { name: 'Propor esta pessoa' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'proposto para' })).toHaveText(
     `${pessoa} proposto para Banco Fictício · Regressão do homebanking.`,
