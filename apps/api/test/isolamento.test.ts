@@ -262,6 +262,20 @@ CASOS.push(
   },
 );
 
+// Fase 5: notificações.
+CASOS.push({
+  tabela: 'notificacao',
+  inserirNaOutraArea: () =>
+    inserirEmB('notificacao', {
+      tipo: 'lembrete_trimestral',
+      destinatario_id: pessoaB.id,
+      referencia: 'x',
+      assunto: 'x',
+      texto: 'x',
+    })(),
+  alterarOutraArea: `UPDATE whoo.notificacao SET estado = 'falhou' WHERE area_id = '${B}'`,
+});
+
 /** Uma caracterização, uma avaliação, uma revisão, um rascunho e uma disponibilidade em cada área. */
 async function dadosDaFase2(area: string, pessoaId: string) {
   const um = async (sql: string) => (await comoApi<{ id: string }>(area, sql)).rows[0]!.id;
@@ -325,6 +339,12 @@ async function dadosDaFase2(area: string, pessoaId: string) {
     area,
     `INSERT INTO whoo.pedido_evento (area_id, pedido_id, tipo, autor_pessoa_id) VALUES ($1, $2, 'criado', $3)`,
     [area, pedidoId, pessoaId],
+  );
+  await comoApi(
+    area,
+    `INSERT INTO whoo.notificacao (area_id, tipo, destinatario_id, referencia, assunto, texto)
+     VALUES ($1, 'lembrete_trimestral', $2, '2027-T1', 'Assunto', 'Texto')`,
+    [area, pessoaId],
   );
 }
 

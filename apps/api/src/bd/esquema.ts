@@ -322,3 +322,29 @@ export const pedidoEvento = whoo.table('pedido_evento', {
   autorPessoaId: uuid('autor_pessoa_id').notNull(),
   em: instante('em').notNull().defaultNow(),
 });
+
+// ---------------------------------------------------------------- notificações (0008)
+
+export const TIPOS_NOTIFICACAO = [
+  'convite_proposta',
+  'convite_fim_projeto',
+  'lembrete_trimestral',
+  'copia_team_lead',
+] as const;
+
+export const notificacao = whoo.table('notificacao', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  tipo: text('tipo', { enum: TIPOS_NOTIFICACAO }).notNull(),
+  destinatarioId: uuid('destinatario_id').notNull(),
+  sobreId: uuid('sobre_id'),
+  referencia: text('referencia').notNull(),
+  competenciaIds: uuid('competencia_ids').array().notNull().default([]),
+  assunto: text('assunto').notNull(),
+  texto: text('texto').notNull(),
+  estado: text('estado', { enum: ['pendente', 'enviada', 'falhou'] }).notNull(),
+  canal: text('canal', { enum: ['simulado', 'teams', 'email'] }),
+  tentativas: smallint('tentativas').notNull().default(0),
+  criadaEm: instante('criada_em').notNull().defaultNow(),
+  enviadaEm: instante('enviada_em'),
+});
