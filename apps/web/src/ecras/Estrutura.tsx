@@ -3,18 +3,28 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LogotipoWhoo, MarcaNoesis } from '../componentes/Marca.tsx';
 import { SeletorTema } from '../componentes/SeletorTema.tsx';
 
-export type Vista = 'inicio' | 'perfil' | 'pesquisa' | 'pessoa' | 'catalogo' | 'papeis';
+export type Vista =
+  'inicio' | 'perfil' | 'pesquisa' | 'pessoa' | 'pedidos' | 'pedido' | 'novo-pedido' | 'catalogo' | 'papeis';
 
 interface Props {
   utilizador: UtilizadorAtual;
   podePesquisar: boolean;
+  podeVerPedidos: boolean;
   vista: Vista;
   irPara(v: Vista): void;
   aoSair(): void;
   children: ReactNode;
 }
 
-export function Estrutura({ utilizador, podePesquisar, vista, irPara, aoSair, children }: Props) {
+export function Estrutura({
+  utilizador,
+  podePesquisar,
+  podeVerPedidos,
+  vista,
+  irPara,
+  aoSair,
+  children,
+}: Props) {
   const [aberto, setAberto] = useState(false);
   const main = useRef<HTMLElement>(null);
   const eAdmin = utilizador.papeis.includes('gestor_competencias');
@@ -29,7 +39,10 @@ export function Estrutura({ utilizador, podePesquisar, vista, irPara, aoSair, ch
 
   const ligacao = (v: Vista, rotulo: string) => {
     // A ficha de uma pessoa abre-se a partir da pesquisa: a pesquisa fica assinalada.
-    const ativa = vista === v || (v === 'pesquisa' && vista === 'pessoa');
+    const ativa =
+      vista === v ||
+      (v === 'pesquisa' && vista === 'pessoa') ||
+      (v === 'pedidos' && (vista === 'pedido' || vista === 'novo-pedido'));
     return (
       <a
         href={`#/${v}`}
@@ -89,6 +102,7 @@ export function Estrutura({ utilizador, podePesquisar, vista, irPara, aoSair, ch
             {ligacao('inicio', 'Início')}
             {ligacao('perfil', 'O meu perfil')}
             {podePesquisar && ligacao('pesquisa', 'Pesquisa')}
+            {podeVerPedidos && ligacao('pedidos', 'Pedidos de recursos')}
             {eAdmin && (
               <>
                 <hr className="nav-sep" />

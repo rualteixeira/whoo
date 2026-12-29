@@ -268,3 +268,58 @@ a.btn {
     color: var(--muted);
   }
 }
+
+/* Pedidos: cinco passos no percurso (todos e os quatro estados) e o histórico. */
+.pipeline.pipeline-pedidos {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 640px) {
+  .pipeline.pipeline-pedidos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pipeline-pedidos > .pipe-step:first-child {
+    grid-column: 1 / -1;
+  }
+  .pipeline-pedidos > .pipe-step:nth-child(odd) {
+    border-left-width: 0;
+  }
+  .pipeline-pedidos > .pipe-step:nth-child(even) {
+    border-left-width: 1px;
+  }
+  .pipeline-pedidos > .pipe-step:nth-child(-n + 3) {
+    border-top-width: 1px;
+  }
+  .pipeline-pedidos > .pipe-step:nth-child(2),
+  .pipeline-pedidos > .pipe-step:nth-child(3) {
+    border-top-width: 0;
+  }
+}
+.req-title a {
+  color: inherit;
+}
+.lista-condicoes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.historico-pedido {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+}
+.historico-pedido li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.historico-pedido .sub {
+  font-size: 12px;
+}

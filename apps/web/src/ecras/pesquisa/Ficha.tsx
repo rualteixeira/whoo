@@ -2,11 +2,14 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api.ts';
 import { EditorDisponibilidade } from '../../componentes/EditorDisponibilidade.tsx';
+import { ProporParaPedido } from '../../componentes/ProporParaPedido.tsx';
 import { dataCurta, ha, textoDisponibilidade } from '../../formato.ts';
 
 interface Props {
   pessoaId: string;
   podePesquisar: boolean;
+  /** RF13: requisitante ou gestor de recursos (a API volta a verificar). */
+  podePropor: boolean;
   avisar(msg: string): void;
 }
 
@@ -27,7 +30,7 @@ function linhasDa(f: DadosFicha): Linha[] {
 }
 
 /** RF10 e RF32: a ficha do colaborador, com validação pela chefia direta (RF05). */
-export function Ficha({ pessoaId, podePesquisar, avisar }: Props) {
+export function Ficha({ pessoaId, podePesquisar, podePropor, avisar }: Props) {
   const [ficha, setFicha] = useState<DadosFicha | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
@@ -203,6 +206,7 @@ export function Ficha({ pessoaId, podePesquisar, avisar }: Props) {
           </p>
         </div>
         <aside>
+          {podePropor && <ProporParaPedido pessoaId={ficha.pessoaId} nome={ficha.nome} avisar={avisar} />}
           <div className="callout">
             <h2>Caracterização</h2>
             <dl className="kv">

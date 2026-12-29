@@ -1,4 +1,4 @@
-﻿import type { Disponibilidade } from '@whoo/contracts';
+﻿import type { Disponibilidade, Minimo, ResumoPedido } from '@whoo/contracts';
 
 const DIA = 24 * 60 * 60 * 1000;
 
@@ -45,3 +45,17 @@ export function dataDaqui(meses = 0, agora = new Date()): string {
 export function hora(iso: string): string {
   return new Date(iso).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
 }
+
+/** "Playwright 3 ou mais", "Inglês B2 ou mais", "Postman, qualquer nível". */
+export function textoMinimo(nome: string, m: Minimo): string {
+  if (m.tipo === 'cefr') return m.cefr === 'C2' ? `${nome} C2` : `${nome} ${m.cefr} ou mais`;
+  if (m.nivel === 0) return `${nome}, qualquer nível`;
+  return m.nivel === 4 ? `${nome} 4` : `${nome} ${m.nivel} ou mais`;
+}
+
+/** Cliente e oportunidade (D-10: pelo menos um dos dois existe). */
+export function tituloPedido(p: Pick<ResumoPedido, 'cliente' | 'oportunidade'>): string {
+  return [p.cliente, p.oportunidade].filter(Boolean).join(' · ');
+}
+
+export const meses = (n: number) => (n === 1 ? '1 mês' : `${n} meses`);
