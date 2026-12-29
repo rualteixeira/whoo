@@ -12,6 +12,7 @@ interface Props {
 /** RF13: propor esta pessoa para um pedido ainda por satisfazer. */
 export function ProporParaPedido({ pessoaId, nome, avisar }: Props) {
   const [pedidos, setPedidos] = useState<ResumoPedido[] | null>(null);
+  const [erroAoCarregar, setErroAoCarregar] = useState<string | null>(null);
   const [escolhido, setEscolhido] = useState('');
   const [aGuardar, setAGuardar] = useState(false);
 
@@ -24,9 +25,21 @@ export function ProporParaPedido({ pessoaId, nome, avisar }: Props) {
         // Não apaga uma escolha já feita enquanto a lista carregava.
         setEscolhido((atual) => (ativos.some((p) => p.id === atual) ? atual : (ativos[0]?.id ?? '')));
       })
-      .catch(() => setPedidos([]));
+      .catch((e: unknown) =>
+        setErroAoCarregar(e instanceof ErroApi ? e.message : 'Não foi possível carregar os pedidos.'),
+      );
   }, []);
 
+  if (erroAoCarregar) {
+    return (
+      <div className="callout">
+        <h2>Propor para um pedido</h2>
+        <p className="error" role="alert">
+          {erroAoCarregar}
+        </p>
+      </div>
+    );
+  }
   if (!pedidos) return null;
 
   async function propor() {
