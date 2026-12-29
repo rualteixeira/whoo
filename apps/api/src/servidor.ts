@@ -14,6 +14,7 @@ import { rotasPedidos } from './modulos/pedidos/rotas.ts';
 import { rotasPesquisa } from './modulos/pesquisa/rotas.ts';
 import { rotasPessoas } from './modulos/pessoas/rotas.ts';
 import { rotasRelatorios } from './modulos/relatorios/rotas.ts';
+import { servirWeb } from './web-estatica.ts';
 
 const METODOS_SEGUROS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -127,5 +128,6 @@ export async function construirServidor(d: Dependencias): Promise<FastifyInstanc
     { prefix: PREFIXO },
   );
 
+  if (d.config.pastaWeb) await servirWeb(app, d.config.pastaWeb);
   return app;
 }

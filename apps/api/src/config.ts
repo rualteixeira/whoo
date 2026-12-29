@@ -24,6 +24,8 @@ export interface Config {
   tarefasLigadas: boolean;
   /** Teams e email: simulado só em development ou test; desligado deixa-as pendentes. */
   notificacoes: 'simulado' | 'desligado';
+  /** D-50: a pasta da web compilada, servida pela própria API (produção). Null: não serve a web. */
+  pastaWeb?: string | null;
 }
 
 export class ErroConfiguracao extends Error {
@@ -96,5 +98,6 @@ export function lerConfig(env: Record<string, string | undefined> = process.env)
     adminInicialOid: adminInicial,
     tarefasLigadas: env['WHOO_TAREFAS'] !== '0',
     notificacoes,
+    pastaWeb: env['WHOO_PASTA_WEB'] || null,
   };
 }
