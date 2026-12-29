@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Valor } from './avaliacoes.ts';
 import { Cefr, Nivel, NIVEIS_CEFR } from './catalogo.ts';
 import { Data, DataHora, Uuid } from './comum.ts';
+import { SituacaoCertificacao, TipoCertificacao } from './desenvolvimento.ts';
 import { Disponibilidade } from './pessoas.ts';
 
 // ---------------------------------------------------------------- pedido (RF07, RF08)
@@ -121,8 +122,21 @@ export const Ficha = z.object({
   limiarFrescuraMeses: z.number().int().positive(),
   /** Agrupadas por área; uma competência em várias áreas aparece em cada uma (RF26). */
   areas: z.array(AreaFicha),
-  /** Fase 6: certificações estruturadas. Vazio até lá. */
-  certificacoes: z.array(z.object({ nome: z.string() })),
+  /** RF29: as certificações obtidas e em preparação (as de interesse ficam só para o próprio). */
+  certificacoes: z.array(
+    z.object({
+      nome: z.string(),
+      tipo: TipoCertificacao.optional(),
+      entidade: z.string().nullable().optional(),
+      ano: z.number().int().nullable().optional(),
+      validade: Data.nullable().optional(),
+      situacao: SituacaoCertificacao.nullable().optional(),
+    }),
+  ),
+  /** RF30: áreas onde se ofereceu para dar formação ou mentoria. */
+  podePartilhar: z.array(z.string()).optional(),
+  /** RF30 e D-44: o que quer desenvolver. Só para o próprio, a chefia (cadeia acima) e o admin. */
+  querDesenvolver: z.array(z.object({ area: z.string(), prioritario: z.boolean() })).optional(),
 });
 export type Ficha = z.infer<typeof Ficha>;
 

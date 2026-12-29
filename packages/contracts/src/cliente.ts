@@ -26,6 +26,18 @@ import {
   type CriarCompetenciaPedido,
   type CriarGrupoPedido,
 } from './catalogo.ts';
+import {
+  Desenvolvimento,
+  ListaPartilha,
+  ListaPropostas,
+  MinhasCertificacoes,
+  MinhasPropostas,
+  ResultadoPropostas,
+  SugestoesCv,
+  type DecidirProposta,
+  type GuardarCertificacao,
+  type ProporCompetencias,
+} from './desenvolvimento.ts';
 import { CodigoErro, RespostaErro } from './erros.ts';
 import {
   DetalhePedido,
@@ -200,6 +212,23 @@ export function criarClienteApi(opcoes: OpcoesCliente) {
     perfisEmAtraso: () => pedir(RelatorioAtraso, 'GET', '/relatorios/atraso'),
     notificacoes: () => pedir(ListaNotificacoes, 'GET', '/notificacoes'),
     correrLembretes: () => pedir(ResultadoLembretes, 'POST', '/notificacoes/lembretes'),
+
+    // Certificações, interesses, idiomas, propostas e CV (RF25, RF29 a RF31)
+    certificacoes: () => pedir(MinhasCertificacoes, 'GET', '/eu/certificacoes'),
+    criarCertificacao: (dados: GuardarCertificacao) => pedir(Criado, 'POST', '/eu/certificacoes', dados),
+    alterarCertificacao: (id: string, dados: GuardarCertificacao) =>
+      pedir(null, 'PUT', `/eu/certificacoes/${enc(id)}`, dados),
+    apagarCertificacao: (id: string) => pedir(null, 'DELETE', `/eu/certificacoes/${enc(id)}`),
+    desenvolvimento: () => pedir(Desenvolvimento, 'GET', '/eu/desenvolvimento'),
+    guardarDesenvolvimento: (dados: Desenvolvimento) =>
+      pedir(Desenvolvimento, 'PUT', '/eu/desenvolvimento', dados),
+    partilha: () => pedir(ListaPartilha, 'GET', '/partilha'),
+    proporCompetencias: (dados: ProporCompetencias) =>
+      pedir(ResultadoPropostas, 'POST', '/eu/propostas', dados),
+    minhasPropostas: () => pedir(MinhasPropostas, 'GET', '/eu/propostas'),
+    propostas: () => pedir(ListaPropostas, 'GET', '/catalogo/propostas'),
+    decidirProposta: (dados: DecidirProposta) => pedir(null, 'POST', '/catalogo/propostas/decisao', dados),
+    sugestoesCv: (texto: string) => pedir(SugestoesCv, 'POST', '/eu/cv/sugestoes', { texto }),
 
     historico: (competenciaId: string) =>
       pedir(Historico, 'GET', `/eu/avaliacoes/historico/${enc(competenciaId)}`),

@@ -8,6 +8,7 @@ export const TipoNotificacao = z.enum([
   'convite_fim_projeto',
   'lembrete_trimestral',
   'copia_team_lead',
+  'certificacao_a_expirar',
 ]);
 export type TipoNotificacao = z.infer<typeof TipoNotificacao>;
 
@@ -16,6 +17,7 @@ export const NOMES_TIPO_NOTIFICACAO: Record<TipoNotificacao, string> = {
   convite_fim_projeto: 'Convite no fim do projeto',
   lembrete_trimestral: 'Lembrete trimestral',
   copia_team_lead: 'Cópia ao team lead',
+  certificacao_a_expirar: 'Certificação a expirar',
 };
 
 // ---------------------------------------------------------------- revisão do próprio (RF17, RF18)
