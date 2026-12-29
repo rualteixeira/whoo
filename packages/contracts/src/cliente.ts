@@ -27,6 +27,13 @@ import {
   type CriarGrupoPedido,
 } from './catalogo.ts';
 import { CodigoErro, RespostaErro } from './erros.ts';
+import {
+  DetalhePedido,
+  ListaPedidos,
+  type CriarPedido,
+  type DecidirAtribuicao,
+  type FiltroPedidos,
+} from './pedidos.ts';
 import { Perfil, type GuardarPerfilPedido } from './perfil.ts';
 import { Ficha, ResultadoPesquisa, type PesquisaPedido } from './pesquisa.ts';
 import {
@@ -162,6 +169,30 @@ export function criarClienteApi(opcoes: OpcoesCliente) {
       pedir(null, 'POST', `/pessoas/${enc(pessoaId)}/validacoes`, { competenciaId }),
     guardarDisponibilidade: (pessoaId: string, dados: GuardarDisponibilidadePedido) =>
       pedir(null, 'PUT', `/pessoas/${enc(pessoaId)}/disponibilidade`, dados),
+
+    // Pedidos de recursos (RF11 a RF16)
+    pedidos: (filtro: FiltroPedidos = {}) => {
+      const q = Object.entries(filtro)
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}=${enc(String(v))}`)
+        .join('&');
+      return pedir(ListaPedidos, 'GET', q ? `/pedidos?${q}` : '/pedidos');
+    },
+    pedido: (id: string) => pedir(DetalhePedido, 'GET', `/pedidos/${enc(id)}`),
+    criarPedido: (dados: CriarPedido) => pedir(Criado, 'POST', '/pedidos', dados),
+    sugestoesPedido: (id: string, opcoes: { soDisponiveis?: boolean } = {}) =>
+      pedir(
+        ResultadoPesquisa,
+        'GET',
+        `/pedidos/${enc(id)}/sugestoes${opcoes.soDisponiveis ? '?soDisponiveis=1' : ''}`,
+      ),
+    propor: (id: string, pessoaId: string) =>
+      pedir(null, 'POST', `/pedidos/${enc(id)}/atribuicoes`, { pessoaId }),
+    decidir: (id: string, atribuicaoId: string, dados: DecidirAtribuicao) =>
+      pedir(null, 'POST', `/pedidos/${enc(id)}/atribuicoes/${enc(atribuicaoId)}/decisao`, dados),
+    passarAEmAvaliacao: (id: string) => pedir(null, 'POST', `/pedidos/${enc(id)}/em-avaliacao`),
+    fecharPedido: (id: string, motivo: string) =>
+      pedir(null, 'POST', `/pedidos/${enc(id)}/fecho`, { motivo }),
 
     historico: (competenciaId: string) =>
       pedir(Historico, 'GET', `/eu/avaliacoes/historico/${enc(competenciaId)}`),

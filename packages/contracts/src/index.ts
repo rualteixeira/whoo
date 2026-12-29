@@ -7,4 +7,5 @@ export * from './catalogo.ts';
 export * from './perfil.ts';
 export * from './avaliacoes.ts';
 export * from './pesquisa.ts';
+export * from './pedidos.ts';
 export * from './cliente.ts';
