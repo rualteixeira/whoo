@@ -269,6 +269,22 @@ Aprovadas na fase 0, a 2026-12-22.
 - Para mudar: `modulos/relatorios/folha.ts` e as rotas `.../exportar` em `modulos/relatorios/rotas.ts`.
 - Confirmada a 2026-12-29.
 
+### D-49. Carga inicial das exportações do Forms (provisória)
+
+- Em aberto no documento: o formato da exportação dos formulários e o que fazer com respostas repetidas ou em conflito.
+- Decisão:
+  - lê uma pasta fora do repositório (o script recusa uma pasta dentro dele) com um ficheiro por formulário, `.xlsx` ou `.csv`, com `F01` a `F05` no nome; a primeira linha são os cabeçalhos, como na exportação do Forms;
+  - cada coluna liga-se a uma competência do catálogo pelo nome no fim do cabeçalho; as que não ligam vão para o relatório e corrigem-se com um `colunas.csv` opcional (`coluna;destino`, em que o destino é o nome da competência, `filtro:<código da área>` ou `ignorar`);
+  - a pessoa liga-se pelo email ao ID Entra no momento da carga; email sem correspondência ou pessoa inativa rejeita a linha;
+  - "N/A", 0 a 4 e A1 a C2 entram como tal; em branco não entra (regras 3 e 4); qualquer outro valor é rejeitado; "Não" no filtro de uma área dá 0 em todos os itens 0 a 4 dessa área (regra 5);
+  - se a mesma competência aparece em duas colunas da mesma resposta com valores diferentes, não se carrega nenhum; entre respostas diferentes fica a mais recente; uma linha sem data é rejeitada;
+  - o que a pessoa já tem na app, ou de uma carga anterior, não se toca: a app ganha e a carga pode repetir-se;
+  - cada avaliação é uma declaração com a data da resposta, fonte `carga_inicial` e autor sistema; tudo numa só transação, com auditoria;
+  - por omissão é um ensaio que desfaz tudo no fim; só grava com `--aplicar`;
+  - o relatório (`relatorio-carga-*.md`, ignorado pelo git) diz ficheiro, linha, coluna e motivo, sem emails, nomes nem valores.
+- Ainda não se carregam: a caracterização do F01, as certificações e os interesses do F05, porque o formato dessas colunas é desconhecido.
+- Para mudar: `modulos/avaliacoes/carga.ts` e `carga-pasta.ts`.
+
 ## Projeto e ambiente
 
 ### D-18. Requisitos fora do repositório
@@ -313,6 +329,18 @@ Aprovadas na fase 0, a 2026-12-22.
 
 - Decisão: o e2e arranca o Vite com `--bypass-lock` e uma cache própria (`WHOO_VITE_CACHE`), noutra porta. O Vite 8 recusava arrancar enquanto o `pnpm dev` estava aberto.
 - Confirmada a 2026-12-29.
+
+### D-50. A API serve a web na mesma origem (provisória)
+
+- Decisão: em produção a mesma App Service serve a API em `/api/v1` e a web compilada (`WHOO_PASTA_WEB`). O cookie de sessão fica na mesma origem, sem CORS. Só se servem os ficheiros que existiam no arranque. Todas as respostas levam CSP sem scripts inline (`default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`), HSTS, `nosniff`, `Referrer-Policy` e `Permissions-Policy`; os assets com hash ficam em cache um ano e o resto não fica em cache.
+- `style-src` aceita `'unsafe-inline'` porque os componentes usam o atributo `style`.
+- Para mudar: `apps/api/src/web-estatica.ts`.
+
+### D-51. Infraestrutura no Azure (provisória)
+
+- Decisão: Bicep em `infra/` com App Service Linux (Node 24, identidade gerida, só HTTPS), PostgreSQL flexível 17 sem acesso público, numa rede virtual, com TLS obrigatório, Key Vault com RBAC e Log Analytics com Application Insights. Os segredos ficam no Key Vault e a app lê-os por referência. A telemetria vem do agente do App Service, para não acrescentar um SDK. O piloto usa tamanhos pequenos e a produção tamanhos maiores e alta disponibilidade, pelo parâmetro `ambiente`.
+- A pipeline valida o Bicep (`az bicep build` e `lint`), mas não faz deploy. O `what-if` e o deploy correm-se à mão, por pedido explícito (ver `infra/README.md`).
+- Para mudar: `infra/main.bicep` e `infra/main.parameters.json`.
 
 ## Protótipo
 
