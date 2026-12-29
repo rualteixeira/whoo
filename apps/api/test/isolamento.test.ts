@@ -226,6 +226,42 @@ CASOS.push({
   alterarOutraArea: `UPDATE whoo.disponibilidade SET nota = 'x' WHERE area_id = '${B}'`,
 });
 
+// Fase 4: pedidos, perfil pretendido, atribuições e histórico.
+CASOS.push(
+  {
+    tabela: 'pedido',
+    inserirNaOutraArea: () =>
+      inserirEmB('pedido', {
+        cliente: 'X',
+        quantidade: 1,
+        data_inicio: '2027-01-01',
+        duracao_meses: 1,
+        requisitante_id: pessoaB.id,
+      })(),
+    alterarOutraArea: `UPDATE whoo.pedido SET cliente = 'x' WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'pedido_competencia',
+    inserirNaOutraArea: inserirEmB('pedido_competencia', {
+      pedido_id: r(),
+      condicao: 0,
+      competencia_id: r(),
+      nivel_minimo: 1,
+    }),
+  },
+  {
+    tabela: 'atribuicao',
+    inserirNaOutraArea: () =>
+      inserirEmB('atribuicao', { pedido_id: r(), pessoa_id: pessoaB.id, proposta_por: pessoaB.id })(),
+    alterarOutraArea: `UPDATE whoo.atribuicao SET estado = 'aceite' WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'pedido_evento',
+    inserirNaOutraArea: () =>
+      inserirEmB('pedido_evento', { pedido_id: r(), tipo: 'criado', autor_pessoa_id: pessoaB.id })(),
+  },
+);
+
 /** Uma caracterização, uma avaliação, uma revisão, um rascunho e uma disponibilidade em cada área. */
 async function dadosDaFase2(area: string, pessoaId: string) {
   const um = async (sql: string) => (await comoApi<{ id: string }>(area, sql)).rows[0]!.id;
@@ -265,6 +301,31 @@ async function dadosDaFase2(area: string, pessoaId: string) {
     [area, pessoaId],
   ]);
   for (const [sql, params] of sqls) await comoApi(area, sql, params);
+
+  // Fase 4: um pedido com uma competência, um candidato e um evento.
+  const pedidoId = (
+    await comoApi<{ id: string }>(
+      area,
+      `INSERT INTO whoo.pedido (area_id, cliente, quantidade, data_inicio, duracao_meses, requisitante_id)
+       VALUES ($1, 'Cliente fictício', 1, '2027-01-01', 3, $2) RETURNING id`,
+      [area, pessoaId],
+    )
+  ).rows[0]!.id;
+  await comoApi(
+    area,
+    `INSERT INTO whoo.pedido_competencia (area_id, pedido_id, condicao, competencia_id, nivel_minimo) VALUES ($1, $2, 0, $3, 2)`,
+    [area, pedidoId, competenciaId],
+  );
+  await comoApi(
+    area,
+    `INSERT INTO whoo.atribuicao (area_id, pedido_id, pessoa_id, proposta_por) VALUES ($1, $2, $3, $3)`,
+    [area, pedidoId, pessoaId],
+  );
+  await comoApi(
+    area,
+    `INSERT INTO whoo.pedido_evento (area_id, pedido_id, tipo, autor_pessoa_id) VALUES ($1, $2, 'criado', $3)`,
+    [area, pedidoId, pessoaId],
+  );
 }
 
 beforeAll(async () => {

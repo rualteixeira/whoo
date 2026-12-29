@@ -263,3 +263,62 @@ export const disponibilidade = whoo.table('disponibilidade', {
   atualizadaPor: uuid('atualizada_por').notNull(),
   atualizadaEm: instante('atualizada_em').notNull().defaultNow(),
 });
+
+// ---------------------------------------------------------------- pedidos (0007)
+
+export const ESTADOS_PEDIDO = ['aberto', 'em_avaliacao', 'satisfeito', 'fechado_sem_satisfacao'] as const;
+export const ESTADOS_ATRIBUICAO = ['proposto', 'aceite', 'rejeitado', 'atribuido'] as const;
+
+export const pedido = whoo.table('pedido', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  cliente: text('cliente'),
+  oportunidade: text('oportunidade'),
+  descricao: text('descricao'),
+  quantidade: smallint('quantidade').notNull(),
+  dataInicio: date('data_inicio', { mode: 'string' }).notNull(),
+  duracaoMeses: smallint('duracao_meses').notNull(),
+  estado: text('estado', { enum: ESTADOS_PEDIDO }).notNull(),
+  motivoFecho: text('motivo_fecho'),
+  requisitanteId: uuid('requisitante_id').notNull(),
+  criadoEm: instante('criado_em').notNull().defaultNow(),
+  fechadoEm: instante('fechado_em'),
+});
+
+export const pedidoCompetencia = whoo.table(
+  'pedido_competencia',
+  {
+    areaId: uuid('area_id').notNull(),
+    pedidoId: uuid('pedido_id').notNull(),
+    condicao: smallint('condicao').notNull(),
+    competenciaId: uuid('competencia_id').notNull(),
+    nivelMinimo: smallint('nivel_minimo'),
+    cefrMinimo: text('cefr_minimo', { enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] }),
+  },
+  (t) => [primaryKey({ columns: [t.pedidoId, t.condicao, t.competenciaId] })],
+);
+
+export const atribuicao = whoo.table('atribuicao', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  pedidoId: uuid('pedido_id').notNull(),
+  pessoaId: uuid('pessoa_id').notNull(),
+  estado: text('estado', { enum: ESTADOS_ATRIBUICAO }).notNull(),
+  propostaPor: uuid('proposta_por').notNull(),
+  propostaEm: instante('proposta_em').notNull().defaultNow(),
+  decididaPor: uuid('decidida_por'),
+  decididaEm: instante('decidida_em'),
+});
+
+export const pedidoEvento = whoo.table('pedido_evento', {
+  seq: bigint('seq', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  areaId: uuid('area_id').notNull(),
+  pedidoId: uuid('pedido_id').notNull(),
+  tipo: text('tipo', { enum: ['criado', 'estado', 'proposta', 'decisao'] }).notNull(),
+  de: text('de'),
+  para: text('para'),
+  pessoaId: uuid('pessoa_id'),
+  motivo: text('motivo'),
+  autorPessoaId: uuid('autor_pessoa_id').notNull(),
+  em: instante('em').notNull().defaultNow(),
+});
