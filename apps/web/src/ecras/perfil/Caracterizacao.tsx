@@ -1,6 +1,6 @@
-import { ErroApi, type Catalogo, type Perfil } from '@whoo/contracts';
+import type { Catalogo, Perfil } from '@whoo/contracts';
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { dataCurta } from '../../formato.ts';
 
 /** Campo de anos: vazio é "sem resposta", nunca 0 (regra 4). */
@@ -63,7 +63,7 @@ export function Caracterizacao({ catalogo, avisar }: Props) {
       );
       avisar('Caracterização guardada.');
     } catch (x) {
-      setErro(x instanceof ErroApi ? x.message : 'Não foi possível guardar.');
+      setErro(mensagemDeErro(x, 'Não foi possível guardar.'));
     } finally {
       setAGuardar(false);
     }

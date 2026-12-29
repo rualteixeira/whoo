@@ -1,11 +1,6 @@
-import {
-  ErroApi,
-  NOMES_DISPONIBILIDADE,
-  type Disponibilidade,
-  type EstadoDisponibilidade,
-} from '@whoo/contracts';
+import { NOMES_DISPONIBILIDADE, type Disponibilidade, type EstadoDisponibilidade } from '@whoo/contracts';
 import { useId, useState, type FormEvent } from 'react';
-import { api } from '../api.ts';
+import { api, mensagemDeErro } from '../api.ts';
 import { dataCurta, textoDisponibilidade } from '../formato.ts';
 
 interface Props {
@@ -45,7 +40,7 @@ export function EditorDisponibilidade({ pessoaId, atual, titulo, aoGuardar, avis
       avisar('Disponibilidade guardada.');
       aoGuardar();
     } catch (x) {
-      setErro(x instanceof ErroApi ? x.message : 'Não foi possível guardar.');
+      setErro(mensagemDeErro(x, 'Não foi possível guardar.'));
     } finally {
       setAGuardar(false);
     }

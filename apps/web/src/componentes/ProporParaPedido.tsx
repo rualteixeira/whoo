@@ -1,6 +1,6 @@
-import { ErroApi, estadoFinal, type ResumoPedido } from '@whoo/contracts';
+import { estadoFinal, type ResumoPedido } from '@whoo/contracts';
 import { useEffect, useState } from 'react';
-import { api } from '../api.ts';
+import { api, mensagemDeErro } from '../api.ts';
 import { tituloPedido } from '../formato.ts';
 
 interface Props {
@@ -25,9 +25,7 @@ export function ProporParaPedido({ pessoaId, nome, avisar }: Props) {
         // Não apaga uma escolha já feita enquanto a lista carregava.
         setEscolhido((atual) => (ativos.some((p) => p.id === atual) ? atual : (ativos[0]?.id ?? '')));
       })
-      .catch((e: unknown) =>
-        setErroAoCarregar(e instanceof ErroApi ? e.message : 'Não foi possível carregar os pedidos.'),
-      );
+      .catch((e: unknown) => setErroAoCarregar(mensagemDeErro(e, 'Não foi possível carregar os pedidos.')));
   }, []);
 
   if (erroAoCarregar) {
@@ -50,7 +48,7 @@ export function ProporParaPedido({ pessoaId, nome, avisar }: Props) {
       await api.propor(p.id, pessoaId);
       avisar(`${nome} proposto para ${tituloPedido(p)}.`);
     } catch (e) {
-      avisar(e instanceof ErroApi ? e.message : 'Não foi possível propor.');
+      avisar(mensagemDeErro(e, 'Não foi possível propor.'));
     } finally {
       setAGuardar(false);
     }

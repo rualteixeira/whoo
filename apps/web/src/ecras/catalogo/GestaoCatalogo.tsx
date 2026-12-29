@@ -1,12 +1,6 @@
-import {
-  ErroApi,
-  type AreaCompetencia,
-  type Catalogo,
-  type CompetenciaNoGrupo,
-  type Grupo,
-} from '@whoo/contracts';
+import type { AreaCompetencia, Catalogo, CompetenciaNoGrupo, Grupo } from '@whoo/contracts';
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 
 interface Props {
   avisar(msg: string): void;
@@ -42,7 +36,7 @@ export function GestaoCatalogo({ avisar }: Props) {
         await recarregar();
         return true;
       } catch (e) {
-        avisar(e instanceof ErroApi ? e.message : 'Não foi possível guardar.');
+        avisar(mensagemDeErro(e, 'Não foi possível guardar.'));
         return false;
       }
     },

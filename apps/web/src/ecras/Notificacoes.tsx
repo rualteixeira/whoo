@@ -1,6 +1,6 @@
-import { ErroApi, NOMES_TIPO_NOTIFICACAO, type ListaNotificacoes } from '@whoo/contracts';
+import { NOMES_TIPO_NOTIFICACAO, type ListaNotificacoes } from '@whoo/contracts';
 import { useEffect, useState } from 'react';
-import { api } from '../api.ts';
+import { api, mensagemDeErro } from '../api.ts';
 import { dataCurta, hora } from '../formato.ts';
 
 interface Props {
@@ -20,9 +20,7 @@ export function Notificacoes({ avisar }: Props) {
     api
       .notificacoes()
       .then(setLista)
-      .catch((e: unknown) =>
-        setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar o registo.'),
-      );
+      .catch((e: unknown) => setErro(mensagemDeErro(e, 'Não foi possível carregar o registo.')));
   }, [versao]);
 
   async function correr() {
@@ -35,7 +33,7 @@ export function Notificacoes({ avisar }: Props) {
       );
       setVersao((v) => v + 1);
     } catch (e) {
-      avisar(e instanceof ErroApi ? e.message : 'Não foi possível correr os lembretes.');
+      avisar(mensagemDeErro(e, 'Não foi possível correr os lembretes.'));
     } finally {
       setACorrer(false);
     }

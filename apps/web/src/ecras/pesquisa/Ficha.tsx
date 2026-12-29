@@ -7,7 +7,7 @@ import {
   type Ficha as DadosFicha,
 } from '@whoo/contracts';
 import { useEffect, useState } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { EditorDisponibilidade } from '../../componentes/EditorDisponibilidade.tsx';
 import { ProporParaPedido } from '../../componentes/ProporParaPedido.tsx';
 import { dataCurta, dia, ha, textoDisponibilidade } from '../../formato.ts';
@@ -66,7 +66,7 @@ export function Ficha({ pessoaId, podePesquisar, podePropor, avisar }: Props) {
       avisar(`${c.nome} validado.`);
       setVersao((v) => v + 1);
     } catch (x) {
-      avisar(x instanceof ErroApi ? x.message : 'Não foi possível validar.');
+      avisar(mensagemDeErro(x, 'Não foi possível validar.'));
     } finally {
       setAValidar(null);
     }

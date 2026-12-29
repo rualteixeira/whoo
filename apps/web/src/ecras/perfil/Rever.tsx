@@ -1,6 +1,6 @@
-import { ErroApi, textoValor, type Revisao } from '@whoo/contracts';
+import { textoValor, type Revisao } from '@whoo/contracts';
 import { useEffect, useState } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { dataCurta, ha } from '../../formato.ts';
 
 interface Props {
@@ -21,9 +21,7 @@ export function Rever({ avisar }: Props) {
     api
       .minhaRevisao()
       .then(setRevisao)
-      .catch((e: unknown) =>
-        setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar a revisão.'),
-      );
+      .catch((e: unknown) => setErro(mensagemDeErro(e, 'Não foi possível carregar a revisão.')));
   }, [versao]);
 
   async function confirmar(competenciaId: string, nome: string) {
@@ -33,7 +31,7 @@ export function Rever({ avisar }: Props) {
       avisar(`${nome} confirmada.`);
       setVersao((v) => v + 1);
     } catch (e) {
-      avisar(e instanceof ErroApi ? e.message : 'Não foi possível confirmar.');
+      avisar(mensagemDeErro(e, 'Não foi possível confirmar.'));
     } finally {
       setAConfirmar(null);
     }

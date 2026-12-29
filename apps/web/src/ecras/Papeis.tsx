@@ -1,6 +1,6 @@
-import { ErroApi, NOMES_PAPEIS, Papel, type PessoaComPapeis, type UtilizadorAtual } from '@whoo/contracts';
+import { NOMES_PAPEIS, Papel, type PessoaComPapeis, type UtilizadorAtual } from '@whoo/contracts';
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../api.ts';
+import { api, mensagemDeErro } from '../api.ts';
 
 const PAPEIS = Papel.options;
 
@@ -24,7 +24,7 @@ export function Papeis({ utilizador, avisar }: { utilizador: UtilizadorAtual; av
       avisar(`${NOMES_PAPEIS[papel]} ${tem ? 'retirado a' : 'atribuído a'} ${p.nome}. Ficou na auditoria.`);
       carregar();
     } catch (e) {
-      avisar(e instanceof ErroApi ? e.message : 'Não foi possível guardar.');
+      avisar(mensagemDeErro(e, 'Não foi possível guardar.'));
     }
   }
 

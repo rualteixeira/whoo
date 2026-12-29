@@ -1,6 +1,5 @@
 import {
   DECISOES_POSSIVEIS,
-  ErroApi,
   NOMES_ESTADO_ATRIBUICAO,
   NOMES_ESTADO_PEDIDO,
   textoValor,
@@ -11,7 +10,7 @@ import {
   type ResultadoPesquisa,
 } from '@whoo/contracts';
 import { useEffect, useState, type FormEvent } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import {
   dataCurta,
   dia,
@@ -77,9 +76,7 @@ export function Pedido({ pedidoId, avisar }: Props) {
     api
       .pedido(pedidoId)
       .then(setPedido)
-      .catch((e: unknown) =>
-        setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar o pedido.'),
-      );
+      .catch((e: unknown) => setErro(mensagemDeErro(e, 'Não foi possível carregar o pedido.')));
   }, [pedidoId, versao]);
 
   const podePropor = pedido?.pode.propor ?? false;
@@ -102,7 +99,7 @@ export function Pedido({ pedidoId, avisar }: Props) {
       avisar(aviso);
       setVersao((v) => v + 1);
     } catch (e) {
-      avisar(e instanceof ErroApi ? e.message : 'Não foi possível guardar.');
+      avisar(mensagemDeErro(e, 'Não foi possível guardar.'));
     } finally {
       setAGuardar(false);
     }

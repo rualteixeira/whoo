@@ -1,6 +1,6 @@
-import { ErroApi, type SugestoesCv as Sugestoes } from '@whoo/contracts';
+import type { SugestoesCv as Sugestoes } from '@whoo/contracts';
 import { useId, useState, type ChangeEvent, type FormEvent } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { textoDeDocx } from '../../docx.ts';
 
 const MAX_TEXTO = 200_000;
@@ -41,7 +41,7 @@ export function SugestoesCv() {
     try {
       setResultado(await api.sugestoesCv(texto));
     } catch (er) {
-      setErro(er instanceof ErroApi ? er.message : 'Não foi possível procurar.');
+      setErro(mensagemDeErro(er, 'Não foi possível procurar.'));
     } finally {
       setAProcurar(false);
     }

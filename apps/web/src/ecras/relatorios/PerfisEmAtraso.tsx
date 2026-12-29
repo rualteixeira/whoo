@@ -1,12 +1,11 @@
 import {
   caminhosExportacao,
-  ErroApi,
   NOMES_ESTADO_PERFIL,
   type EstadoPerfil,
   type RelatorioAtraso,
 } from '@whoo/contracts';
 import { useEffect, useState } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { Exportar } from '../../componentes/Exportar.tsx';
 import { ha } from '../../formato.ts';
 
@@ -25,9 +24,7 @@ export function PerfisEmAtraso() {
     api
       .perfisEmAtraso()
       .then(setR)
-      .catch((e: unknown) =>
-        setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar o relatório.'),
-      );
+      .catch((e: unknown) => setErro(mensagemDeErro(e, 'Não foi possível carregar o relatório.')));
   }, []);
 
   const conta = (e: EstadoPerfil) => r?.pessoas.filter((p) => p.estado === e).length ?? 0;

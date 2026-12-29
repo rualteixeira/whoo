@@ -1,12 +1,11 @@
 import {
   caminhosExportacao,
-  ErroApi,
   NOMES_ESTADO_PEDIDO,
   type EstadoPedido,
   type IndicadoresPedidos as Indicadores,
 } from '@whoo/contracts';
 import { useEffect, useState } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { Exportar } from '../../componentes/Exportar.tsx';
 
 const ESTADOS: EstadoPedido[] = ['aberto', 'em_avaliacao', 'satisfeito', 'fechado_sem_satisfacao'];
@@ -43,7 +42,7 @@ export function IndicadoresPedidos() {
         setErro(null);
       })
       .catch((e: unknown) => {
-        if (atual) setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar os indicadores.');
+        if (atual) setErro(mensagemDeErro(e, 'Não foi possível carregar os indicadores.'));
       });
     return () => {
       atual = false;

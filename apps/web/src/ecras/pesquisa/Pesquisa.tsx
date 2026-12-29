@@ -1,6 +1,5 @@
 ﻿import {
   caminhosExportacao,
-  ErroApi,
   textoValor,
   type Catalogo,
   type Chefia,
@@ -8,7 +7,7 @@
   type ResultadoPesquisa,
 } from '@whoo/contracts';
 import { useEffect, useMemo, useState } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { Exportar } from '../../componentes/Exportar.tsx';
 import {
   competenciasDe,
@@ -77,7 +76,7 @@ export function Pesquisa() {
           setErro(null);
         })
         .catch((e: unknown) => {
-          if (atual) setErro(e instanceof ErroApi ? e.message : 'Não foi possível pesquisar.');
+          if (atual) setErro(mensagemDeErro(e, 'Não foi possível pesquisar.'));
         });
     }, 250);
     return () => {

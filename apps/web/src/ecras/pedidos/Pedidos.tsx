@@ -1,12 +1,6 @@
-import {
-  ErroApi,
-  EstadoPedido,
-  NOMES_ESTADO_PEDIDO,
-  type FiltroPedidos,
-  type ListaPedidos,
-} from '@whoo/contracts';
+import { EstadoPedido, NOMES_ESTADO_PEDIDO, type FiltroPedidos, type ListaPedidos } from '@whoo/contracts';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { dia, ha, meses, textoMinimo, tituloPedido } from '../../formato.ts';
 
 export const CLASSE_ESTADO: Record<EstadoPedido, string> = {
@@ -45,7 +39,7 @@ export function Pedidos() {
         setErro(null);
       })
       .catch((e: unknown) => {
-        if (atual) setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar os pedidos.');
+        if (atual) setErro(mensagemDeErro(e, 'Não foi possível carregar os pedidos.'));
       });
     return () => {
       atual = false;

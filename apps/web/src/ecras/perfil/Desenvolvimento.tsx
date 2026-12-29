@@ -1,5 +1,4 @@
 import {
-  ErroApi,
   NOMES_ESTADO_PROPOSTA,
   NOMES_SITUACAO_CERTIFICACAO,
   NOMES_TIPO_CERTIFICACAO,
@@ -13,7 +12,7 @@ import {
   type SituacaoCertificacao,
 } from '@whoo/contracts';
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { ProporOutras } from '../../componentes/ProporOutras.tsx';
 import { dataCurta, dia } from '../../formato.ts';
 
@@ -37,7 +36,7 @@ export function Desenvolvimento({ avisar }: Props) {
     api
       .catalogo()
       .then(setCatalogo)
-      .catch((e: unknown) => setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar.'));
+      .catch((e: unknown) => setErro(mensagemDeErro(e, 'Não foi possível carregar.')));
   }, []);
 
   return (
@@ -100,7 +99,7 @@ function Certificacoes({ avisar }: Props) {
       avisar('Certificação apagada.');
       setVersao((v) => v + 1);
     } catch (e) {
-      avisar(e instanceof ErroApi ? e.message : 'Não foi possível apagar.');
+      avisar(mensagemDeErro(e, 'Não foi possível apagar.'));
     }
   }
 
@@ -265,7 +264,7 @@ function FormCertificacao({
       avisar(atual ? 'Certificação alterada.' : 'Certificação registada.');
       aoFechar(true);
     } catch (er) {
-      setErro(er instanceof ErroApi ? er.message : 'Não foi possível guardar.');
+      setErro(mensagemDeErro(er, 'Não foi possível guardar.'));
     } finally {
       setAGuardar(false);
     }
@@ -364,7 +363,7 @@ function Interesses({ catalogo, avisar }: { catalogo: Catalogo; avisar(msg: stri
     api
       .desenvolvimento()
       .then(setDados)
-      .catch((e: unknown) => setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar.'));
+      .catch((e: unknown) => setErro(mensagemDeErro(e, 'Não foi possível carregar.')));
   }, []);
 
   // D-12: a lista de interesses é a das áreas do catálogo com competências ativas.
@@ -420,7 +419,7 @@ function Interesses({ catalogo, avisar }: { catalogo: Catalogo; avisar(msg: stri
       setDados(await api.guardarDesenvolvimento(dados!));
       avisar('Interesses guardados.');
     } catch (er) {
-      setErro(er instanceof ErroApi ? er.message : 'Não foi possível guardar.');
+      setErro(mensagemDeErro(er, 'Não foi possível guardar.'));
     } finally {
       setAGuardar(false);
     }

@@ -1,5 +1,4 @@
 import {
-  ErroApi,
   NOMES_FONTES,
   textoValor,
   valoresIguais,
@@ -13,7 +12,7 @@ import {
 } from '@whoo/contracts';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ProporOutras } from '../../componentes/ProporOutras.tsx';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { dataCurta, ha, hora } from '../../formato.ts';
 
 type Respostas = Record<string, Valor>;
@@ -153,7 +152,7 @@ export function AreaQuestionario({ area, catalogo, atuais, limiarMeses, aoMudar,
       );
       aoMudar();
     } catch (e) {
-      setErro(e instanceof ErroApi ? e.message : 'Não foi possível guardar a área.');
+      setErro(mensagemDeErro(e, 'Não foi possível guardar a área.'));
     } finally {
       setAGuardar(false);
     }
@@ -312,7 +311,7 @@ function Item({
       avisar(`${c.nome}: nível confirmado.`);
       aoConfirmar();
     } catch (e) {
-      avisar(e instanceof ErroApi ? e.message : 'Não foi possível confirmar.');
+      avisar(mensagemDeErro(e, 'Não foi possível confirmar.'));
     } finally {
       setAConfirmar(false);
     }

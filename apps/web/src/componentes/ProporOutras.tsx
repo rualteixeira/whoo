@@ -1,6 +1,6 @@
-import { CampoProposta, ErroApi, NOMES_CAMPO_PROPOSTA, type ResultadoPropostas } from '@whoo/contracts';
+import { CampoProposta, NOMES_CAMPO_PROPOSTA, type ResultadoPropostas } from '@whoo/contracts';
 import { useId, useState } from 'react';
-import { api } from '../api.ts';
+import { api, mensagemDeErro } from '../api.ts';
 
 interface Props {
   /** A área do questionário; null nos campos gerais. */
@@ -36,7 +36,7 @@ export function ProporOutras({ areaCompetenciaId, avisar, aoPropor }: Props) {
         avisar(r.criadas.length === 1 ? 'Proposta enviada.' : `${r.criadas.length} propostas enviadas.`);
       aoPropor?.();
     } catch (er) {
-      setErro(er instanceof ErroApi ? er.message : 'Não foi possível enviar.');
+      setErro(mensagemDeErro(er, 'Não foi possível enviar.'));
     } finally {
       setAEnviar(false);
     }

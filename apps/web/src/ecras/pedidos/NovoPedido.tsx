@@ -1,6 +1,6 @@
-import { ErroApi, type Catalogo } from '@whoo/contracts';
+import type { Catalogo } from '@whoo/contracts';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import {
   competenciasDe,
   condicoesProntas,
@@ -66,7 +66,7 @@ export function NovoPedido({ avisar }: Props) {
       avisar('Pedido registado. Já podes propor candidatos.');
       window.location.hash = `#/pedido/${id}`;
     } catch (x) {
-      setErros([x instanceof ErroApi ? x.message : 'Não foi possível registar o pedido.']);
+      setErros([mensagemDeErro(x, 'Não foi possível registar o pedido.')]);
       setAGuardar(false);
     }
   }

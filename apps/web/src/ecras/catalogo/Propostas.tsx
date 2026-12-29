@@ -1,5 +1,4 @@
 import {
-  ErroApi,
   NOMES_CAMPO_PROPOSTA,
   NOMES_ESTADO_PROPOSTA,
   type Catalogo,
@@ -8,7 +7,7 @@ import {
   type PropostaAgrupada,
 } from '@whoo/contracts';
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { dataCurta } from '../../formato.ts';
 
 interface Props {
@@ -28,7 +27,7 @@ export function Propostas({ avisar }: Props) {
         setLista(l);
         setCatalogo(c);
       })
-      .catch((e: unknown) => setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar.'));
+      .catch((e: unknown) => setErro(mensagemDeErro(e, 'Não foi possível carregar.')));
   }, [versao]);
 
   return (
@@ -178,7 +177,7 @@ function Pendente({
             : `«${p.texto}» rejeitada.`,
       );
     } catch (er) {
-      setErro(er instanceof ErroApi ? er.message : 'Não foi possível decidir.');
+      setErro(mensagemDeErro(er, 'Não foi possível decidir.'));
       setAGuardar(false);
     }
   }

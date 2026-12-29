@@ -1,6 +1,7 @@
-import { ErroApi, type FormatoExportacao } from '@whoo/contracts';
+import type { FormatoExportacao } from '@whoo/contracts';
 import { useState } from 'react';
 import { baixar } from '../exportar.ts';
+import { mensagemDeErro } from '../api.ts';
 
 interface Props {
   /** O caminho da exportação para cada formato (ver `caminhosExportacao`). */
@@ -22,7 +23,7 @@ export function Exportar({ caminho, corpo, rotulo }: Props) {
     try {
       await baixar(caminho(formato), corpo);
     } catch (e) {
-      setErro(e instanceof ErroApi ? e.message : 'Não foi possível exportar.');
+      setErro(mensagemDeErro(e, 'Não foi possível exportar.'));
     } finally {
       setAExportar(null);
     }

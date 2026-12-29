@@ -1,6 +1,5 @@
 import {
   caminhosExportacao,
-  ErroApi,
   NIVEIS_CEFR,
   type AreaMapa,
   type Funcao,
@@ -8,7 +7,7 @@ import {
   type MapaCompetencias as Mapa,
 } from '@whoo/contracts';
 import { useEffect, useState } from 'react';
-import { api } from '../../api.ts';
+import { api, mensagemDeErro } from '../../api.ts';
 import { Exportar } from '../../componentes/Exportar.tsx';
 
 const NIVEIS = ['0', '1', '2', '3', '4'];
@@ -152,7 +151,7 @@ export function MapaCompetencias() {
         setErro(null);
       })
       .catch((e: unknown) => {
-        if (atual) setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar o mapa.');
+        if (atual) setErro(mensagemDeErro(e, 'Não foi possível carregar o mapa.'));
       });
     return () => {
       atual = false;

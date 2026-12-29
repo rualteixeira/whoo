@@ -1,6 +1,6 @@
-import { ErroApi, type ListaPartilha } from '@whoo/contracts';
+import type { ListaPartilha } from '@whoo/contracts';
 import { useEffect, useState } from 'react';
-import { api } from '../api.ts';
+import { api, mensagemDeErro } from '../api.ts';
 
 interface Props {
   /** Só quem pesquisa abre a ficha; os outros veem o nome (D-02). */
@@ -17,7 +17,7 @@ export function Partilha({ podeAbrirFicha }: Props) {
     api
       .partilha()
       .then(setLista)
-      .catch((e: unknown) => setErro(e instanceof ErroApi ? e.message : 'Não foi possível carregar.'));
+      .catch((e: unknown) => setErro(mensagemDeErro(e, 'Não foi possível carregar.')));
   }, []);
 
   const areas = lista?.areas.filter((a) => !filtro || a.areaCompetenciaId === filtro) ?? [];
