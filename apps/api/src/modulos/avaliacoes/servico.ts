@@ -9,6 +9,7 @@ import {
   type RespostaItem,
   type RespostasArea,
   type ResultadoGuardarArea,
+  type SugestoesCv,
   type TipoAvaliacao,
   type TipoEscala,
   type Valor,
@@ -27,6 +28,7 @@ import {
   type EstruturaArea,
   type InfoCompetencia,
 } from '../catalogo/servico.ts';
+import { competenciasNoTexto } from '../catalogo/propostas.ts';
 import { alvoPessoa } from '../pessoas/hierarquia.ts';
 import { limiarFrescuraMeses } from '../pessoas/servico.ts';
 
@@ -503,5 +505,22 @@ export function validar(pool: pg.Pool, u: Utilizador, pessoaId: string, competen
       autor: autorDe(u),
       depois: { competenciaId: c.canonicaId },
     });
+  });
+}
+
+// ================================================================ sugestões a partir do CV (RF31)
+
+/**
+ * As competências do catálogo que aparecem no CV, e se a pessoa já lhes respondeu. Nunca
+ * sugere um nível: só o colaborador o indica, no questionário (RF31). O texto não se guarda.
+ */
+export function sugestoesDoCv(pool: pg.Pool, u: Utilizador, texto: string): Promise<SugestoesCv> {
+  return emTransacao(pool, contexto(u), async (tx) => {
+    const encontradas = await competenciasNoTexto(tx, texto);
+    const info = await infoCompetencias(tx);
+    const atuais = (await atuaisDePessoas(tx, [u.pessoaId], info)).get(u.pessoaId)!;
+    return {
+      sugestoes: encontradas.map((c) => ({ ...c, respondida: atuais.has(c.competenciaId) })),
+    };
   });
 }

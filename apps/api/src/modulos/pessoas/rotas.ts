@@ -1,5 +1,10 @@
 import {
+  Criado,
+  Desenvolvimento,
+  GuardarCertificacao,
   GuardarDisponibilidadePedido,
+  ListaPartilha,
+  MinhasCertificacoes,
   GuardarPerfilPedido,
   ListaChefias,
   ListaPessoasComPapeis,
@@ -11,6 +16,15 @@ import {
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { analisar, exigirUtilizador, type Dependencias } from '../../http.ts';
+import {
+  alterarCertificacao,
+  apagarCertificacao,
+  criarCertificacao,
+  guardarDesenvolvimento,
+  listarPartilha,
+  minhasCertificacoes,
+  obterDesenvolvimento,
+} from './desenvolvimento.ts';
 import { guardarDisponibilidade } from './disponibilidade.ts';
 import { listarChefias } from './hierarquia.ts';
 import { guardarMeuPerfil, obterMeuPerfil } from './perfil.ts';
@@ -43,6 +57,42 @@ export async function rotasPessoas(api: FastifyInstance, d: Dependencias) {
     Perfil.parse(
       await guardarMeuPerfil(d.pool, exigirUtilizador(req), analisar(GuardarPerfilPedido, req.body)),
     ),
+  );
+
+  // RF29: certificações do próprio.
+  api.get('/eu/certificacoes', async (req) =>
+    MinhasCertificacoes.parse(await minhasCertificacoes(d.pool, exigirUtilizador(req))),
+  );
+  api.post('/eu/certificacoes', async (req, reply) => {
+    const u = exigirUtilizador(req);
+    const criada = await criarCertificacao(d.pool, u, analisar(GuardarCertificacao, req.body));
+    return reply.status(201).send(Criado.parse(criada));
+  });
+  api.put('/eu/certificacoes/:id', async (req, reply) => {
+    const u = exigirUtilizador(req);
+    const { id } = analisar(z.object({ id: Uuid }), req.params);
+    await alterarCertificacao(d.pool, u, id, analisar(GuardarCertificacao, req.body));
+    return reply.status(204).send();
+  });
+  api.delete('/eu/certificacoes/:id', async (req, reply) => {
+    const u = exigirUtilizador(req);
+    const { id } = analisar(z.object({ id: Uuid }), req.params);
+    await apagarCertificacao(d.pool, u, id);
+    return reply.status(204).send();
+  });
+
+  // RF30 e F05: interesses, funções futuras e idiomas do próprio.
+  api.get('/eu/desenvolvimento', async (req) =>
+    Desenvolvimento.parse(await obterDesenvolvimento(d.pool, exigirUtilizador(req))),
+  );
+  api.put('/eu/desenvolvimento', async (req) =>
+    Desenvolvimento.parse(
+      await guardarDesenvolvimento(d.pool, exigirUtilizador(req), analisar(Desenvolvimento, req.body)),
+    ),
+  );
+  // RF30: quem pode dar formação ou mentoria.
+  api.get('/partilha', async (req) =>
+    ListaPartilha.parse(await listarPartilha(d.pool, exigirUtilizador(req))),
   );
 
   // RF32: chefias com equipa, para o filtro da pesquisa.

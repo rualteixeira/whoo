@@ -10,6 +10,7 @@ import { autorDe, registarAuditoria } from '../auditoria/servico.ts';
 import { atuaisDePessoas, type Atual } from '../avaliacoes/servico.ts';
 import { infoCompetencias, lerCatalogo, type InfoCompetencia } from '../catalogo/servico.ts';
 import { projetosTerminados } from '../pedidos/servico.ts';
+import { certificacoesAExpirar } from '../pessoas/desenvolvimento.ts';
 import { lerHierarquia } from '../pessoas/hierarquia.ts';
 import { limiarFrescuraMeses, listarAreas } from '../pessoas/servico.ts';
 import { agendar, listaDeNomes } from './agendar.ts';
@@ -22,6 +23,10 @@ const JANELA_FIM_PROJETO_DIAS = 30;
 const MAX_TENTATIVAS = 5;
 /** O ecrã para onde apontam os convites e lembretes. */
 export const LIGACAO_REVER = '/#/rever';
+/** O ecrã das certificações (RF29). */
+export const LIGACAO_CERTIFICACOES = '/#/desenvolvimento';
+/** RF29: o alerta sai uma vez, 60 dias antes de a certificação expirar (o ecrã avisa a 90). */
+const DIAS_ALERTA_CERTIFICACAO = 60;
 
 const diaIso = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -113,6 +118,23 @@ export function gerarLembretes(pool: pg.Pool, areaId: string, agora = new Date()
       });
       if (copia) criadas++;
     }
+
+    // RF29: alerta de expiração, uma vez por certificação e validade.
+    const hoje = diaIso(agora);
+    const ate = diaIso(new Date(agora.getTime() + DIAS_ALERTA_CERTIFICACAO * DIA));
+    for (const c of await certificacoesAExpirar(tx, hoje, ate)) {
+      const nova = await agendar(tx, {
+        areaId,
+        tipo: 'certificacao_a_expirar',
+        destinatarioId: c.pessoaId,
+        referencia: `${c.id}:${c.validade}`,
+        assunto: 'Uma certificação está a expirar',
+        texto:
+          `A certificação «${c.designacao}» expira a ${c.validade}. ` +
+          'Se já a renovaste, atualiza a validade no teu perfil.',
+      });
+      if (nova) criadas++;
+    }
     return criadas;
   });
 }
@@ -147,7 +169,9 @@ export async function enviarPendentes(
         destinatarioEntraOid: oids.get(n.destinatarioId) ?? '',
         assunto: n.assunto,
         texto: n.texto,
-        ligacao: urlWeb.replace(/\/$/, '') + LIGACAO_REVER,
+        ligacao:
+          urlWeb.replace(/\/$/, '') +
+          (n.tipo === 'certificacao_a_expirar' ? LIGACAO_CERTIFICACOES : LIGACAO_REVER),
       });
     } catch {
       falhou = true;

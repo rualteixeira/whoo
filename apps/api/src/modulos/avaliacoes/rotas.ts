@@ -7,6 +7,8 @@ import {
   Rascunho,
   RespostasArea,
   ResultadoGuardarArea,
+  SugerirDoCv,
+  SugestoesCv,
   Uuid,
 } from '@whoo/contracts';
 import type { FastifyInstance } from 'fastify';
@@ -19,6 +21,12 @@ const ParamsCompetencia = z.object({ competenciaId: Uuid });
 
 /** A autoavaliação é sempre da própria pessoa: o ID vem da sessão, nunca do pedido. */
 export async function rotasAvaliacoes(api: FastifyInstance, d: Dependencias) {
+  // RF31: o texto do CV vem do browser e só serve para esta procura.
+  api.post('/eu/cv/sugestoes', async (req) => {
+    const { texto } = analisar(SugerirDoCv, req.body);
+    return SugestoesCv.parse(await s.sugestoesDoCv(d.pool, exigirUtilizador(req), texto));
+  });
+
   api.get('/eu/avaliacoes', async (req) =>
     MinhasAvaliacoes.parse(await s.minhasAvaliacoes(d.pool, exigirUtilizador(req))),
   );

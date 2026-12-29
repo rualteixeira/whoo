@@ -431,29 +431,37 @@ async function exigirTipo(tx: Transacao, codigo: string) {
 }
 
 export function criarCompetencia(pool: pg.Pool, u: Utilizador, d: CriarCompetenciaPedido) {
-  return emAdministracao(pool, u, async (tx, autor) => {
-    const g = await obterGrupo(tx, d.grupoId);
-    if (g.estado !== 'ativa') throw erros.conflito('O grupo está descontinuado.');
-    await exigirTipo(tx, d.tipo);
-    const [e] = await tx.bd.select().from(escala).where(eq(escala.id, d.escalaId));
-    if (!e) throw erros.pedidoInvalido('Escala desconhecida.');
-    const [nova] = await semDuplicados(
-      'Já existe uma competência ativa com esse nome. Acrescenta-a a este grupo.',
-      () =>
-        tx.bd
-          .insert(competencia)
-          .values({ areaId: u.areaId, nome: d.nome, tipo: d.tipo, escalaId: d.escalaId, estado: 'ativa' })
-          .returning({ id: competencia.id }),
-    );
-    await tx.bd.insert(competenciaContexto).values({
-      areaId: u.areaId,
-      competenciaId: nova!.id,
-      grupoId: g.id,
-      ordem: await proximaOrdemNoGrupo(tx, g.id),
-    });
-    await auditar(tx, u.areaId, autor, 'competencia', nova!.id, 'criada', null, { ...d });
-    return { id: nova!.id };
+  return emAdministracao(pool, u, (tx, autor) => inserirCompetencia(tx, u.areaId, autor, d));
+}
+
+/** Cria uma competência ativa num grupo, na transação dada (também usada ao aprovar uma proposta). */
+export async function inserirCompetencia(
+  tx: Transacao,
+  areaId: string,
+  autor: Autor,
+  d: CriarCompetenciaPedido,
+) {
+  const g = await obterGrupo(tx, d.grupoId);
+  if (g.estado !== 'ativa') throw erros.conflito('O grupo está descontinuado.');
+  await exigirTipo(tx, d.tipo);
+  const [e] = await tx.bd.select().from(escala).where(eq(escala.id, d.escalaId));
+  if (!e) throw erros.pedidoInvalido('Escala desconhecida.');
+  const [nova] = await semDuplicados(
+    'Já existe uma competência ativa com esse nome. Acrescenta-a a este grupo.',
+    () =>
+      tx.bd
+        .insert(competencia)
+        .values({ areaId, nome: d.nome, tipo: d.tipo, escalaId: d.escalaId, estado: 'ativa' })
+        .returning({ id: competencia.id }),
+  );
+  await tx.bd.insert(competenciaContexto).values({
+    areaId,
+    competenciaId: nova!.id,
+    grupoId: g.id,
+    ordem: await proximaOrdemNoGrupo(tx, g.id),
   });
+  await auditar(tx, areaId, autor, 'competencia', nova!.id, 'criada', null, { ...d });
+  return { id: nova!.id };
 }
 
 export function alterarCompetencia(pool: pg.Pool, u: Utilizador, id: string, d: AlterarCompetenciaPedido) {

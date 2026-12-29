@@ -33,6 +33,7 @@ import {
 } from '../avaliacoes/servico.ts';
 import { infoCompetencias, lerCatalogo, type InfoCompetencia } from '../catalogo/servico.ts';
 import { disponivelAte, lerDisponibilidades } from '../pessoas/disponibilidade.ts';
+import { certificacoesDe, hojeEmLisboa, lerDesenvolvimento } from '../pessoas/desenvolvimento.ts';
 import { chefiaDe, lerHierarquia, type Hierarquia } from '../pessoas/hierarquia.ts';
 import { limiarFrescuraMeses } from '../pessoas/servico.ts';
 
@@ -342,6 +343,36 @@ export function ficha(pool: pg.Pool, u: Utilizador, pessoaId: string): Promise<F
       .filter((a) => a.competencias.length > 0);
 
     const disponibilidade = (await lerDisponibilidades(tx, [pessoaId])).get(pessoaId) ?? null;
+
+    // RF29: as obtidas e em preparação; as de interesse ficam só para o próprio.
+    const certificacoes = (await certificacoesDe(tx, pessoaId, hojeEmLisboa()))
+      .filter((c) => c.tipo !== 'interesse' || pessoaId === u.pessoaId)
+      .map((c) => ({
+        nome: c.designacao,
+        tipo: c.tipo,
+        entidade: c.entidade,
+        ano: c.ano,
+        validade: c.validade,
+        situacao: c.situacao,
+      }));
+    // RF30 e D-44: partilhar é público na área; o que quer desenvolver, não.
+    const dev = await lerDesenvolvimento(tx, pessoaId);
+    const nomeArea = new Map(catalogo.areas.map((a) => [a.id, a.nome]));
+    const nomesDe = (ids: string[]) =>
+      ids
+        .flatMap((id) => (nomeArea.has(id) ? [nomeArea.get(id)!] : []))
+        .sort((a, b) => a.localeCompare(b, 'pt-PT'));
+    const podePartilhar = nomesDe(
+      dev.interesses.filter((i) => i.podePartilhar).map((i) => i.areaCompetenciaId),
+    );
+    const querDesenvolver = pode.verInteressesDe(u, alvo)
+      ? dev.interesses
+          .filter((i) => i.querDesenvolver && nomeArea.has(i.areaCompetenciaId))
+          .map((i) => ({ area: nomeArea.get(i.areaCompetenciaId)!, prioritario: i.prioritario }))
+          .sort(
+            (a, b) => Number(b.prioritario) - Number(a.prioritario) || a.area.localeCompare(b.area, 'pt-PT'),
+          )
+      : undefined;
     return {
       pessoaId,
       nome: p.nome,
@@ -356,7 +387,9 @@ export function ficha(pool: pg.Pool, u: Utilizador, pessoaId: string): Promise<F
       podeValidar: pode.validar(u, alvo),
       limiarFrescuraMeses: limiar,
       areas,
-      certificacoes: [],
+      certificacoes,
+      podePartilhar,
+      ...(querDesenvolver ? { querDesenvolver } : {}),
     };
   });
 }

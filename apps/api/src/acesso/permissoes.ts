@@ -71,6 +71,11 @@ export const pode = {
   /** D-13: a chefia vê a sua cadeia; o admin vê a área. */
   verPerfisEmAtraso: (u: Utilizador) => u.ehTeamLead || tem(u, 'gestor_competencias'),
   perfisEmAtrasoDaArea: (u: Utilizador) => tem(u, 'gestor_competencias'),
+
+  // Desenvolvimento (RF30, D-44). Interesses servem planos de formação, não a alocação.
+  /** O que a pessoa quer desenvolver: o próprio, a cadeia de chefias acima e o admin. */
+  verInteressesDe: (u: Utilizador, alvo: AlvoPessoa) =>
+    alvo.pessoaId === u.pessoaId || tem(u, 'gestor_competencias') || alvo.cadeiaChefias.includes(u.entraOid),
 };
 
 export function exigir(permitido: boolean, mensagem?: string): void {
