@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "ambiente": { "value": "piloto" },
+    "localizacao": { "value": "westeurope" },
+    "prefixo": { "value": "whoo" },
+    "administradorBd": { "value": "whooadmin" },
+    "grupoAdministradoresId": { "value": "00000000-0000-0000-0000-000000000000" },
+    "entraClientId": { "value": "00000000-0000-0000-0000-000000000000" },
+    "adminInicialOid": { "value": "" },
+    "urlPublica": { "value": "" }
+  }
+}

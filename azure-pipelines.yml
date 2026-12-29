@@ -66,6 +66,12 @@ stages:
             displayName: Build
 
           - script: |
+              az bicep install
+              az bicep build --file infra/main.bicep --stdout > /dev/null
+              az bicep lint --file infra/main.bicep
+            displayName: Validar o Bicep (sem deploy)
+
+          - script: |
               pnpm --filter @whoo/web exec playwright install --with-deps chromium
               pnpm test:e2e
             displayName: Testes e2e e acessibilidade (Playwright + axe)
