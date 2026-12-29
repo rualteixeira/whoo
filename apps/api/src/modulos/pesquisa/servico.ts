@@ -1,13 +1,12 @@
 // Pesquisa e ficha do colaborador (RF07 a RF10, RF32). Este módulo só lê: pode ler as tabelas
 // dos outros módulos, mas os cálculos de valor atual e de validação são os do módulo de
 // avaliações, para haver uma só regra.
-import {
-  margem,
-  type CompetenciaResultado,
-  type Ficha,
-  type PesquisaNormalizada,
-  type PessoaResultado,
-  type ResultadoPesquisa,
+import type {
+  CompetenciaResultado,
+  Ficha,
+  PesquisaNormalizada,
+  PessoaResultado,
+  ResultadoPesquisa,
 } from '@whoo/contracts';
 import { and, asc, inArray, max, ne } from 'drizzle-orm';
 import type pg from 'pg';
@@ -37,13 +36,9 @@ import { certificacoesDe, hojeEmLisboa, lerDesenvolvimento } from '../pessoas/de
 import { chefiaDe, lerHierarquia, type Hierarquia } from '../pessoas/hierarquia.ts';
 import { limiarFrescuraMeses } from '../pessoas/servico.ts';
 import { limiteFrescura } from '../avaliacoes/frescura.ts';
+import { avaliarCondicoes, maisFortes } from './adequacao.ts';
 
 const contexto = (u: Utilizador) => ({ areaId: u.areaId, entraOid: u.entraOid });
-
-/** Bónus por nível validado, para desempatar a adequação (RF09). */
-const BONUS_VALIDADO = 0.5;
-/** Sem condições, mostra-se as competências mais fortes de cada pessoa. */
-const MAIS_FORTES = 3;
 
 function agruparPorPessoa(linhas: Linha[]) {
   const r = new Map<string, Linha[]>();
@@ -209,29 +204,9 @@ export function pesquisar(pool: pg.Pool, u: Utilizador, p: PesquisaNormalizada):
       const atuais = calcularAtuais(linhas, info);
       const e: Estado = { atuais, validacoes: calcularValidacoes(linhas, info, atuais) };
 
-      let adequacao = 0;
-      const encontradas: string[] = [];
-      let cumpre = true;
-      for (const alternativas of condicoes) {
-        let melhor: { canonicaId: string; pontos: number } | null = null;
-        for (const a of alternativas) {
-          const atual = atuais.get(a.canonicaId);
-          if (!atual) continue; // sem resposta não cumpre (regra 4)
-          const validada = e.validacoes.has(a.canonicaId);
-          if (p.soValidados && !validada) continue;
-          const m = margem(atual.valor, a.minimo); // N/A nunca cumpre (regra 3)
-          if (m === null) continue;
-          const pontos = m + (validada ? BONUS_VALIDADO : 0);
-          if (!melhor || pontos > melhor.pontos) melhor = { canonicaId: a.canonicaId, pontos };
-        }
-        if (!melhor) {
-          cumpre = false;
-          break;
-        }
-        adequacao += melhor.pontos;
-        if (!encontradas.includes(melhor.canonicaId)) encontradas.push(melhor.canonicaId);
-      }
-      if (!cumpre) continue;
+      const adequacao = avaliarCondicoes(condicoes, atuais, e.validacoes, p.soValidados);
+      if (!adequacao) continue;
+      const { encontradas } = adequacao;
 
       let competencias: CompetenciaResultado[];
       let atualizadoEm: Date | null;
@@ -240,20 +215,9 @@ export function pesquisar(pool: pg.Pool, u: Utilizador, p: PesquisaNormalizada):
         // D-04: a confirmação mais antiga entre as competências procuradas.
         atualizadoEm = new Date(Math.min(...encontradas.map((c) => atuais.get(c)!.em.getTime())));
       } else {
-        competencias = [...atuais.values()]
-          .filter(
-            (a) =>
-              a.valor.tipo === 'nivel' && a.valor.nivel > 0 && info.get(a.canonicaId)?.estado === 'ativa',
-          )
-          .sort(
-            (a, b) =>
-              (b.valor.tipo === 'nivel' ? b.valor.nivel : 0) -
-                (a.valor.tipo === 'nivel' ? a.valor.nivel : 0) ||
-              Number(e.validacoes.has(b.canonicaId)) - Number(e.validacoes.has(a.canonicaId)) ||
-              (info.get(a.canonicaId)?.nome ?? '').localeCompare(info.get(b.canonicaId)?.nome ?? '', 'pt-PT'),
-          )
-          .slice(0, MAIS_FORTES)
-          .map((a) => resultadoDe(a.canonicaId, e, info, h, limite));
+        competencias = maisFortes(atuais, e.validacoes, info).map((a) =>
+          resultadoDe(a.canonicaId, e, info, h, limite),
+        );
         atualizadoEm = revisoes.get(x.id) ?? null;
       }
 
@@ -268,7 +232,7 @@ export function pesquisar(pool: pg.Pool, u: Utilizador, p: PesquisaNormalizada):
         competencias,
         atualizadoEm: atualizadoEm ? atualizadoEm.toISOString() : null,
         desatualizado: atualizadoEm !== null && atualizadoEm < limite,
-        adequacao,
+        adequacao: adequacao.pontos,
       });
     }
 
