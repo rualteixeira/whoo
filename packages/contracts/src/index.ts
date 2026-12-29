@@ -10,4 +10,5 @@ export * from './pesquisa.ts';
 export * from './pedidos.ts';
 export * from './notificacoes.ts';
 export * from './desenvolvimento.ts';
+export * from './relatorios.ts';
 export * from './cliente.ts';

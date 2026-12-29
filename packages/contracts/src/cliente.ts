@@ -48,6 +48,13 @@ import {
 } from './pedidos.ts';
 import { ListaNotificacoes, RelatorioAtraso, ResultadoLembretes, Revisao } from './notificacoes.ts';
 import { Perfil, type GuardarPerfilPedido } from './perfil.ts';
+import {
+  IndicadoresPedidos,
+  MapaCompetencias,
+  type FiltroIndicadores,
+  type FiltroMapa,
+  type FormatoExportacao,
+} from './relatorios.ts';
 import { Ficha, ResultadoPesquisa, type PesquisaPedido } from './pesquisa.ts';
 import {
   ListaChefias,
@@ -93,6 +100,27 @@ export class ErroApi extends Error {
 }
 
 const enc = encodeURIComponent;
+
+/** "?a=1&b=2", sem os valores nulos ou vazios. */
+export function consulta(valores: Record<string, string | number | boolean | null | undefined>): string {
+  const partes = Object.entries(valores)
+    .filter(([, v]) => v !== null && v !== undefined && v !== '')
+    .map(([k, v]) => `${enc(k)}=${enc(String(v))}`);
+  return partes.length ? `?${partes.join('&')}` : '';
+}
+
+/**
+ * RF22: o caminho (depois de /api/v1) que devolve o ficheiro. A pesquisa é POST, com a mesma
+ * pesquisa no corpo; os relatórios são GET, com os mesmos filtros do ecrã.
+ */
+export const caminhosExportacao = {
+  pesquisa: (formato: FormatoExportacao) => `/pesquisa/exportar${consulta({ formato })}`,
+  atraso: (formato: FormatoExportacao) => `/relatorios/atraso/exportar${consulta({ formato })}`,
+  mapa: (formato: FormatoExportacao, f: FiltroMapa = {}) =>
+    `/relatorios/competencias/exportar${consulta({ formato, ...f })}`,
+  pedidos: (formato: FormatoExportacao, f: FiltroIndicadores = {}) =>
+    `/relatorios/pedidos/exportar${consulta({ formato, ...f })}`,
+};
 
 export function criarClienteApi(opcoes: OpcoesCliente) {
   const base = opcoes.urlBase.replace(/\/$/, '') + '/api/v1';
@@ -210,6 +238,12 @@ export function criarClienteApi(opcoes: OpcoesCliente) {
     // Revisão, lembretes e perfis em atraso (RF17 a RF19, RF32)
     minhaRevisao: () => pedir(Revisao, 'GET', '/eu/revisao'),
     perfisEmAtraso: () => pedir(RelatorioAtraso, 'GET', '/relatorios/atraso'),
+
+    // Relatórios (RF20, RF21)
+    mapaCompetencias: (f: FiltroMapa = {}) =>
+      pedir(MapaCompetencias, 'GET', `/relatorios/competencias${consulta({ ...f })}`),
+    indicadoresPedidos: (f: FiltroIndicadores = {}) =>
+      pedir(IndicadoresPedidos, 'GET', `/relatorios/pedidos${consulta({ ...f })}`),
     notificacoes: () => pedir(ListaNotificacoes, 'GET', '/notificacoes'),
     correrLembretes: () => pedir(ResultadoLembretes, 'POST', '/notificacoes/lembretes'),
 
