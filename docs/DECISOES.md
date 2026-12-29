@@ -163,6 +163,7 @@ Aprovadas na fase 0, a 2026-12-22.
 - Em aberto no documento: o RF18 pede um convite "no fim de um projeto", mas o Whoo não guarda projetos, só pedidos.
 - Decisão: um projeto termina na data de início mais a duração de um pedido satisfeito. Cada pessoa atribuída recebe um convite para rever as competências do pedido, uma só vez por pedido, se o fim calhar nos últimos 30 dias. Pedidos fechados sem satisfação não geram convite.
 - Para mudar: `projetosTerminados` em `modulos/pedidos/servico.ts` e `JANELA_FIM_PROJETO_DIAS` em `modulos/notificacoes/servico.ts`.
+- Confirmada a 2026-12-29.
 
 ### D-39. Lembrete trimestral e cópia ao team lead (provisória)
 
@@ -172,6 +173,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - quem nunca respondeu não recebe o lembrete trimestral, porque não tem nada para confirmar, mas aparece como "sem respostas" no RF19;
   - a cópia vai à chefia direta ativa e só diz quantas competências estão por confirmar, nunca quais nem os níveis, com o aviso de que não serve para avaliação de desempenho.
 - Para mudar: `gerarLembretes` em `modulos/notificacoes/servico.ts`.
+- Confirmada a 2026-12-29.
 
 ### D-40. Envio das notificações e convites respondidos (provisória)
 
@@ -182,12 +184,14 @@ Aprovadas na fase 0, a 2026-12-22.
   - um convite fica respondido para cada competência confirmada ou alterada depois dele; "Rever competências" mostra os convites dos últimos 6 meses;
   - o texto das mensagens nunca leva níveis.
 - Para mudar: `WHOO_NOTIFICACOES` e um adaptador novo em `modulos/notificacoes/canal.ts`.
+- Confirmada a 2026-12-29.
 
 ### D-41. O que mostra o relatório de perfis em atraso (provisória)
 
 - Complementa a D-13. O relatório só mostra contagens e datas: competências respondidas, por confirmar e a data da última revisão. Nunca mostra níveis.
 - Estados: "em atraso" (alguma competência com mais de 3 meses), "sem respostas" e "em dia".
 - Um team lead é quem tem alguém ativo abaixo de si no Entra ID.
+- Confirmada a 2026-12-29.
 
 ## Projeto e ambiente
 

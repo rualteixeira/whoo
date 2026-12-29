@@ -1,6 +1,6 @@
 ﻿# Whoo: plano de desenvolvimento
 
-Estado: fases 0 a 4 aprovadas; fase 5 feita, à espera de aprovação.
+Estado: fases 0 a 5 aprovadas; fase 6 em curso.
 Última atualização: 2026-12-29.
 
 O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
@@ -223,7 +223,7 @@ Resultado (29/12/2026, ramo `fase-4-pedidos`):
 
 Falta: o contador "por satisfazer" ao lado de "Pedidos de recursos" no menu, que o protótipo tem. O convite de revisão a quem é proposto fica para a fase 5 (RF18).
 
-### Fase 5. Atualização, lembretes e notificações 🔎
+### Fase 5. Atualização, lembretes e notificações ✅
 
 Tarefas:
 
@@ -261,7 +261,7 @@ Resultado (29/12/2026, ramo `fase-5-lembretes`):
 
 Falta: o contador "por satisfazer" no menu (fase 4) e o contador de perfis em atraso ao lado de "Perfis em atraso", que o protótipo tem. O Teams e o email reais dependem de acesso (D-40).
 
-### Fase 6. Certificações, propostas, interesses e CV
+### Fase 6. Certificações, propostas, interesses e CV ⏳
 
 Critérios de aceitação: certificações com todos os campos e alerta de expiração (RF29); texto livre gera propostas que o gestor do catálogo aprova, funde ou rejeita (RF25); interesses usam as áreas do catálogo e permitem procurar quem dá formação (RF30); o CV sugere competências sem nível, e só o colaborador indica o nível (RF31).
 
