@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { carregarAvaliacoesFicticias } from '../src/bd/avaliacoes-ficticias.ts';
 import { emTransacao } from '../src/bd/contexto.ts';
 import { avaliacao, pessoa } from '../src/bd/esquema.ts';
+import { carregarPedidosFicticios } from '../src/bd/pedidos-ficticios.ts';
 import { AREA_FICTICIA } from '../src/modulos/pessoas/dados-ficticios.ts';
 import { criarAmbiente, OID, oidFicticio, type Ambiente } from './ajuda/ambiente.ts';
 import { clienteDe } from './ajuda/cliente.ts';
@@ -43,5 +44,18 @@ describe('avaliações fictícias', () => {
     expect(comDados.some((p) => !p.desatualizado)).toBe(true);
     expect(r.pessoas.some((p) => p.competencias.some((c) => c.validacao))).toBe(true);
     expect(r.pessoas.some((p) => p.disponibilidade?.estado === 'em_projeto')).toBe(true);
+  });
+});
+
+describe('pedidos fictícios', () => {
+  it('carregam uma só vez, com um pedido em cada estado', async () => {
+    expect(await carregarPedidosFicticios(amb.pool, A)).toBe(true);
+    expect(await carregarPedidosFicticios(amb.pool, A)).toBe(false);
+    const app = await amb.criarApp();
+    const luisa = clienteDe(app, await amb.entrar(app, oidFicticio(3)));
+    const r = await luisa.pedidos();
+    expect(r.porEstado).toEqual({ aberto: 1, em_avaliacao: 1, satisfeito: 1, fechado_sem_satisfacao: 1 });
+    const satisfeito = r.pedidos.find((p) => p.estado === 'satisfeito')!;
+    expect(satisfeito).toMatchObject({ quantidade: 1, atribuidos: 1 });
   });
 });

@@ -10,10 +10,11 @@ import { criarDiretorioSimulado } from '../modulos/pessoas/diretorio-simulado.ts
 import { atribuirPapeisPeloSistema, sincronizarArea } from '../modulos/pessoas/servico.ts';
 import { criarArea } from './areas.ts';
 import { carregarAvaliacoesFicticias } from './avaliacoes-ficticias.ts';
+import { carregarPedidosFicticios } from './pedidos-ficticios.ts';
 
 /**
  * Área fictícia + sincronização com o diretório simulado + papéis fictícios + catálogo fictício
- * + avaliações, validações, perfis e disponibilidades fictícios.
+ * + avaliações, validações, perfis e disponibilidades fictícios + pedidos fictícios.
  */
 export async function carregarDadosFicticios(
   urlMigrador: string,
@@ -27,5 +28,6 @@ export async function carregarDadosFicticios(
   await atribuirPapeisPeloSistema(pool, AREA_FICTICIA.id, papeis);
   await carregarCatalogoFicticio(pool, AREA_FICTICIA.id);
   await carregarAvaliacoesFicticias(pool, AREA_FICTICIA.id);
+  await carregarPedidosFicticios(pool, AREA_FICTICIA.id);
   return r;
 }
