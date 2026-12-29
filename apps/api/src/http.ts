@@ -5,6 +5,7 @@ import type { ProvedorEntra, VerificadorToken } from './acesso/entra.ts';
 import type { Utilizador } from './acesso/permissoes.ts';
 import type { Config } from './config.ts';
 import { erros } from './erros.ts';
+import type { CanalNotificacoes } from './modulos/notificacoes/canal.ts';
 import type { DiretorioPessoas } from './modulos/pessoas/diretorio.ts';
 import type { UtilizadorCompleto } from './modulos/pessoas/servico.ts';
 
@@ -14,6 +15,8 @@ export interface Dependencias {
   diretorio: DiretorioPessoas;
   provedorEntra: ProvedorEntra | null;
   verificadorToken: VerificadorToken | null;
+  /** Teams e email (RF18). Sem canal, as notificações ficam pendentes. */
+  canal?: CanalNotificacoes;
   /** false nos testes; nos outros casos, logs JSON sem dados pessoais. */
   logs?: boolean;
 }

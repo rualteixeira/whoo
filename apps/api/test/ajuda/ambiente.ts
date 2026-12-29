@@ -13,6 +13,7 @@ import {
   oidFicticio,
 } from '../../src/modulos/pessoas/dados-ficticios.ts';
 import { carregarCatalogoFicticio } from '../../src/modulos/catalogo/dados-ficticios.ts';
+import { criarCanalSimulado } from '../../src/modulos/notificacoes/canal.ts';
 import { criarDiretorioSimulado } from '../../src/modulos/pessoas/diretorio-simulado.ts';
 import type { PessoaDiretorio } from '../../src/modulos/pessoas/diretorio.ts';
 import { atribuirPapeisPeloSistema, sincronizarArea } from '../../src/modulos/pessoas/servico.ts';
@@ -118,6 +119,7 @@ export async function criarAmbiente(): Promise<Ambiente> {
         diretorio,
         provedorEntra: null,
         verificadorToken,
+        canal: criarCanalSimulado(),
         logs: false,
       });
       apps.push(app);

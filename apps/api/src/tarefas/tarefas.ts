@@ -1,8 +1,17 @@
 import { PgBoss } from 'pg-boss';
 import type pg from 'pg';
+import type { CanalNotificacoes } from '../modulos/notificacoes/canal.ts';
+import { enviarDeTodasAsAreas, lembretesDeTodasAsAreas } from '../modulos/notificacoes/servico.ts';
 import type { DiretorioPessoas } from '../modulos/pessoas/diretorio.ts';
 import { listarAreas, sincronizarArea } from '../modulos/pessoas/servico.ts';
-import { CRON_SINCRONIZACAO, ESQUEMA_TAREFAS, FILAS, FUSO_HORARIO } from './opcoes.ts';
+import {
+  CRON_ENVIO,
+  CRON_LEMBRETES,
+  CRON_SINCRONIZACAO,
+  ESQUEMA_TAREFAS,
+  FILAS,
+  FUSO_HORARIO,
+} from './opcoes.ts';
 
 export interface Registo {
   info(obj: object, msg: string): void;
@@ -30,6 +39,7 @@ export async function iniciarTarefas(
   pool: pg.Pool,
   diretorio: DiretorioPessoas,
   log: Registo,
+  notificacoes: { canal: CanalNotificacoes; urlWeb: string },
 ) {
   const boss = new PgBoss({
     connectionString: urlBd,
@@ -44,6 +54,19 @@ export async function iniciarTarefas(
   await boss.schedule(FILAS.sincronizarPessoas, CRON_SINCRONIZACAO, null, { tz: FUSO_HORARIO });
   await boss.work(FILAS.sincronizarPessoas, async () => {
     await sincronizarTodasAsAreas(pool, diretorio, log);
+  });
+
+  // RF18 e RF32: convites de fim de projeto, lembretes trimestrais e cópias ao team lead.
+  const { canal, urlWeb } = notificacoes;
+  await boss.createQueue(FILAS.lembretes);
+  await boss.schedule(FILAS.lembretes, CRON_LEMBRETES, null, { tz: FUSO_HORARIO });
+  await boss.work(FILAS.lembretes, async () => {
+    await lembretesDeTodasAsAreas(pool, canal, urlWeb, log);
+  });
+  await boss.createQueue(FILAS.enviar);
+  await boss.schedule(FILAS.enviar, CRON_ENVIO, null, { tz: FUSO_HORARIO });
+  await boss.work(FILAS.enviar, async () => {
+    await enviarDeTodasAsAreas(pool, canal, urlWeb);
   });
   return boss;
 }

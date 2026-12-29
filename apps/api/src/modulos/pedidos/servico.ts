@@ -23,6 +23,7 @@ import { atribuicao, pedido, pedidoCompetencia, pedidoEvento } from '../../bd/es
 import { erros } from '../../erros.ts';
 import { autorDe, registarAuditoria } from '../auditoria/servico.ts';
 import { infoCompetencias, type InfoCompetencia } from '../catalogo/servico.ts';
+import { agendarConviteProposta } from '../notificacoes/agendar.ts';
 import { pesquisar } from '../pesquisa/servico.ts';
 import { lerHierarquia, type Hierarquia } from '../pessoas/hierarquia.ts';
 
@@ -36,6 +37,9 @@ const ref = (h: Hierarquia, pessoaId: string) => ({
   pessoaId,
   nome: h.porId(pessoaId)?.nome ?? 'Pessoa desconhecida',
 });
+
+const titulo = (p: Pick<LinhaPedido, 'cliente' | 'oportunidade'>) =>
+  [p.cliente, p.oportunidade].filter(Boolean).join(' · ');
 
 const minimoDe = (l: LinhaCompetencia): Minimo =>
   l.cefrMinimo ? { tipo: 'cefr', cefr: l.cefrMinimo } : { tipo: 'nivel', nivel: l.nivelMinimo ?? 0 };
@@ -376,6 +380,16 @@ export function propor(pool: pg.Pool, u: Utilizador, id: string, pessoaId: strin
       autor: autorDe(u),
       depois: { pedidoId: id, pessoaId, estado: 'proposto' },
     });
+    // RF18: convite para rever as competências pedidas, na mesma transação.
+    const info = await infoCompetencias(tx);
+    const comp = await tx.bd.select().from(pedidoCompetencia).where(eq(pedidoCompetencia.pedidoId, id));
+    await agendarConviteProposta(tx, {
+      areaId: u.areaId,
+      atribuicaoId: nova!.id,
+      pessoaId,
+      tituloPedido: titulo(p),
+      competencias: comp.map((c) => ({ id: c.competenciaId, nome: info.get(c.competenciaId)?.nome ?? '?' })),
+    });
     // D-07: a primeira proposta passa o pedido a "em avaliação".
     if (p.estado === 'aberto') await mudarEstado(tx, u, p, 'em_avaliacao');
   });
@@ -438,4 +452,60 @@ export function fecharSemSatisfacao(pool: pg.Pool, u: Utilizador, id: string, mo
     exigirAtivo(p);
     await mudarEstado(tx, u, p, 'fechado_sem_satisfacao', motivo);
   });
+}
+
+// ================================================================ fim de projeto (RF18)
+
+export interface ProjetoTerminado {
+  pedidoId: string;
+  titulo: string;
+  fim: string;
+  pessoaIds: string[];
+  competencias: { id: string; nome: string }[];
+}
+
+/** Soma meses a uma data AAAA-MM-DD. */
+export function somarMeses(data: string, meses: number): string {
+  const [a, m, d] = data.split('-').map(Number) as [number, number, number];
+  const r = new Date(Date.UTC(a, m - 1 + meses, d));
+  // 31 de janeiro + 1 mês dá o último dia de fevereiro, não 3 de março.
+  if (r.getUTCDate() !== d) r.setUTCDate(0);
+  return r.toISOString().slice(0, 10);
+}
+
+/**
+ * D-38: o projeto de um pedido satisfeito termina no início mais a duração. Devolve os que
+ * terminaram entre `de` e `ate` (inclusive), com as pessoas atribuídas.
+ */
+export async function projetosTerminados(
+  tx: Transacao,
+  de: string,
+  ate: string,
+): Promise<ProjetoTerminado[]> {
+  const satisfeitos = await tx.bd.select().from(pedido).where(eq(pedido.estado, 'satisfeito'));
+  const terminados = satisfeitos
+    .map((p) => ({ p, fim: somarMeses(p.dataInicio, p.duracaoMeses) }))
+    .filter((x) => x.fim >= de && x.fim <= ate);
+  if (!terminados.length) return [];
+  const ids = terminados.map((x) => x.p.id);
+  const info = await infoCompetencias(tx);
+  const comp = agrupar(
+    await tx.bd.select().from(pedidoCompetencia).where(inArray(pedidoCompetencia.pedidoId, ids)),
+  );
+  const atrib = agrupar(
+    await tx.bd
+      .select()
+      .from(atribuicao)
+      .where(and(inArray(atribuicao.pedidoId, ids), eq(atribuicao.estado, 'atribuido'))),
+  );
+  return terminados.map(({ p, fim }) => ({
+    pedidoId: p.id,
+    titulo: titulo(p),
+    fim,
+    pessoaIds: (atrib.get(p.id) ?? []).map((a) => a.pessoaId),
+    competencias: (comp.get(p.id) ?? []).map((c) => ({
+      id: c.competenciaId,
+      nome: info.get(c.competenciaId)?.nome ?? '?',
+    })),
+  }));
 }

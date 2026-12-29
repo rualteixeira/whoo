@@ -22,6 +22,8 @@ export interface Config {
   entra: ConfigEntra | null;
   adminInicialOid: string | null;
   tarefasLigadas: boolean;
+  /** Teams e email: simulado só em development ou test; desligado deixa-as pendentes. */
+  notificacoes: 'simulado' | 'desligado';
 }
 
 export class ErroConfiguracao extends Error {
@@ -47,6 +49,14 @@ export function lerConfig(env: Record<string, string | undefined> = process.env)
   const diretorio = env['WHOO_DIRETORIO'] === 'graph' ? 'graph' : env['WHOO_DIRETORIO'] ? 'simulado' : null;
   if (diretorio === 'simulado' && producao) {
     throw new ErroConfiguracao('O diretório simulado de pessoas não pode ser usado em produção.');
+  }
+
+  const notificacoes = env['WHOO_NOTIFICACOES'] ?? (producao ? 'desligado' : 'simulado');
+  if (notificacoes !== 'simulado' && notificacoes !== 'desligado') {
+    throw new ErroConfiguracao('WHOO_NOTIFICACOES tem de ser "simulado" ou "desligado".');
+  }
+  if (notificacoes === 'simulado' && producao) {
+    throw new ErroConfiguracao('As notificações simuladas não podem ser usadas em produção.');
   }
 
   const entraCampos = {
@@ -85,5 +95,6 @@ export function lerConfig(env: Record<string, string | undefined> = process.env)
     entra: entraPreenchido ? (entraCampos as ConfigEntra) : null,
     adminInicialOid: adminInicial,
     tarefasLigadas: env['WHOO_TAREFAS'] !== '0',
+    notificacoes,
   };
 }

@@ -15,6 +15,20 @@ const ENTRA = {
   ENTRA_REDIRECT_URI: 'https://whoo.exemplo.invalid/api/v1/auth/callback',
 };
 
+describe('notificações simuladas só em desenvolvimento (RF18)', () => {
+  it('recusa arrancar em produção com as notificações simuladas', () => {
+    expect(() =>
+      lerConfig({ ...BASE, ...ENTRA, NODE_ENV: 'production', WHOO_NOTIFICACOES: 'simulado' }),
+    ).toThrow(/notificações simuladas/i);
+  });
+
+  it('em produção ficam desligadas por omissão; em desenvolvimento, simuladas', () => {
+    expect(lerConfig({ ...BASE, ...ENTRA, NODE_ENV: 'production' }).notificacoes).toBe('desligado');
+    expect(lerConfig({ ...BASE, NODE_ENV: 'development' }).notificacoes).toBe('simulado');
+    expect(() => lerConfig({ ...BASE, NODE_ENV: 'development', WHOO_NOTIFICACOES: 'teams' })).toThrow();
+  });
+});
+
 describe('login simulado só em desenvolvimento (RF23)', () => {
   it('recusa arrancar em produção com o login simulado ligado', () => {
     expect(() => lerConfig({ ...BASE, ...ENTRA, NODE_ENV: 'production', WHOO_LOGIN_SIMULADO: '1' })).toThrow(

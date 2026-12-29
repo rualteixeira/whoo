@@ -4,6 +4,7 @@ import { criarBaseTemporaria } from '../bd/base-temporaria.ts';
 import { carregarDadosFicticios } from '../bd/dados-ficticios.ts';
 import { criarPool } from '../bd/contexto.ts';
 import { lerConfig } from '../config.ts';
+import { criarCanalSimulado } from '../modulos/notificacoes/canal.ts';
 import { criarDiretorioSimulado } from '../modulos/pessoas/diretorio-simulado.ts';
 import { construirServidor } from '../servidor.ts';
 import { guardarEstadoE2e, limparEstadoE2e } from './e2e-estado.ts';
@@ -29,6 +30,7 @@ const app = await construirServidor({
   diretorio: criarDiretorioSimulado(),
   provedorEntra: null,
   verificadorToken: null,
+  canal: criarCanalSimulado(),
   logs: false,
 });
 await app.listen({ port: config.porta, host: '127.0.0.1' });

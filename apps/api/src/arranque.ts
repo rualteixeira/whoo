@@ -2,6 +2,7 @@ import { criarProvedorEntra, criarVerificadorToken } from './acesso/entra.ts';
 import { criarPool } from './bd/contexto.ts';
 import type { Config } from './config.ts';
 import type { Dependencias } from './http.ts';
+import { criarCanalDesligado, criarCanalSimulado } from './modulos/notificacoes/canal.ts';
 import { criarDiretorioGraph } from './modulos/pessoas/diretorio-graph.ts';
 import { criarDiretorioSimulado } from './modulos/pessoas/diretorio-simulado.ts';
 import type { DiretorioPessoas } from './modulos/pessoas/diretorio.ts';
@@ -21,5 +22,6 @@ export function criarDependencias(config: Config): Dependencias {
     diretorio,
     provedorEntra: config.entra ? criarProvedorEntra(config.entra) : null,
     verificadorToken: config.entra ? criarVerificadorToken(config.entra) : null,
+    canal: config.notificacoes === 'simulado' ? criarCanalSimulado() : criarCanalDesligado(),
   };
 }

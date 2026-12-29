@@ -64,6 +64,13 @@ export const pode = {
   decidirAtribuicao: (u: Utilizador) => tem(u, 'gestor_recursos'),
   /** Passar a "em avaliação" à mão e fechar sem satisfação (D-07). */
   gerirEstadoPedido: (u: Utilizador) => tem(u, 'gestor_recursos'),
+
+  // Atualização e lembretes (RF18, RF19, D-13).
+  /** O registo do que se envia e o "correr agora" são de administração. */
+  verNotificacoes: (u: Utilizador) => tem(u, 'gestor_competencias'),
+  /** D-13: a chefia vê a sua cadeia; o admin vê a área. */
+  verPerfisEmAtraso: (u: Utilizador) => u.ehTeamLead || tem(u, 'gestor_competencias'),
+  perfisEmAtrasoDaArea: (u: Utilizador) => tem(u, 'gestor_competencias'),
 };
 
 export function exigir(permitido: boolean, mensagem?: string): void {

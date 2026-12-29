@@ -13,7 +13,7 @@ import {
   type TipoEscala,
   type Valor,
 } from '@whoo/contracts';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import type pg from 'pg';
 import { exigir, pode, type Utilizador } from '../../acesso/permissoes.ts';
 import { emTransacao, type Transacao } from '../../bd/contexto.ts';
@@ -128,6 +128,28 @@ export function calcularValidacoes(
     if (!valoresIguais(atual.valor, valorDe(v))) continue;
     r.set(c, { em: v.em, autorPessoaId: v.autorPessoaId });
   }
+  return r;
+}
+
+/**
+ * Para os outros módulos (lembretes, relatórios): o valor atual de cada competência de várias
+ * pessoas, sem as validações.
+ */
+export async function atuaisDePessoas(
+  tx: Transacao,
+  pessoaIds: readonly string[],
+  info: Map<string, InfoCompetencia>,
+): Promise<Map<string, Map<string, Atual>>> {
+  const r = new Map<string, Map<string, Atual>>();
+  if (!pessoaIds.length) return r;
+  const linhas = await tx.bd
+    .select(COLUNAS_LINHA)
+    .from(avaliacao)
+    .where(inArray(avaliacao.pessoaId, [...pessoaIds]))
+    .orderBy(asc(avaliacao.seq));
+  const porPessoa = new Map<string, Linha[]>();
+  for (const l of linhas) porPessoa.set(l.pessoaId, [...(porPessoa.get(l.pessoaId) ?? []), l]);
+  for (const id of pessoaIds) r.set(id, calcularAtuais(porPessoa.get(id) ?? [], info));
   return r;
 }
 

@@ -59,3 +59,14 @@ describe('pedidos fictícios', () => {
     expect(satisfeito).toMatchObject({ quantidade: 1, atribuidos: 1 });
   });
 });
+
+describe('lembretes fictícios', () => {
+  it('há lembretes e cópias ao team lead para os perfis fictícios desatualizados', async () => {
+    const { gerarLembretes } = await import('../src/modulos/notificacoes/servico.ts');
+    expect(await gerarLembretes(amb.pool, A)).toBeGreaterThan(0);
+    const app = await amb.criarApp();
+    const teresa = clienteDe(app, await amb.entrar(app, OID.admin));
+    const tipos = new Set((await teresa.notificacoes()).notificacoes.map((n) => n.tipo));
+    expect(tipos).toEqual(new Set(['convite_proposta', 'lembrete_trimestral', 'copia_team_lead']));
+  });
+});

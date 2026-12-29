@@ -6,6 +6,7 @@ import {
   RESPONSAVEL_FICTICIO,
 } from '../modulos/pessoas/dados-ficticios.ts';
 import { carregarCatalogoFicticio } from '../modulos/catalogo/dados-ficticios.ts';
+import { gerarLembretes } from '../modulos/notificacoes/servico.ts';
 import { criarDiretorioSimulado } from '../modulos/pessoas/diretorio-simulado.ts';
 import { atribuirPapeisPeloSistema, sincronizarArea } from '../modulos/pessoas/servico.ts';
 import { criarArea } from './areas.ts';
@@ -14,7 +15,7 @@ import { carregarPedidosFicticios } from './pedidos-ficticios.ts';
 
 /**
  * Área fictícia + sincronização com o diretório simulado + papéis fictícios + catálogo fictício
- * + avaliações, validações, perfis e disponibilidades fictícios + pedidos fictícios.
+ * + avaliações, validações, perfis e disponibilidades fictícios + pedidos fictícios + lembretes do trimestre.
  */
 export async function carregarDadosFicticios(
   urlMigrador: string,
@@ -29,5 +30,7 @@ export async function carregarDadosFicticios(
   await carregarCatalogoFicticio(pool, AREA_FICTICIA.id);
   await carregarAvaliacoesFicticias(pool, AREA_FICTICIA.id);
   await carregarPedidosFicticios(pool, AREA_FICTICIA.id);
+  // Lembretes do trimestre para os perfis fictícios desatualizados (não duplica).
+  await gerarLembretes(pool, AREA_FICTICIA.id);
   return r;
 }
