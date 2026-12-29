@@ -166,7 +166,7 @@ export function Pedido({ pedidoId, avisar }: Props) {
 
       <div className="detail-split">
         <div className="stack-sm">
-          <section aria-labelledby="titulo-candidatos" className="stack-sm">
+          <section aria-labelledby="titulo-candidatos" className="stack-sm secao-pedido">
             <h2 id="titulo-candidatos" className="section-title">
               Candidatos
             </h2>
@@ -259,7 +259,7 @@ export function Pedido({ pedidoId, avisar }: Props) {
           </section>
 
           {podePropor && (
-            <section aria-labelledby="titulo-sugestoes" className="stack-sm">
+            <section aria-labelledby="titulo-sugestoes" className="stack-sm secao-pedido">
               <h2 id="titulo-sugestoes" className="section-title">
                 Candidatos sugeridos
               </h2>

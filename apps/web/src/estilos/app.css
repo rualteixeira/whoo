@@ -323,3 +323,9 @@ a.btn {
 .historico-pedido .sub {
   font-size: 12px;
 }
+.secao-pedido .section-title {
+  margin: 8px 0 0;
+}
+.secao-pedido > .sub {
+  margin: 0;
+}

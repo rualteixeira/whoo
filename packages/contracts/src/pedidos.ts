@@ -117,8 +117,8 @@ export const ResumoPedido = z.object({
   requisitante: PessoaRef,
   criadoEm: DataHora,
   fechadoEm: DataHora.nullable(),
-  /** As alternativas de todas as condições, para mostrar em etiquetas. */
-  competencias: z.array(CompetenciaPedida),
+  /** Perfil pretendido: condições E, cada uma com alternativas OU. */
+  condicoes: z.array(z.object({ alternativas: z.array(CompetenciaPedida) })),
 });
 export type ResumoPedido = z.infer<typeof ResumoPedido>;
 
@@ -160,7 +160,6 @@ export type EventoPedido = z.infer<typeof EventoPedido>;
 export const DetalhePedido = ResumoPedido.extend({
   descricao: z.string().nullable(),
   motivoFecho: z.string().nullable(),
-  condicoes: z.array(z.object({ alternativas: z.array(CompetenciaPedida) })),
   atribuicoes: z.array(Atribuicao),
   historico: z.array(EventoPedido),
   pode: z.object({

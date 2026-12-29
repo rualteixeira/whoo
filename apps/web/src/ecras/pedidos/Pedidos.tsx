@@ -170,9 +170,9 @@ export function Pedidos() {
                       <a href={`#/pedido/${p.id}`}>{tituloPedido(p)}</a>
                     </h2>
                     <div className="chips">
-                      {p.competencias.map((c) => (
-                        <span key={c.competenciaId} className="tag tag-sky">
-                          {textoMinimo(c.nome, c.minimo)}
+                      {p.condicoes.map((c, i) => (
+                        <span key={i} className="tag tag-sky">
+                          {c.alternativas.map((a) => textoMinimo(a.nome, a.minimo)).join(' ou ')}
                         </span>
                       ))}
                     </div>

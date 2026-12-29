@@ -71,7 +71,7 @@ function resumo(
     requisitante: ref(h, p.requisitanteId),
     criadoEm: p.criadoEm.toISOString(),
     fechadoEm: p.fechadoEm ? p.fechadoEm.toISOString() : null,
-    competencias: condicoesDe(competencias, info).flatMap((c) => c.alternativas),
+    condicoes: condicoesDe(competencias, info),
   };
 }
 
@@ -289,7 +289,6 @@ export function obterPedido(pool: pg.Pool, u: Utilizador, id: string): Promise<D
       ...resumo(p, comp, atrib, h, info),
       descricao: p.descricao,
       motivoFecho: p.motivoFecho,
-      condicoes: condicoesDe(comp, info),
       atribuicoes: atrib.map((a) => ({
         id: a.id,
         pessoa: ref(h, a.pessoaId),
