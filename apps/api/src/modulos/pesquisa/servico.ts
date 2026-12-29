@@ -36,6 +36,7 @@ import { disponivelAte, lerDisponibilidades } from '../pessoas/disponibilidade.t
 import { certificacoesDe, hojeEmLisboa, lerDesenvolvimento } from '../pessoas/desenvolvimento.ts';
 import { chefiaDe, lerHierarquia, type Hierarquia } from '../pessoas/hierarquia.ts';
 import { limiarFrescuraMeses } from '../pessoas/servico.ts';
+import { limiteFrescura } from '../avaliacoes/frescura.ts';
 
 const contexto = (u: Utilizador) => ({ areaId: u.areaId, entraOid: u.entraOid });
 
@@ -43,12 +44,6 @@ const contexto = (u: Utilizador) => ({ areaId: u.areaId, entraOid: u.entraOid })
 const BONUS_VALIDADO = 0.5;
 /** Sem condições, mostra-se as competências mais fortes de cada pessoa. */
 const MAIS_FORTES = 3;
-
-function limiteFrescura(meses: number, agora = new Date()) {
-  const d = new Date(agora);
-  d.setMonth(d.getMonth() - meses);
-  return d;
-}
 
 function agruparPorPessoa(linhas: Linha[]) {
   const r = new Map<string, Linha[]>();

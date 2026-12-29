@@ -31,6 +31,7 @@ import {
 import { competenciasNoTexto } from '../catalogo/propostas.ts';
 import { alvoPessoa } from '../pessoas/hierarquia.ts';
 import { limiarFrescuraMeses } from '../pessoas/servico.ts';
+import { limiteFrescura } from './frescura.ts';
 
 const contexto = (u: Utilizador) => ({ areaId: u.areaId, entraOid: u.entraOid });
 
@@ -163,12 +164,6 @@ async function linhasDaPessoa(tx: Transacao, pessoaId: string) {
     .orderBy(asc(avaliacao.seq));
 }
 
-function subtrairMeses(d: Date, meses: number) {
-  const r = new Date(d);
-  r.setMonth(r.getMonth() - meses);
-  return r;
-}
-
 const contaRespondidos = (e: EstruturaArea, atuais: Map<string, Atual>) =>
   e.itens.filter((i) => atuais.has(i.competenciaId)).length;
 
@@ -192,7 +187,7 @@ export function minhasAvaliacoes(pool: pg.Pool, u: Utilizador): Promise<MinhasAv
       .orderBy(desc(rascunho.atualizadoEm));
     const ativas = new Set(estruturas.map((e) => e.id));
     const comRascunho = new Set(rascunhos.map((r) => r.areaCompetenciaId));
-    const limite = subtrairMeses(new Date(), limiar);
+    const limite = limiteFrescura(limiar);
 
     const resultado: AvaliacaoAtual[] = [];
     for (const a of atuais.values()) {

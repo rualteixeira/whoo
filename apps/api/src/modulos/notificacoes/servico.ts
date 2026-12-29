@@ -15,6 +15,7 @@ import { lerHierarquia } from '../pessoas/hierarquia.ts';
 import { limiarFrescuraMeses, listarAreas } from '../pessoas/servico.ts';
 import { agendar, listaDeNomes } from './agendar.ts';
 import type { CanalNotificacoes } from './canal.ts';
+import { limiteFrescura } from '../avaliacoes/frescura.ts';
 
 const DIA = 24 * 3600 * 1000;
 /** D-38: um projeto que terminou há mais tempo do que isto já não gera convite. */
@@ -33,12 +34,6 @@ const diaIso = (d: Date) => d.toISOString().slice(0, 10);
 /** "2027-T1": o trimestre civil de uma data. Um lembrete por pessoa e por trimestre. */
 export function trimestre(d: Date): string {
   return `${d.getUTCFullYear()}-T${Math.floor(d.getUTCMonth() / 3) + 1}`;
-}
-
-export function limiteFrescura(meses: number, agora: Date): Date {
-  const d = new Date(agora);
-  d.setUTCMonth(d.getUTCMonth() - meses);
-  return d;
 }
 
 /** As competências ativas com mais de `limiar` meses sem confirmação (RF17). */

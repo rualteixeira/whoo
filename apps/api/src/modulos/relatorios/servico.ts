@@ -32,7 +32,7 @@ import { erros } from '../../erros.ts';
 import { autorDe, registarAuditoria } from '../auditoria/servico.ts';
 import { atuaisDePessoas, type Atual } from '../avaliacoes/servico.ts';
 import { infoCompetencias, lerCatalogo, type InfoCompetencia } from '../catalogo/servico.ts';
-import { limiteFrescura } from '../notificacoes/servico.ts';
+import { limiteFrescura } from '../avaliacoes/frescura.ts';
 import { hojeEmLisboa } from '../pessoas/desenvolvimento.ts';
 import { chefiaDe, lerHierarquia } from '../pessoas/hierarquia.ts';
 import { limiarFrescuraMeses } from '../pessoas/servico.ts';
