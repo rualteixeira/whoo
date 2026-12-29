@@ -276,6 +276,47 @@ CASOS.push({
   alterarOutraArea: `UPDATE whoo.notificacao SET estado = 'falhou' WHERE area_id = '${B}'`,
 });
 
+// Fase 6: certificações, propostas, interesses, funções futuras e idiomas.
+CASOS.push(
+  {
+    tabela: 'certificacao',
+    inserirNaOutraArea: () =>
+      inserirEmB('certificacao', { pessoa_id: pessoaB.id, tipo: 'interesse', designacao: 'X' })(),
+    alterarOutraArea: `UPDATE whoo.certificacao SET entidade = 'x' WHERE area_id = '${B}'`,
+    apagarOutraArea: `DELETE FROM whoo.certificacao WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'proposta_competencia',
+    inserirNaOutraArea: () =>
+      inserirEmB('proposta_competencia', {
+        pessoa_id: pessoaB.id,
+        campo: 'outras_ferramentas',
+        texto: 'X',
+        texto_normalizado: 'x',
+      })(),
+    alterarOutraArea: `UPDATE whoo.proposta_competencia SET texto = 'y' WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'interesse',
+    inserirNaOutraArea: () =>
+      inserirEmB('interesse', { pessoa_id: pessoaB.id, area_competencia_id: r(), pode_partilhar: true })(),
+    alterarOutraArea: `UPDATE whoo.interesse SET prioritario = false WHERE area_id = '${B}'`,
+    apagarOutraArea: `DELETE FROM whoo.interesse WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'perfil_funcao_futura',
+    inserirNaOutraArea: () => inserirEmB('perfil_funcao_futura', { pessoa_id: pessoaB.id, funcao_id: r() })(),
+    apagarOutraArea: `DELETE FROM whoo.perfil_funcao_futura WHERE area_id = '${B}'`,
+  },
+  {
+    tabela: 'perfil_idioma',
+    inserirNaOutraArea: () =>
+      inserirEmB('perfil_idioma', { pessoa_id: pessoaB.id, competencia_id: r(), materna: true })(),
+    alterarOutraArea: `UPDATE whoo.perfil_idioma SET uso_profissional = true WHERE area_id = '${B}'`,
+    apagarOutraArea: `DELETE FROM whoo.perfil_idioma WHERE area_id = '${B}'`,
+  },
+);
+
 /** Uma caracterização, uma avaliação, uma revisão, um rascunho e uma disponibilidade em cada área. */
 async function dadosDaFase2(area: string, pessoaId: string) {
   const um = async (sql: string) => (await comoApi<{ id: string }>(area, sql)).rows[0]!.id;
@@ -346,6 +387,38 @@ async function dadosDaFase2(area: string, pessoaId: string) {
      VALUES ($1, 'lembrete_trimestral', $2, '2027-T1', 'Assunto', 'Texto')`,
     [area, pessoaId],
   );
+
+  // Fase 6: uma certificação, uma proposta, um interesse, uma função futura e um idioma.
+  const idiomaId = (
+    await comoApi<{ id: string }>(
+      area,
+      `SELECT c.id FROM whoo.competencia c JOIN whoo.escala e ON e.id = c.escala_id WHERE e.tipo = 'cefr' LIMIT 1`,
+    )
+  ).rows[0]!.id;
+  const fase6: [string, unknown[]][] = [
+    [
+      `INSERT INTO whoo.certificacao (area_id, pessoa_id, tipo, designacao, validade) VALUES ($1, $2, 'obtida', 'Cert fictícia', '2027-06-30')`,
+      [area, pessoaId],
+    ],
+    [
+      `INSERT INTO whoo.proposta_competencia (area_id, pessoa_id, area_competencia_id, campo, texto, texto_normalizado)
+       VALUES ($1, $2, $3, 'outras_ferramentas', 'Ferramenta X', 'ferramenta x')`,
+      [area, pessoaId, areaCompetenciaId],
+    ],
+    [
+      `INSERT INTO whoo.interesse (area_id, pessoa_id, area_competencia_id, quer_desenvolver, prioritario) VALUES ($1, $2, $3, true, true)`,
+      [area, pessoaId, areaCompetenciaId],
+    ],
+    [
+      'INSERT INTO whoo.perfil_funcao_futura (area_id, pessoa_id, funcao_id) VALUES ($1, $2, $3)',
+      [area, pessoaId, funcaoId],
+    ],
+    [
+      'INSERT INTO whoo.perfil_idioma (area_id, pessoa_id, competencia_id, materna) VALUES ($1, $2, $3, true)',
+      [area, pessoaId, idiomaId],
+    ],
+  ];
+  for (const [sql, params] of fase6) await comoApi(area, sql, params);
 }
 
 beforeAll(async () => {

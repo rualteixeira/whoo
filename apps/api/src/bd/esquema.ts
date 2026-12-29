@@ -330,6 +330,7 @@ export const TIPOS_NOTIFICACAO = [
   'convite_fim_projeto',
   'lembrete_trimestral',
   'copia_team_lead',
+  'certificacao_a_expirar',
 ] as const;
 
 export const notificacao = whoo.table('notificacao', {
@@ -348,3 +349,76 @@ export const notificacao = whoo.table('notificacao', {
   criadaEm: instante('criada_em').notNull().defaultNow(),
   enviadaEm: instante('enviada_em'),
 });
+
+// ---------------------------------------------------------------- certificações, propostas, interesses (0009)
+
+export const TIPOS_CERTIFICACAO = ['obtida', 'em_preparacao', 'interesse'] as const;
+
+export const certificacao = whoo.table('certificacao', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  pessoaId: uuid('pessoa_id').notNull(),
+  tipo: text('tipo', { enum: TIPOS_CERTIFICACAO }).notNull(),
+  designacao: text('designacao').notNull(),
+  entidade: text('entidade'),
+  ano: smallint('ano'),
+  validade: date('validade', { mode: 'string' }),
+  semValidade: boolean('sem_validade').notNull().default(false),
+  identificador: text('identificador'),
+  criadaEm: instante('criada_em').notNull().defaultNow(),
+  atualizadaEm: instante('atualizada_em').notNull().defaultNow(),
+});
+
+export const ESTADOS_PROPOSTA = ['pendente', 'aprovada', 'fundida', 'rejeitada'] as const;
+export const CAMPOS_PROPOSTA = ['outras_ferramentas', 'outros_conhecimentos'] as const;
+
+export const propostaCompetencia = whoo.table('proposta_competencia', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  areaId: uuid('area_id').notNull(),
+  pessoaId: uuid('pessoa_id').notNull(),
+  areaCompetenciaId: uuid('area_competencia_id'),
+  campo: text('campo', { enum: CAMPOS_PROPOSTA }).notNull(),
+  texto: text('texto').notNull(),
+  textoNormalizado: text('texto_normalizado').notNull(),
+  estado: text('estado', { enum: ESTADOS_PROPOSTA }).notNull().default('pendente'),
+  competenciaId: uuid('competencia_id'),
+  motivo: text('motivo'),
+  decididaPor: uuid('decidida_por'),
+  decididaEm: instante('decidida_em'),
+  criadaEm: instante('criada_em').notNull().defaultNow(),
+});
+
+export const interesse = whoo.table(
+  'interesse',
+  {
+    areaId: uuid('area_id').notNull(),
+    pessoaId: uuid('pessoa_id').notNull(),
+    areaCompetenciaId: uuid('area_competencia_id').notNull(),
+    querDesenvolver: boolean('quer_desenvolver').notNull().default(false),
+    prioritario: boolean('prioritario').notNull().default(false),
+    podePartilhar: boolean('pode_partilhar').notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.pessoaId, t.areaCompetenciaId] })],
+);
+
+export const perfilFuncaoFutura = whoo.table(
+  'perfil_funcao_futura',
+  {
+    areaId: uuid('area_id').notNull(),
+    pessoaId: uuid('pessoa_id').notNull(),
+    funcaoId: uuid('funcao_id').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pessoaId, t.funcaoId] })],
+);
+
+export const perfilIdioma = whoo.table(
+  'perfil_idioma',
+  {
+    areaId: uuid('area_id').notNull(),
+    pessoaId: uuid('pessoa_id').notNull(),
+    competenciaId: uuid('competencia_id').notNull(),
+    materna: boolean('materna').notNull().default(false),
+    usoProfissional: boolean('uso_profissional').notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.pessoaId, t.competenciaId] })],
+);
