@@ -193,6 +193,43 @@ Aprovadas na fase 0, a 2026-12-22.
 - Um team lead é quem tem alguém ativo abaixo de si no Entra ID.
 - Confirmada a 2026-12-29.
 
+### D-42. Certificações (provisória)
+
+- Complementa a D-11. Cada pessoa regista as suas, sem aprovação: obtidas, em preparação e de interesse, com designação, entidade, ano, validade, a marca "não expira" e identificador.
+- Decisão:
+  - a situação calcula-se sempre a partir da validade e não se guarda: válida, a expirar (nos próximos 90 dias), expirada, ou "validade por confirmar" quando não há data nem a marca "não expira" (é o "por confirmar" do F05). Nunca se inventa uma validade;
+  - o alerta aparece no ecrã a 90 dias, e há uma notificação por certificação e validade a 60 dias, gerada às 9h00 com os lembretes (D-40);
+  - na ficha aparecem as obtidas e em preparação; as de interesse só as vê o próprio.
+- Para mudar: `DIAS_AVISO_EXPIRACAO` em `contracts/desenvolvimento.ts` e `DIAS_ALERTA_CERTIFICACAO` em `modulos/notificacoes/servico.ts`.
+
+### D-43. Propostas de competências (provisória)
+
+- Em aberto no documento: "quem é o dono do catálogo e quem aprova as competências propostas". O RF25 diz "o gestor do catálogo".
+- Decisão:
+  - quem decide é o gestor de competências (o papel de admin que já gere o catálogo, D-09);
+  - o texto separa-se por vírgulas, ponto e vírgula ou linhas; o que já existe no catálogo (pelo nome, sem ligar a maiúsculas nem acentos) não vira proposta e a pessoa é encaminhada para responder;
+  - as propostas iguais de várias pessoas juntam-se e decidem-se de uma vez; o gestor vê quantas pessoas propuseram, mas não quem;
+  - aprovar cria a competência num grupo escolhido; juntar liga a proposta a uma competência existente; rejeitar exige motivo, que a pessoa vê. As propostas não se apagam.
+- Para mudar: `pode.gerirCatalogo` em `acesso/permissoes.ts` e `modulos/catalogo/propostas.ts`.
+
+### D-44. Interesses, funções futuras e idiomas (provisória)
+
+- Complementa a D-12. Os interesses são por área do catálogo: quero desenvolver, prioridade nos próximos 12 meses, e posso dar formação ou mentoria. Há também as funções futuras e, para os idiomas, língua materna e uso profissional (separados do nível CEFR, D-27).
+- Decisão sobre quem vê:
+  - "Formação e mentoria" (quem se ofereceu) é visível para toda a área, porque cada pessoa escolheu aparecer; só quem pesquisa abre a ficha (D-02);
+  - o que a pessoa quer desenvolver só o veem o próprio, a cadeia de chefias acima e o admin; não é para a alocação a pedidos.
+- Ficaram de fora as "modalidades de aprendizagem" do F05, até se conhecer o formato da exportação (fase 8).
+- Para mudar: `pode.verInteressesDe` em `acesso/permissoes.ts`.
+
+### D-45. Sugestões a partir do CV (provisória)
+
+- Decisão:
+  - o ficheiro lê-se no browser e só o texto vai para a API, que procura os nomes do catálogo como palavras inteiras (sem ligar a maiúsculas nem acentos, ignorando nomes de uma letra) e não guarda nem regista o texto;
+  - aceita .docx, .txt e texto colado. O .docx lê-se sem bibliotecas novas. PDF não: exige uma biblioteca, que fica por decidir;
+  - nunca se sugere um nível: a pessoa indica-o no questionário (RF31);
+  - não há sinónimos: "API testing" não encontra "Testes de API REST".
+- Para mudar: `competenciasNoTexto` em `modulos/catalogo/propostas.ts` e `apps/web/src/docx.ts`.
+
 ## Projeto e ambiente
 
 ### D-18. Requisitos fora do repositório

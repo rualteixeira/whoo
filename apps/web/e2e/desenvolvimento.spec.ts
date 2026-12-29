@@ -94,7 +94,7 @@ test('RF29: a chefia vê as certificações na ficha; quem tem uma a expirar é 
 });
 
 test('RF30: oferecer-se para dar formação e aparecer na lista da área', async ({ page, isMobile }) => {
-  await entrarComo(page, 'Sofia Exemplo');
+  await entrarComo(page, 'Marta Exemplo');
   await page.goto('/#/desenvolvimento');
   await page.getByRole('checkbox', { name: 'Posso dar formação ou mentoria em CI/CD e DevOps' }).check();
   await page.getByRole('button', { name: 'Guardar interesses' }).click();
@@ -103,7 +103,7 @@ test('RF30: oferecer-se para dar formação e aparecer na lista da área', async
   await irPara(page, isMobile, 'Formação e mentoria');
   await page.getByLabel('Área').selectOption({ label: 'CI/CD e DevOps' });
   const seccao = page.getByRole('region', { name: 'CI/CD e DevOps' });
-  await expect(seccao.getByText('Sofia Exemplo')).toBeVisible();
+  await expect(seccao.getByText('Marta Exemplo')).toBeVisible();
   await expect(seccao.getByText('Hugo Exemplo')).toBeVisible();
   // Um colaborador sem papel vê o nome, mas não abre a ficha (D-02).
   await expect(seccao.getByRole('link')).toHaveCount(0);
