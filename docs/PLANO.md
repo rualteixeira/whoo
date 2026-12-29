@@ -1,6 +1,6 @@
 ﻿# Whoo: plano de desenvolvimento
 
-Estado: fases 0 a 6 aprovadas; fase 7 feita, por aprovar.
+Estado: fases 0 a 7 aprovadas; fase 8 em curso.
 Última atualização: 2026-12-29.
 
 O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
@@ -301,7 +301,7 @@ Falta:
 - no telemóvel, ao mudar de página, o título fica por baixo da barra de topo (já acontecia antes);
 - o botão do ficheiro diz "Choose File", em inglês, porque vem do browser.
 
-### Fase 7. Relatórios e exportação ✅ (por aprovar)
+### Fase 7. Relatórios e exportação ✅
 
 Tarefas:
 
@@ -333,7 +333,7 @@ Falta:
 - no telemóvel, as datas aparecem como "mm/dd/yyyy" (vem do browser, como nos pedidos);
 - o relógio do WSL 2 na máquina de desenvolvimento.
 
-### Fase 8. Carga inicial, Azure e piloto
+### Fase 8. Carga inicial, Azure e piloto ⏳
 
 Critérios de aceitação: o importador lê de uma pasta fora do repositório, liga as pessoas por email ao ID Entra no momento da carga, distingue N/A, 0 e em branco, e produz um relatório de rejeições sem dados pessoais (RF03); ensaio com dados fictícios no formato da exportação; Bicep para App Service, PostgreSQL, Key Vault e Application Insights validado com `what-if` (sem deploy sem pedido); checklist do piloto e do RGPD.
 

@@ -245,6 +245,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - por função é a função atual da caracterização (F01); quem não a indicou aparece em "Sem função indicada";
   - quem pesquisa a área vê a área; um team lead vê a sua equipa (D-02). Só contagens, sem nomes, com o aviso de que não serve para avaliação de desempenho.
 - Para mudar: `mapaCompetencias` em `modulos/relatorios/servico.ts` e `pode.verMapaCompetencias`.
+- Confirmada a 2026-12-29.
 
 ### D-47. Indicadores de pedidos (provisória)
 
@@ -255,6 +256,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - mostram-se também as competências pedidas nos pedidos fechados sem satisfação, que são procura que não se conseguiu servir;
   - veem os indicadores os mesmos papéis que veem os pedidos (D-35).
 - Para mudar: `calcularIndicadores` em `modulos/relatorios/servico.ts`.
+- Confirmada a 2026-12-29.
 
 ### D-48. Exportação para CSV e Excel (provisória)
 
@@ -265,6 +267,7 @@ Aprovadas na fase 0, a 2026-12-22.
   - cada exportação fica na auditoria com o relatório, o formato, o número de linhas e os filtros, mas sem os dados exportados;
   - a pesquisa exportada leva os níveis que quem pesquisa já vê no ecrã.
 - Para mudar: `modulos/relatorios/folha.ts` e as rotas `.../exportar` em `modulos/relatorios/rotas.ts`.
+- Confirmada a 2026-12-29.
 
 ## Projeto e ambiente
 
