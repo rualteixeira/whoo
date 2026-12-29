@@ -234,6 +234,38 @@ Aprovadas na fase 0, a 2026-12-22.
 - Para mudar: `competenciasNoTexto` em `modulos/catalogo/propostas.ts` e `apps/web/src/docx.ts`.
 - Confirmada a 2026-12-29.
 
+### D-46. O que é uma lacuna no mapa de competências (provisória)
+
+- Em aberto no documento: o RF20 pede "competências e lacunas por área e por função", mas não diz o que é uma lacuna.
+- Decisão:
+  - uma competência é lacuna quando há menos de N pessoas com nível M ou mais; M e N escolhem-se no ecrã (por omissão 3 e 2), porque a definição dos níveis ainda é provisória (D-17);
+  - N/A e sem resposta contam à parte e nunca como 0 (regras 3 e 4); o "Não" no filtro de área conta como 0 (regra 5);
+  - os idiomas (CEFR) mostram a distribuição de A1 a C2, mas não entram nas lacunas;
+  - cada competência canónica conta uma vez nos totais, mesmo que esteja em várias áreas (RF26);
+  - por função é a função atual da caracterização (F01); quem não a indicou aparece em "Sem função indicada";
+  - quem pesquisa a área vê a área; um team lead vê a sua equipa (D-02). Só contagens, sem nomes, com o aviso de que não serve para avaliação de desempenho.
+- Para mudar: `mapaCompetencias` em `modulos/relatorios/servico.ts` e `pode.verMapaCompetencias`.
+
+### D-47. Indicadores de pedidos (provisória)
+
+- Decisão:
+  - contam os pedidos criados no período, pelo dia de criação em Lisboa, e o que lhes aconteceu depois;
+  - a taxa de satisfação é satisfeitos a dividir por fechados (satisfeitos ou fechados sem satisfação); os pedidos em curso ainda não contam;
+  - o tempo até satisfazer vai da criação até à atribuição da última vaga (quando o pedido fica satisfeito, regra 10); mostra-se a mediana, a média, o mínimo e o máximo;
+  - mostram-se também as competências pedidas nos pedidos fechados sem satisfação, que são procura que não se conseguiu servir;
+  - veem os indicadores os mesmos papéis que veem os pedidos (D-35).
+- Para mudar: `calcularIndicadores` em `modulos/relatorios/servico.ts`.
+
+### D-48. Exportação para CSV e Excel (provisória)
+
+- Decisão:
+  - exportam-se a pesquisa, os perfis em atraso, o mapa de competências e a lista de pedidos dos indicadores; cada exportação usa o mesmo serviço do ecrã e, por isso, as mesmas permissões e o mesmo âmbito;
+  - o ficheiro é gerado na API, sem bibliotecas novas (o .xlsx é XML num ZIP feito com o zlib do Node);
+  - o CSV abre bem no Excel em português: separador ";", vírgula decimal e UTF-8 com BOM. As células de texto que começam por = + - @ levam um apóstrofo, para não serem lidas como fórmulas; no .xlsx o texto vai sempre como texto;
+  - cada exportação fica na auditoria com o relatório, o formato, o número de linhas e os filtros, mas sem os dados exportados;
+  - a pesquisa exportada leva os níveis que quem pesquisa já vê no ecrã.
+- Para mudar: `modulos/relatorios/folha.ts` e as rotas `.../exportar` em `modulos/relatorios/rotas.ts`.
+
 ## Projeto e ambiente
 
 ### D-18. Requisitos fora do repositório

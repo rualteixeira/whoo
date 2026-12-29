@@ -1,6 +1,6 @@
 ﻿# Whoo: plano de desenvolvimento
 
-Estado: fases 0 a 6 aprovadas; fase 7 em curso.
+Estado: fases 0 a 6 aprovadas; fase 7 feita, por aprovar.
 Última atualização: 2026-12-29.
 
 O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
@@ -301,9 +301,37 @@ Falta:
 - no telemóvel, ao mudar de página, o título fica por baixo da barra de topo (já acontecia antes);
 - o botão do ficheiro diz "Choose File", em inglês, porque vem do browser.
 
-### Fase 7. Relatórios e exportação ⏳
+### Fase 7. Relatórios e exportação ✅ (por aprovar)
 
-Critérios de aceitação: mapa de competências e lacunas por área e função, com competências canónicas contadas uma vez (RF20); tempo até satisfazer e taxa de satisfação (RF21); exportação CSV e Excel das pesquisas e relatórios, sujeita às mesmas permissões (RF22).
+Tarefas:
+
+- [x] Mapa de competências (RF20, D-46): distribuição de 0 a 4 (ou A1 a C2 nos idiomas), N/A e sem resposta à parte, pessoas com o nível mínimo e lacunas, por área e por função; nível mínimo e mínimo de pessoas escolhidos no ecrã.
+- [x] Indicadores de pedidos (RF21, D-47): taxa de satisfação, tempo até satisfazer (mediana, média, mínimo e máximo), por estado, por mês de criação e competências pedidas nos pedidos fechados sem satisfação; filtro por período.
+- [x] Exportação CSV e Excel (RF22, D-48) da pesquisa, dos perfis em atraso, do mapa e da lista de pedidos do período; gerada na API, sem bibliotecas novas, com as permissões do ecrã e registo na auditoria.
+- [x] Web: "Mapa de competências" (quem pesquisa), "Indicadores de pedidos" (quem vê os pedidos) e botões "Exportar CSV" e "Exportar Excel" na pesquisa e nos três relatórios.
+- Sem tabelas novas, por isso sem migração nem testes de isolamento novos: os relatórios só leem.
+
+Critérios de aceitação:
+
+- RF20: contagens por nível e lacunas por área e por função; cada competência canónica conta uma vez; N/A e sem resposta nunca contam como 0; só contagens, sem nomes.
+- RF21: tempo até satisfazer e taxa de satisfação, por período.
+- RF22: CSV e Excel com as mesmas permissões e o mesmo âmbito do ecrã; sem injeção de fórmulas; cada exportação fica na auditoria sem os dados.
+
+Resultado (29/12/2026, ramo `fase-7-relatorios`):
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`: sem erros.
+- `pnpm test`: contracts 65, API 364 (19 ficheiros), web 11. Na primeira execução completa falhou 1 teste da API ("filtra por requisitante e conta por estado", em `pedidos.test.ts`); repetida duas vezes, falhou 1 outro ("a proposta guarda quem propôs e quando") e depois passaram os 364. Causa encontrada: o relógio do WSL 2 salta para trás (o registo do kernel mostra várias vezes "Time jumped backwards"), e esses testes comparam horas do `now()` do PostgreSQL. É também a explicação provável da falha intermitente das notificações na fase 6. Não é um defeito do código; em produção o relógio do servidor não salta.
+- `pnpm test:e2e`: 115 passam e 1 é saltado, à primeira (4,9 min).
+- O .xlsx foi aberto com o openpyxl, sem avisos: cabeçalho a negrito, primeira linha fixa e `=1+1` lido como texto.
+- Cada critério tem testes em `apps/api/test/relatorios.test.ts`, `packages/contracts/test/relatorios.test.ts` e `apps/web/e2e/relatorios.spec.ts`.
+- Comparação com o protótipo: não tem relatórios. Os ecrãs usam os cartões de resumo, a barra de filtros, as tabelas e as etiquetas que já existem; vistos nos dois temas, a 1280 px e a 375 px. Depois das capturas corrigi o campo "Mínimo de pessoas" (tinha outro aspeto), o alinhamento dos números no telemóvel e o resumo da área de idiomas.
+
+Falta:
+
+- gráficos (o mapa e os indicadores são tabelas e números);
+- o mapa por função mostra só a função atual, não as anteriores nem as futuras;
+- no telemóvel, as datas aparecem como "mm/dd/yyyy" (vem do browser, como nos pedidos);
+- o relógio do WSL 2 na máquina de desenvolvimento.
 
 ### Fase 8. Carga inicial, Azure e piloto
 
