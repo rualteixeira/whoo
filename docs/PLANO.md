@@ -1,6 +1,6 @@
 ﻿# Whoo: plano de desenvolvimento
 
-Estado: fases 0 a 5 aprovadas; fase 6 em curso.
+Estado: fases 0 a 5 aprovadas; fase 6 feita, por aprovar.
 Última atualização: 2026-12-29.
 
 O documento de requisitos (rascunho v0.1) não está no repositório; a decisão está registada em [DECISOES.md](DECISOES.md) (D-18). Abaixo fica um resumo de cada RF, só para orientar o trabalho. Em caso de dúvida, vale o documento original. As decisões D-01 a D-22 estão em [DECISOES.md](DECISOES.md).
@@ -261,9 +261,45 @@ Resultado (29/12/2026, ramo `fase-5-lembretes`):
 
 Falta: o contador "por satisfazer" no menu (fase 4) e o contador de perfis em atraso ao lado de "Perfis em atraso", que o protótipo tem. O Teams e o email reais dependem de acesso (D-40).
 
-### Fase 6. Certificações, propostas, interesses e CV ⏳
+### Fase 6. Certificações, propostas, interesses e CV ✅ (por aprovar)
 
-Critérios de aceitação: certificações com todos os campos e alerta de expiração (RF29); texto livre gera propostas que o gestor do catálogo aprova, funde ou rejeita (RF25); interesses usam as áreas do catálogo e permitem procurar quem dá formação (RF30); o CV sugere competências sem nível, e só o colaborador indica o nível (RF31).
+Tarefas:
+
+- [x] Migração `0009_certificacoes_propostas_interesses`: `certificacao`, `proposta_competencia`, `interesse`, `perfil_funcao_futura` e `perfil_idioma`, com RLS forçado e um teste de isolamento por tabela. As propostas não se apagam.
+- [x] Certificações (RF29, D-42): obtida, em preparação ou de interesse; situação calculada (válida, a expirar a 90 dias, expirada, por confirmar); só o próprio as altera; auditoria em cada mudança.
+- [x] Alerta de expiração a 60 dias (RF29), gerado com os lembretes, uma vez por certificação e validade.
+- [x] Propostas de competências (RF25, D-43): o texto livre do questionário é separado e normalizado; o que já existe no catálogo não vira proposta; o gestor de competências aprova (cria a competência), funde ou rejeita com motivo; as propostas iguais decidem-se juntas e o gestor vê a contagem, não os nomes.
+- [x] Interesses (RF30, D-44): por área do catálogo (quero desenvolver, prioritário, posso partilhar), funções futuras, língua materna e uso profissional dos idiomas. "Quero desenvolver" só é visível ao próprio, à cadeia acima e ao admin; "Formação e mentoria" mostra a toda a área quem pode partilhar.
+- [x] CV (RF31, D-45): .docx, .txt ou texto colado; o .docx lê-se no browser, sem bibliotecas; a API procura os nomes do catálogo, não guarda o texto e nunca sugere nível.
+- [x] Ficha (RF10): cartões de certificações e de interesses.
+- [x] Web: "Desenvolvimento", "Sugestões do CV", "Formação e mentoria", "Propostas" (só admin), "Propor outras" no fim de cada área do questionário e o alerta de certificações no Início.
+- [x] Carga fictícia: certificações, interesses e propostas para algumas pessoas fictícias.
+
+Critérios de aceitação:
+
+- RF29: certificações com todos os campos; alerta de expiração ao próprio.
+- RF25: o texto livre gera propostas que o gestor aprova, funde ou rejeita; rejeitar exige motivo.
+- RF30: os interesses usam as áreas do catálogo e permitem procurar quem dá formação.
+- RF31: o CV sugere competências sem nível; só o colaborador indica o nível, no questionário.
+
+Resultado (29/12/2026, ramo `fase-6-certificacoes`):
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build`: sem erros.
+- `pnpm test`: contracts 58, API 342 (18 ficheiros), web 11. Todos passam. Numa execução em paralelo, o teste "Rever competências mostra o convite…" de `notificacoes.test.ts` falhou uma vez; não se repetiu em 3 execuções seguidas e a causa não foi encontrada.
+- `pnpm test:e2e`: duas execuções completas com 98 a passar, 1 saltado e 1 a falhar:
+  - na primeira, o teste do RF30 usava a Sofia, que outro teste torna gestora de recursos; passou a usar a Marta;
+  - na segunda, "RF11 a RF14" (pedidos, desktop) excedeu os 30 s, com a suite a demorar 12,8 min em vez dos habituais ~6; repetidos sozinhos, pedidos e desenvolvimento passam os 28. Foi lentidão da máquina, não um defeito.
+- Cada critério tem testes em `apps/api/test/desenvolvimento.test.ts`, `isolamento.test.ts` e `dados-ficticios.test.ts`, em `packages/contracts/test/desenvolvimento.test.ts`, em `apps/web/test/docx.test.ts` e em `apps/web/e2e/desenvolvimento.spec.ts`.
+- Base de desenvolvimento: 0009 aplicada; 6 certificações, 4 propostas, 6 interesses e 1 alerta de expiração pendente.
+- Comparação com o protótipo: não tem estes ecrãs. Usam os mesmos cartões, tabelas, etiquetas e formulários; vistos nos dois temas, a 1280 px e a 375 px.
+
+Falta:
+
+- modalidades de aprendizagem preferidas (fora por D-44);
+- PDF no CV (precisa de uma biblioteca: por decidir) e sinónimos na procura;
+- contadores no menu (propostas pendentes, por satisfazer, perfis em atraso);
+- no telemóvel, ao mudar de página, o título fica por baixo da barra de topo (já acontecia antes);
+- o botão do ficheiro diz "Choose File", em inglês, porque vem do browser.
 
 ### Fase 7. Relatórios e exportação
 
